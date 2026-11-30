@@ -8,6 +8,18 @@ import "dotenv/config";
  */
 const isProduction = process.env.NODE_ENV === "production";
 
+/**
+ * Barındırma panellerine (Render, Vercel) JSON'dan kopyalanan değerler çoğu
+ * zaman tırnaklarıyla birlikte yapıştırılıyor. .env dosyası tırnakları atar,
+ * paneller atmaz; tırnaklı özel anahtar Firebase'de "Failed to parse private
+ * key" hatası verir. Baştaki ve sondaki tek ya da çift tırnak temizlenir.
+ */
+function unquote(value: string | undefined): string {
+  const trimmed = (value ?? "").trim();
+  const match = /^(["'])([\s\S]*)\1$/.exec(trimmed);
+  return match ? match[2] : trimmed;
+}
+
 export const env = {
   nodeEnv: process.env.NODE_ENV ?? "development",
   isProduction,
@@ -27,10 +39,10 @@ export const env = {
   catalogDatabaseUrl: process.env.CATALOG_DATABASE_URL || process.env.DATABASE_URL || "",
 
   firebase: {
-    projectId: process.env.FIREBASE_PROJECT_ID ?? "",
-    clientEmail: process.env.FIREBASE_CLIENT_EMAIL ?? "",
+    projectId: unquote(process.env.FIREBASE_PROJECT_ID),
+    clientEmail: unquote(process.env.FIREBASE_CLIENT_EMAIL),
     // .env içinde tek satır olsun diye \n kaçışlı yazılır
-    privateKey: (process.env.FIREBASE_PRIVATE_KEY ?? "").replace(/\\n/g, "\n"),
+    privateKey: unquote(process.env.FIREBASE_PRIVATE_KEY).replace(/\\n/g, "\n"),
   },
 
   /**
