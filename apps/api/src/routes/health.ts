@@ -26,6 +26,15 @@ function missingFirebaseVars() {
 }
 
 /**
+ * Uyanık tutma için en hafif uç: veritabanına gitmez (Neon'un ücretsiz işlem
+ * süresini tüketmesin). Render ücretsiz planda 15 dk istek gelmezse servis
+ * uyur; .github/workflows/keep-api-awake.yml bunu düzenli çağırır.
+ */
+healthRouter.get("/ping", (_req, res) => {
+  res.type("text/plain").send("ok");
+});
+
+/**
  * Kimlik doğrulaması istemez; hangi bağımlılığın hazır olduğunu ve değilse
  * nedenini söyler (gizli değer döndürmeden). Veritabanı yapılandırılmış ama
  * ulaşılamıyorsa 503 döner ki barındırma ortamının sağlık kontrolü fark etsin.

@@ -1,0 +1,19 @@
+# Render ücretsiz planı 15 dakika istek almayan servisi uyutur; ilk istek
+# 30-60 sn sürer (App Review'da "uygulama açılmıyor" reddi riski). Bu iş
+# API'yi 10 dakikada bir /ping ile uyandırır. /ping veritabanına gitmez.
+# Tek servis 7/24 ayakta kalsa da ayda ~730 saat eder; Render'ın ücretsiz
+# 750 saatine sığar. Ücretli plana geçince bu dosyayı silebilirsin.
+name: Keep API awake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping API
+        run: curl --fail --silent --show-error --max-time 90 --retry 2 https://myshelfie-api.onrender.com/ping
