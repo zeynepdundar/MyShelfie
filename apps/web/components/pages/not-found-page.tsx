@@ -30,7 +30,6 @@ export function NotFoundPage() {
   return (
     <div className="flex min-h-dvh w-full items-center justify-center px-6 py-16">
       <GlassCard
-        variant="dark"
         as="section"
         aria-labelledby="not-found-title"
         className="w-full max-w-lg p-8 text-center sm:p-10"

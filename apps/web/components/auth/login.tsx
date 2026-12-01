@@ -21,7 +21,6 @@ export function AuthScreen({ onBack, initialError }: AuthScreenProps) {
     <main className="flex min-h-dvh items-center justify-center px-4 py-8">
       <GlassCard
         as="section"
-        variant="dark"
         className="w-full max-w-md p-6 sm:p-8"
         aria-labelledby="auth-title"
       >

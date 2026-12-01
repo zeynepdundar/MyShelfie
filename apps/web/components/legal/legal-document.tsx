@@ -93,7 +93,7 @@ export function LegalDocumentPage({ content: byLocale, lastUpdated }: LegalDocum
         </Link>
       </div>
 
-      <GlassCard variant="dark" as="article" className="p-6 sm:p-10">
+      <GlassCard as="article" className="p-6 sm:p-10">
         <header className="border-b border-white/10 pb-6">
           <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
             {content.title}
