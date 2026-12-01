@@ -74,9 +74,22 @@ export default function RootLayout() {
   );
 }
 
-/** Modallar kendi koyu zeminini taşır; arkadaki ekran karışmasın. */
+/** Uzun içerikli modallar (kitap/alıntı ekleme): tam yükseklik. */
 const modal = {
   presentation: "modal",
+  contentStyle: { backgroundColor: colors.glassModal },
+} as const;
+
+/**
+ * Kısa formlar (giriş, hesap bağlama, hesap silme): içeriği kadar yükselen alt
+ * sayfa. Tam ekran modalda formun altı boş kalıyordu. Tutamaç ModalHeader'da
+ * çizildiği için sistemin tutamacı kapalı. Android'de formSheet tam modala döner.
+ */
+const sheet = {
+  presentation: "formSheet",
+  sheetAllowedDetents: "fitToContents",
+  sheetGrabberVisible: false,
+  sheetCornerRadius: 24,
   contentStyle: { backgroundColor: colors.glassModal },
 } as const;
 
@@ -104,7 +117,7 @@ function RootNavigator() {
     >
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="welcome" />
-        <Stack.Screen name="sign-in" options={modal} />
+        <Stack.Screen name="sign-in" options={sheet} />
       </Stack.Protected>
 
       <Stack.Protected guard={signedIn}>
@@ -112,8 +125,8 @@ function RootNavigator() {
         <Stack.Screen name="book/[id]" options={{ headerShown: true, title: "" }} />
         <Stack.Screen name="add-book" options={modal} />
         <Stack.Screen name="add-quote" options={modal} />
-        <Stack.Screen name="link-account" options={modal} />
-        <Stack.Screen name="delete-account" options={modal} />
+        <Stack.Screen name="link-account" options={sheet} />
+        <Stack.Screen name="delete-account" options={sheet} />
       </Stack.Protected>
     </Stack>
   );

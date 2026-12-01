@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { Button } from "@/components/Button";
 import { Field } from "@/components/Field";
@@ -33,8 +33,8 @@ export default function DeleteAccount() {
   };
 
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    // İçeriği kadar yüksek alt sayfa (bkz. _layout › sheet)
+    <View style={styles.content}>
         <ModalHeader title={t("account.deleteTitle")} subtitle={user?.email ?? undefined} />
         <Txt>{t("account.deletePasswordIntro")}</Txt>
         <Field
@@ -56,13 +56,11 @@ export default function DeleteAccount() {
           loading={deleting}
           disabled={!password}
         />
-      </ScrollView>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  content: { padding: 20, gap: 16 },
+  content: { padding: 20, paddingBottom: 28, gap: 16 },
   error: { color: colors.danger },
 });

@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useRef, useState } from "react";
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput } from "react-native";
+import { Image } from "expo-image";
+import { Alert, StyleSheet, TextInput, View } from "react-native";
 
 import { Button } from "@/components/Button";
 import { Field } from "@/components/Field";
@@ -8,7 +9,7 @@ import { ModalHeader } from "@/components/ModalHeader";
 import { Txt } from "@/components/Txt";
 import { useI18n } from "@/i18n";
 import { authErrorKey, useAuth } from "@/providers/AuthProvider";
-import { colors } from "@/theme";
+import { colors, fonts } from "@/theme";
 
 type Mode = "signIn" | "signUp" | "link";
 
@@ -59,8 +60,13 @@ export function EmailAuthForm({ initialMode }: { initialMode: Mode }) {
   };
 
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    // İçeriği kadar yüksek alt sayfada açılır (bkz. _layout › sheet): kök görünüm
+    // esnemez, kaydırma yok; iOS sayfası klavye açılınca kendiliğinden yükselir.
+    <View style={styles.content}>
+        <View style={styles.brand}>
+          <Image source={require("@/assets/images/icon.png")} style={styles.brandMark} />
+          <Txt style={styles.brandName}>MyShelfie</Txt>
+        </View>
         <ModalHeader title={title} subtitle={mode === "link" ? t("auth.linkSubtitle") : undefined} />
 
         <Field
@@ -105,13 +111,14 @@ export function EmailAuthForm({ initialMode }: { initialMode: Mode }) {
             }}
           />
         ) : null}
-      </ScrollView>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  content: { padding: 20, gap: 16 },
+  content: { padding: 20, paddingBottom: 28, gap: 16 },
+  brand: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 6 },
+  brandMark: { width: 32, height: 32, borderRadius: 8 },
+  brandName: { fontFamily: fonts.serifItalic, fontSize: 20, color: colors.text },
   error: { color: colors.danger },
 });
