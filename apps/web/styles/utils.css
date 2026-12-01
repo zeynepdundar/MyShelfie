@@ -30,14 +30,14 @@
   -webkit-backdrop-filter: blur(16px);
 }
 @utility sf-mobile-bar {
-  @apply sticky top-0 z-40 flex items-center justify-between border-b px-4 py-3 text-white;
+  @apply sf-on-dark sticky top-0 z-40 flex items-center justify-between border-b px-4 py-3 text-white;
   border-color: var(--sf-edge);
   background-color: var(--sf-glass-sidebar);
   backdrop-filter: var(--sf-sidebar-blur);
   -webkit-backdrop-filter: var(--sf-sidebar-blur);
 }
 @utility sf-drawer {
-  @apply border-r text-white;
+  @apply sf-on-dark border-r text-white;
   border-color: var(--sf-edge);
   background-color: var(--sf-glass-sidebar);
   backdrop-filter: var(--sf-sidebar-blur);
@@ -47,7 +47,6 @@
 /* Sayfa başlığı: kart içinde değil, doğrudan arka plan üzerinde durur */
 @utility sf-page-header {
   @apply flex flex-col gap-4 pb-1 sm:flex-row sm:items-end sm:justify-between;
-  text-shadow: 0 2px 14px rgba(4, 26, 33, 0.6);
 }
 @utility sf-page-header-sub {
   @apply mt-2 max-w-2xl text-sm text-ink/70 sm:text-base;
@@ -171,13 +170,13 @@
   @apply w-full appearance-none rounded-lg border border-hairline bg-control px-4 py-3 text-sm text-ink outline-none transition-colors duration-200 focus:border-accent-strong focus:bg-control-hover;
 }
 @utility sf-checkbox {
-  @apply h-4 w-4 rounded border-control-border bg-control accent-[#ffc703];
+  @apply h-4 w-4 rounded border-control-border bg-control accent-[#5a2134];
 }
 
 /* --- Küçük kontroller ------------------------------------------------------ */
 @utility sf-icon-button {
   @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 text-white/80 transition-colors duration-200 hover:bg-black/60 hover:text-white;
-  background-color: rgba(10, 8, 6, 0.5);
+  background-color: var(--sf-surface-1);
   backdrop-filter: blur(24px) saturate(1.2);
   -webkit-backdrop-filter: blur(24px) saturate(1.2);
 }
@@ -188,21 +187,21 @@
 /* Sayaç / bilgi hapı: "12 kitap", yıl seçici */
 @utility sf-pill {
   @apply inline-flex items-center gap-2 rounded-full border border-white/15 px-3.5 py-1.5 text-sm font-medium text-white;
-  background-color: rgba(10, 8, 6, 0.5);
+  background-color: var(--sf-surface-1);
   backdrop-filter: blur(24px) saturate(1.2);
   -webkit-backdrop-filter: blur(24px) saturate(1.2);
 }
 /* Tıklanabilir hap: göster/gizle gibi ikincil aksiyonlar */
 @utility sf-pill-button {
   @apply inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-1.5 text-sm font-medium text-white/85 transition-colors duration-200 hover:bg-black/65 hover:text-white;
-  background-color: rgba(10, 8, 6, 0.5);
+  background-color: var(--sf-surface-1);
   backdrop-filter: blur(24px) saturate(1.2);
   -webkit-backdrop-filter: blur(24px) saturate(1.2);
 }
 /* Seçenek grubu: filtreler, dil seçimi. Aktif öğe aria-pressed / aria-current ile */
 @utility sf-segmented {
   @apply inline-flex flex-wrap items-center gap-1 rounded-full border border-white/15 p-1;
-  background-color: rgba(10, 8, 6, 0.5);
+  background-color: var(--sf-surface-1);
   backdrop-filter: blur(24px) saturate(1.2);
   -webkit-backdrop-filter: blur(24px) saturate(1.2);
 }
@@ -236,7 +235,7 @@
   background-image: linear-gradient(
     90deg,
     var(--sf-yellow-400),
-    var(--sf-mint)
+    var(--sf-burgundy)
   );
 }
 @utility sf-divider {
@@ -355,39 +354,41 @@
   color: var(--sf-yellow-400);
 }
 @utility star-empty {
-  color: rgba(255, 255, 255, 0.25);
+  color: rgba(43, 30, 26, 0.18);
 }
 
 
-/* --- Alıntı: çizgili defter yaprağı ---------------------------------------- */
-/* Satır yüksekliği --paper-line; içerideki her metin satırı bu ızgaraya oturur
-   ki yazı çizgilerin üstünde dursun. Sol kenarda kırmızı kenar çizgisi.
-   Zemin hafif yarı saydam krem: cam kutunun içinde baskın durmasın. */
+/* --- Alıntı: fildişi defter yaprağı ---------------------------------------- */
+/* Alıntı metni bordo mürekkeple el yazısı (Kalam); künye satırları sans.
+   Karakteri kâğıt verir: fildişi zemin, çok silik yatay çizgiler ve tek bir ince
+   bordo kenar çizgisi. Yapıştırılmış görünüm hafif tutulur (≤1° eğim, soluk bant)
+   ki alıntı metni geri planda kalmasın.
+   Satır yüksekliği --paper-line; her metin satırı bu ızgaraya oturur. */
 .sf-paper {
-  --paper-line: 1.75rem;
+  --paper-line: 2rem;
   --paper-margin: 2.75rem;
-  --paper-bg: rgba(253, 251, 245, 0.95);
-  --paper-rule: rgba(76, 117, 178, 0.22);
-  --paper-margin-rule: rgba(214, 76, 76, 0.4);
-  --paper-ink: #1f3566;
+  --paper-bg: #fffdf7;
+  --paper-rule: rgba(90, 33, 52, 0.07);
+  --paper-margin-rule: rgba(90, 33, 52, 0.5);
+  --paper-ink: #5a2134;
 
   position: relative;
-  border-radius: 3px;
+  border: 1px solid rgba(43, 30, 26, 0.08);
   padding: calc(var(--paper-line) * 1.5) 1.5rem var(--paper-line) calc(var(--paper-margin) + 1rem);
   color: var(--paper-ink);
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 500;
-  font-size: 1.15rem;
+  font-family: "Kalam", "Segoe Print", cursive;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 1.3rem; /* el yazısı aynı boyutta küçük görünür */
   line-height: var(--paper-line);
   background-color: var(--paper-bg);
   background-image:
     linear-gradient(
       90deg,
-      transparent calc(var(--paper-margin) - 1px),
-      var(--paper-margin-rule) calc(var(--paper-margin) - 1px),
-      var(--paper-margin-rule) calc(var(--paper-margin) + 1px),
-      transparent calc(var(--paper-margin) + 1px)
+      transparent calc(var(--paper-margin) - 0.5px),
+      var(--paper-margin-rule) calc(var(--paper-margin) - 0.5px),
+      var(--paper-margin-rule) calc(var(--paper-margin) + 0.5px),
+      transparent calc(var(--paper-margin) + 0.5px)
     ),
     repeating-linear-gradient(
       to bottom,
@@ -398,37 +399,57 @@
     );
   /* Çizgileri biraz yukarı kaydır: yazının tabanı çizgiye otursun */
   background-position: 0 0, 0 -0.2rem;
+  /* Elle kesilmiş kâğıt: köşeler birbirinden biraz farklı */
+  border-radius: 3px 6px 4px 2px / 4px 3px 6px 3px;
+  /* Köşesi hafif kalkık kâğıt: gölge tek yana (sağ alta) düşer */
   box-shadow:
-    0 1px 1px rgba(0, 0, 0, 0.12),
-    0 10px 22px -14px rgba(0, 0, 0, 0.5);
-  transform: rotate(var(--paper-tilt, 0deg));
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+    0 1px 1px rgba(43, 30, 26, 0.06),
+    3px 7px 12px -8px rgba(43, 30, 26, 0.28);
+  /* Eğim ve kayma her alıntıya kimliğinden türetilir (treasures-page.tsx) */
+  transform: translateX(var(--paper-shift, 0px)) rotate(var(--paper-tilt, 0deg));
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
-.sf-paper:nth-child(3n + 1) { --paper-tilt: -0.6deg; }
-.sf-paper:nth-child(3n + 2) { --paper-tilt: 0.45deg; }
-.sf-paper:nth-child(3n) { --paper-tilt: -0.2deg; }
 .sf-paper:hover {
-  --paper-tilt: 0deg;
+  transform: translateX(var(--paper-shift, 0px)) rotate(0deg);
   box-shadow:
-    0 1px 1px rgba(0, 0, 0, 0.12),
-    0 16px 30px -14px rgba(0, 0, 0, 0.6);
+    0 1px 1px rgba(43, 30, 26, 0.06),
+    4px 12px 22px -12px rgba(90, 33, 52, 0.32);
 }
 
-/* Üstte yarı saydam bant — kâğıt panoya yapıştırılmış gibi */
-.sf-paper::before {
+/* Yarı saydam bant: kraft / soluk pembe / bordo; kenarları tırtıklı.
+   Yeri karta göre değişir (data-tape), bazı kartlarda hiç yok. */
+.sf-paper[data-tape]::before {
   content: "";
   position: absolute;
+  width: 5.25rem;
+  height: 1.3rem;
+  background: var(--paper-tape, rgba(201, 170, 128, 0.55));
+  /* Elle koparılmış bant: sağ ve sol kenarlar tırtıklı */
+  clip-path: polygon(0 0, 3px 14.29%, 0 28.57%, 3px 42.86%, 0 57.14%, 3px 71.43%, 0 85.71%, 3px 100%, calc(100% - 3px) 100%, 100% 85.71%, calc(100% - 3px) 71.43%, 100% 57.14%, calc(100% - 3px) 42.86%, 100% 28.57%, calc(100% - 3px) 14.29%, 100% 0);
+  pointer-events: none;
+}
+.sf-paper[data-tape="top"]::before {
   top: -0.6rem;
   left: 50%;
-  width: 5.5rem;
-  height: 1.35rem;
-  transform: translateX(-50%) rotate(-2deg);
-  background: rgba(255, 199, 3, 0.45);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-  border-radius: 2px;
+  transform: translateX(-50%) rotate(var(--tape-tilt, -2deg));
 }
-/* Yeni eklenen alıntı: bant tam sarı, kâğıt rengi aynı kalır */
-.sf-paper[data-new="true"]::before { background: rgba(255, 199, 3, 0.9); }
+.sf-paper[data-tape="left"]::before {
+  top: 0.1rem;
+  left: -0.85rem;
+  width: 4.25rem;
+  transform: rotate(-38deg);
+}
+.sf-paper[data-tape="right"]::before {
+  top: 0.1rem;
+  right: -0.85rem;
+  width: 4.25rem;
+  transform: rotate(38deg);
+}
+/* Yeni eklenen alıntı: kısa bir altın çerçeve */
+.sf-paper[data-new="true"] {
+  border-color: var(--sf-yellow-400);
+  box-shadow: 0 0 0 3px rgba(231, 184, 91, 0.25);
+}
 
 /* Sol üstte büyük, soluk tırnak işareti */
 .sf-paper-mark {
@@ -440,7 +461,7 @@
   font-weight: 600;
   font-size: 3.25rem;
   line-height: 1;
-  color: rgba(76, 117, 178, 0.28);
+  color: rgba(90, 33, 52, 0.14);
   pointer-events: none;
   user-select: none;
 }
@@ -451,7 +472,7 @@
   font-style: normal;
   font-weight: 400;
   font-size: 0.85rem;
-  color: rgba(55, 55, 60, 0.7);
+  color: rgba(43, 30, 26, 0.62);
 }
 .sf-paper-caption {
   font-family: var(--font-sans);
@@ -460,12 +481,11 @@
   font-size: 0.9rem;
 }
 .sf-paper-caption-title {
-  font-style: italic;
-  font-weight: 500;
-  color: rgba(31, 53, 102, 0.85);
+  font-weight: 600;
+  color: var(--sf-espresso);
 }
 .sf-paper-caption-author {
-  color: rgba(31, 53, 102, 0.55);
+  color: rgba(43, 30, 26, 0.62);
 }
 .sf-paper-meta {
   font-family: var(--font-sans);
@@ -473,10 +493,11 @@
   font-weight: 400;
   font-size: 0.72rem;
   letter-spacing: 0.02em;
-  color: rgba(31, 53, 102, 0.55);
+  color: rgba(43, 30, 26, 0.48);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sf-paper { transition: none; }
+  .sf-paper,
+  .sf-paper:hover { transition: none; transform: none; }
 }
 

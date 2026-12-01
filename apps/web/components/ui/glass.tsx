@@ -14,18 +14,15 @@ import { cn } from "@/lib/utils";
 
 /** Açık cam: içerik kartları, kart içi kutucuklar. */
 export const glassStyle: CSSProperties = {
-  background: "rgba(255, 255, 255, 0.10)",
-  backdropFilter: "blur(20px) saturate(1.4)",
-  WebkitBackdropFilter: "blur(20px) saturate(1.4)",
-  border: "1px solid rgba(255, 255, 255, 0.18)",
+  background: "var(--sf-surface-2)",
+  border: "1px solid var(--sf-edge)",
+  boxShadow: "var(--sf-shadow-card)",
 };
 
 /** Koyu cam: sidebar, mobil bar, giriş ekranı kartı. */
 export const darkGlassStyle: CSSProperties = {
-  background: "rgba(10, 8, 6, 0.55)",
-  backdropFilter: "blur(24px) saturate(1.2)",
-  WebkitBackdropFilter: "blur(24px) saturate(1.2)",
-  border: "1px solid rgba(255, 255, 255, 0.10)",
+  background: "var(--sf-glass-sidebar)",
+  border: "1px solid rgba(254, 249, 244, 0.08)",
 };
 
 /* -------------------------------------------------------------------------- */
@@ -142,12 +139,12 @@ export function SectionHeader({
         className
       )}
     >
-      <div className="min-w-0 [text-shadow:0_0_2px_rgba(0,0,0,0.9),0_1px_4px_rgba(0,0,0,0.9),0_4px_24px_rgba(0,0,0,0.8)]">
+      <div className="min-w-0">
         <h2 className="text-2xl font-bold tracking-tight text-white">
           {title}
         </h2>
         {description && (
-          <p className="mt-1 text-sm font-medium text-white">{description}</p>
+          <p className="mt-1 text-sm font-medium text-white/65">{description}</p>
         )}
       </div>
       {action && (

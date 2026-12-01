@@ -13,12 +13,12 @@ const DEFAULT: Palette = {
   sepia: "#5b4a32",
 };
 
-/** Eskitilmiş altın #C5A773 ve onun bir ton koyusu. */
+/** Altın sarısı #E8BC62 ve onun koyu tonları. */
 const GOLD: Palette = {
-  ivory: "#C5A773",
-  parchment: "#B89A66",
-  edge: "#9C8455",
-  sepia: "#4A3B26",
+  ivory: "#E8BC62",
+  parchment: "#D4A548",
+  edge: "#B08A3A",
+  sepia: "#4F3C17",
 };
 
 type IconProps = {

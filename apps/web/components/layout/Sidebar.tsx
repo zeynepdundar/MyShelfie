@@ -73,7 +73,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
               aria-current={isActive ? "page" : undefined}
               className={`flex items-center gap-3 rounded-xl px-4 py-2.5 text-left text-sm transition-colors duration-200 ${
                 isActive
-                  ? "bg-white/15 font-medium text-white"
+                  ? "bg-white/[0.12] font-medium text-accent-strong"
                   : "text-white/50 hover:bg-white/[0.08] hover:text-white/80"
               }`}
             >
@@ -93,7 +93,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
 export function Sidebar() {
   return (
     <aside
-      className="sticky top-0 z-10 hidden shrink-0 flex-col overflow-y-auto md:flex"
+      className="sf-on-dark sticky top-0 z-10 hidden shrink-0 flex-col overflow-y-auto md:flex"
       style={{
         ...darkGlassStyle,
         width: 240,
@@ -113,7 +113,7 @@ export function SidebarMobileBar() {
 
   return (
     <div
-      className="sticky top-0 z-20 flex items-center justify-between px-4 py-3 md:hidden"
+      className="sf-on-dark sticky top-0 z-20 flex items-center justify-between px-4 py-3 md:hidden"
       style={darkGlassStyle}
     >
       <Link href={`/${locale}`} className="flex items-center gap-2">
@@ -141,7 +141,7 @@ export function SidebarMobileBar() {
         <SheetContent
           side="left"
           aria-describedby={undefined}
-          className="flex flex-col gap-0 overflow-y-auto text-white"
+          className="sf-on-dark flex flex-col gap-0 overflow-y-auto text-white"
           style={{
             ...darkGlassStyle,
             width: 240,

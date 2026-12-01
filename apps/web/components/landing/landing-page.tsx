@@ -66,7 +66,7 @@ export function LandingPage({ onGetStarted, onSignIn, starting = false }: Landin
   );
 
   return (
-    <div className="relative isolate min-h-dvh w-full overflow-x-clip text-white">
+    <div className="sf-on-dark relative isolate min-h-dvh w-full overflow-x-clip bg-[#2a1118] text-white">
       {/* Okunabilirlik katmanı: navbar dahil sayfanın tamamını kaplar, böylece
           menünün arkasıyla ilk ekran arasında ton farkı oluşmaz. Alttaki bölümler
           zaten koyu cam zeminde durur. */}

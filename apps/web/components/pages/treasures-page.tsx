@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import {
   ChevronDown,
@@ -28,6 +28,43 @@ import {
 } from '@/components/ui/glass';
 
 type QuoteWithBook = Quote & { bookTitle?: string; bookAuthor?: string };
+
+/* Yapıştırılmış kâğıt görünümü: her alıntının eğimi, kayması ve bandı kimliğinden
+   türetilir; sayfa yenilense de aynı kalır. */
+const TAPE_PLACES = ['top', 'top', 'left', 'right', 'none'] as const;
+const TAPE_COLORS = [
+  'rgba(201, 170, 128, 0.55)', // kraft
+  'rgba(201, 170, 128, 0.55)',
+  'rgba(190, 138, 155, 0.45)', // soluk pembe
+  'rgba(90, 33, 52, 0.28)', // bordo
+];
+
+function hashString(value: string): number {
+  let hash = 2166136261;
+  for (let i = 0; i < value.length; i++) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function paperLook(id: string) {
+  const h = hashString(id);
+  const tilt = ((h % 201) / 100 - 1).toFixed(2); // -1.00° … +1.00°
+  const shift = ((h >>> 8) % 9) - 4; // -4 … +4 px
+  const place = TAPE_PLACES[(h >>> 12) % TAPE_PLACES.length];
+  const color = TAPE_COLORS[(h >>> 16) % TAPE_COLORS.length];
+  const tapeTilt = ((h >>> 20) % 7) - 3; // -3° … +3°
+  return {
+    tape: place === 'none' ? undefined : place,
+    style: {
+      '--paper-tilt': `${tilt}deg`,
+      '--paper-shift': `${shift}px`,
+      '--paper-tape': color,
+      '--tape-tilt': `${tapeTilt}deg`,
+    } as CSSProperties,
+  };
+}
 
 /** Alıntılar kademeli gösterilir: önce bu kadar, sonra her tıkta bir o kadar daha. */
 const QUOTES_PAGE_SIZE = 12;
@@ -305,16 +342,14 @@ export function TreasuresPage() {
         </section>
 
         {/* Alıntılar */}
-        {/* Cam kutu yok: yapraklar doğrudan kitaplık arka planının üstünde durur */}
+        {/* Cam kutu yok: fildişi yapraklar doğrudan sayfa zemininde durur.
+            Sayaç yok: üstteki Saved quotes kartı zaten gösteriyor. */}
         <section ref={quotesRef} className="min-w-0 scroll-mt-6">
           <SectionHeader
             title={t('quotes.title')}
             description={t('quotes.hint')}
             action={
               <div className="flex items-center gap-4">
-                <span className="sf-pill">
-                  {t('quotes.count', { count: allQuotes.length })}
-                </span>
                 <Button
                   onClick={() => openQuoteForm()}
                   size="sm"
@@ -344,11 +379,14 @@ export function TreasuresPage() {
                 {visibleQuotes.map((quote) => {
                   const addedAt = formatDate(quote.dateAdded, locale);
                   const isNew = quote.id === justAddedId;
+                  const look = paperLook(quote.id);
 
                   return (
                     <figure
                       key={quote.id}
                       data-new={isNew}
+                      data-tape={look.tape}
+                      style={look.style}
                       className="sf-paper mb-7 mt-3 inline-block w-full break-inside-avoid"
                     >
                       <span aria-hidden className="sf-paper-mark">

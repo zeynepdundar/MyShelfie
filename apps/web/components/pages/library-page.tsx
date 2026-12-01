@@ -4,11 +4,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen,
   Check,
-  ChevronDown,
   Download,
   FileUp,
   Heart,
-  Play,
   Plus,
 } from "lucide-react";
 import { useTranslations, useLocale } from "next-intl";
@@ -19,7 +17,7 @@ import { useAddBook, useBooks, useUpdateBook } from "@/lib/booksQueries";
 import { Button } from "@/components/ui/button";
 import { AddBookModal } from "@/components/books/AddBookModal";
 import { ImportCsvModal } from "@/components/books/ImportCsvModal";
-import { BookCard } from "@/components/books/BookCard";
+import { WantToReadShelf } from "@/components/books/WantToReadShelf";
 import { BookCover } from "@/components/books/BookCover";
 import { booksToCsv, downloadCsv } from "@/lib/exportCsv";
 import {
@@ -61,7 +59,6 @@ export function LibraryPage() {
     (addBook.isError ? "addFailed" : updateBook.isError ? "updateFailed" : null);
 
   const [filter, setFilter] = useState<ReadingFilter>("all");
-  const [showWantToRead, setShowWantToRead] = useState(true);
   const [showAddBookModal, setShowAddBookModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
   const [coverCache, setCoverCache] = useState<Record<string, string>>({});
@@ -204,64 +201,16 @@ export function LibraryPage() {
           </div>
         )}
 
-        {/* Okumak İstediklerim — kitap kartları doğrudan arka planda (Favoriler gibi) */}
-        <section className="min-w-0">
-          <SectionHeader
-            title={t("wantToRead.title")}
-            description={t("wantToRead.hint")}
-            action={
-              <>
-                <span className="sf-pill">
-                  {t("bookCount", { count: wantToRead.length })}
-                </span>
-                {wantToRead.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setShowWantToRead((value) => !value)}
-                    aria-expanded={showWantToRead}
-                    className="sf-pill-button"
-                  >
-                    {showWantToRead ? t("wantToRead.hide") : t("wantToRead.show")}
-                    <ChevronDown
-                      className={`h-4 w-4 transition-transform duration-200 ${
-                        showWantToRead ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
-                )}
-              </>
-            }
-          />
-
-          {wantToRead.length === 0 ? (
-            <GlassCard className="py-4">
-              <p className="sf-muted">{t("wantToRead.empty")}</p>
-            </GlassCard>
-          ) : (
-            showWantToRead && (
-              <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 [scrollbar-color:rgba(255,255,255,0.3)_transparent] [scrollbar-width:thin]">
-                {wantToRead.map((book) => (
-                  <BookCard
-                    key={book.id}
-                    title={book.title}
-                    author={book.author}
-                    coverUrl={book.coverUrl || coverCache[book.id]}
-                    primaryAction={
-                      <Button
-                        size="sm"
-                        className="w-full"
-                        onClick={() => startReading(book.id)}
-                      >
-                        <Play className="mr-1.5 h-3.5 w-3.5" />
-                        {t("wantToRead.start")}
-                      </Button>
-                    }
-                  />
-                ))}
-              </div>
-            )
-          )}
-        </section>
+        {/* Okumak İstediklerim — raf kartı: kitaplar + raf fotoğrafı */}
+        <WantToReadShelf
+          title={t("wantToRead.title")}
+          books={wantToRead}
+          coverCache={coverCache}
+          startLabel={t("wantToRead.start")}
+          countLabel={t("bookCount", { count: wantToRead.length })}
+          emptyLabel={t("wantToRead.empty")}
+          onStart={startReading}
+        />
 
         {/* Okuduklarım — başlık dışarıda, tablo cam kartın içinde */}
         <section className="min-w-0">

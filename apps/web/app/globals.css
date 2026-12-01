@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,500;1,9..144,600&family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,500;1,9..144,600&family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Kalam:wght@400;700&display=swap');
 @import "tailwindcss";
 @import "../styles/utils.css";
 
@@ -14,65 +14,67 @@
   --sf-green-500: #0d7288;
   --sf-green-400: #158fa8;
 
-  --sf-yellow-500: #e6b303; /* hover */
-  --sf-yellow-400: #ffc703; /* ana vurgu */
-  --sf-yellow-200: #ffe08a; /* koyu zeminde vurgulu metin */
+  /* Krem / bordo / altın paleti */
+  --sf-cream: #fef9f4; /* sayfa zemini */
+  --sf-burgundy: #5a2134; /* sol menü, krem zemindeki vurgu metni */
+  --sf-espresso: #2b1e1a; /* ana metin */
 
-  --sf-mint: #b8d8cf;
-  --sf-mint-strong: #8fc4b6;
-  /* Parlak nane: karşılama başlığındaki vurgu + grafikteki ikinci seri (sayfa).
-     Sarıyla (#ffc703) ton ve renk körlüğü simülasyonunda net ayrışacak şekilde seçildi. */
-  --sf-mint-bright: #8fe1d3;
+  --sf-yellow-500: #d4a243; /* hover */
+  --sf-yellow-400: #e7b85b; /* ana vurgu: butonlar, seçili sekme, grafikte öne çıkan seri */
+  --sf-yellow-200: #f1d08e;
 
-  --sf-success: #7fd1b0;
-  --sf-danger: #ff8f8f;
+  --sf-mint: #8e5466; /* ikincil vurgu (soluk bordo) */
+  --sf-mint-strong: #7a4456;
+  --sf-mint-bright: #a7707f; /* grafikteki ikinci seri */
+
+  --sf-success: #2f7a55;
+  --sf-danger: #b3261e;
   --sf-danger-strong: #a81f1f;
 
+  /* text-white / bg-white/x sınıfları bu iki değişkene bağlıdır (bkz. @theme).
+     İçerikte koyu kahve, .sf-on-dark kapsamında (menü, tanıtım) krem olur. */
+  --sf-fg: var(--sf-espresso);
+  --sf-fg-inverse: var(--sf-cream);
 
-  --sf-ink: #ffffff;
+  --sf-ink: var(--sf-espresso);
   --sf-text: var(--sf-ink);
-  --sf-text-muted: rgba(255, 255, 255, 0.6);
-  --sf-text-on-accent: #17282d; /* sarı zemin üstündeki metin */
-  --sf-accent-ink: var(--sf-yellow-400); /* vurgu metni */
-  --sf-brand-ink: var(--sf-mint); /* rakamlar, ikincil vurgu */
+  --sf-text-muted: rgba(43, 30, 26, 0.62);
+  --sf-text-on-accent: #2b1e1a; /* altın zemin üstündeki metin */
+  --sf-accent-ink: var(--sf-burgundy); /* krem zeminde vurgu metni (altın burada okunmaz) */
+  --sf-brand-ink: var(--sf-burgundy);
 
+  --sf-glass-1: #ffffff; /* panel / sayfa yüzeyi */
+  --sf-glass-2: #ffffff; /* kart */
+  --sf-glass-sidebar: var(--sf-burgundy);
+  --sf-glass-modal: #fffdf9;
+  --sf-glass-blur: none;
+  --sf-glass-blur-strong: none;
+  --sf-sidebar-blur: none;
 
-  --sf-glass-1: rgba(10, 8, 6, 0.62); /* panel / sayfa yüzeyi */
-  --sf-glass-2: rgba(10, 8, 6, 0.55); /* kart  (.glass-dark) */
-  --sf-glass-sidebar: rgba(10, 8, 6, 0.55); /* kartla aynı: arkadaki kitaplık bulanık görünsün */
-  --sf-glass-modal: rgba(10, 8, 6, 0.92);
-  --sf-glass-blur: blur(24px) saturate(1.2);
-  --sf-glass-blur-strong: blur(28px) saturate(1.2);
-  /* Sidebar: arkadaki kitaplık tanınmayacak kadar dağılsın, geriye renk lekeleri kalsın */
-  --sf-sidebar-blur: blur(72px) saturate(1.35);
+  --sf-inset: rgba(43, 30, 26, 0.045);
+  --sf-inset-border: rgba(43, 30, 26, 0.1);
+  --sf-inset-blur: none;
 
-  /* Kart içi kutucuk (.glass): beyaz tül, daha parlak kenar */
-  --sf-inset: rgba(255, 255, 255, 0.1);
-  --sf-inset-border: rgba(255, 255, 255, 0.18);
-  --sf-inset-blur: blur(20px) saturate(1.4);
+  --sf-control-bg: rgba(43, 30, 26, 0.045);
+  --sf-control-bg-hover: rgba(43, 30, 26, 0.09);
+  --sf-control-border: rgba(43, 30, 26, 0.16);
 
-  /* Kontroller: input, ikon butonu, outline buton, satır hover */
-  --sf-control-bg: rgba(255, 255, 255, 0.08);
-  --sf-control-bg-hover: rgba(255, 255, 255, 0.16);
-  --sf-control-border: rgba(255, 255, 255, 0.16);
+  --sf-surface-1: #ffffff;
+  --sf-surface-2: #ffffff;
+  --sf-surface-3: rgba(43, 30, 26, 0.05);
+  --sf-surface-hover: rgba(43, 30, 26, 0.08);
+  --sf-overlay: rgba(43, 30, 26, 0.45);
+  --sf-overlay-blur: blur(6px);
+  --sf-modal: #fffdf9;
 
-  --sf-surface-1: rgba(12, 12, 13, 0.64);
-  --sf-surface-2: rgba(12, 12, 13, 0.62);
-  --sf-surface-3: rgba(255, 255, 255, 0.07);
-  --sf-surface-hover: rgba(255, 255, 255, 0.14);
-  --sf-overlay: rgba(0, 0, 0, 0.78); /* modal arka planı */
-  --sf-overlay-blur: blur(16px) saturate(0.9);
-  --sf-modal: rgba(12, 12, 13, 0.9);
+  --sf-edge: rgba(43, 30, 26, 0.08);
+  --sf-line: rgba(43, 30, 26, 0.1);
+  --sf-line-strong: rgba(43, 30, 26, 0.2);
 
-  --sf-edge: rgba(255, 255, 255, 0.1); /* cam kenarı (dış hat) */
-  --sf-line: rgba(255, 255, 255, 0.12); /* iç ayraç */
-  --sf-line-strong: rgba(255, 255, 255, 0.24);
+  --sf-danger-on-glass: var(--sf-danger-strong);
 
-  --sf-danger-on-glass: var(--sf-danger);
-
-  /* Grafik: eksen yazıları ve ızgara */
-  --sf-chart-tick: rgba(255, 255, 255, 0.65);
-  --sf-chart-grid: rgba(255, 255, 255, 0.14);
+  --sf-chart-tick: rgba(43, 30, 26, 0.6);
+  --sf-chart-grid: rgba(43, 30, 26, 0.1);
 
   /* --- AÇIK CAM (alternatif) — kullanmak için değerleri yukarı kopyala ------
   --sf-ink: #0b2b33;
@@ -114,8 +116,10 @@
   --------------------------------------------------------------------------- */
 
   /* --- Sayfa arka planı ---------------------------------------------------- */
-  --sf-page-scrim: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35));
-  --sf-page-image: url("/bookshelf.jpg");
+  --sf-page-scrim: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0));
+  --sf-page-image: none; /* kitap şeridi bu palette kapalı: /shelf-strip.jpg */
+  --sf-shelf-h: 0px; /* şerit açılırsa: clamp(96px, 14vh, 150px) */ /* alttaki kitap şeridinin yüksekliği */
+  --sf-page-color: var(--sf-cream);
 
   /* --- Yarıçap ------------------------------------------------------------- */
   --radius: 0.875rem;
@@ -124,16 +128,16 @@
   --sf-radius-tile: 1rem;
 
   /* --- Gölge --------------------------------------------------------------- */
-  --sf-shadow-panel: 0 34px 70px -34px rgba(0, 0, 0, 0.7),
-    0 10px 26px -14px rgba(0, 0, 0, 0.4);
-  --sf-shadow-card: 0 26px 55px -30px rgba(0, 0, 0, 0.62),
-    0 6px 18px -10px rgba(0, 0, 0, 0.32);
-  --sf-shadow-accent: 0 12px 30px -12px rgba(255, 199, 3, 0.45);
-  --shadow: rgba(0, 0, 0, 0.18);
-  --shadow-strong: rgba(0, 0, 0, 0.45);
+  --sf-shadow-panel: 0 24px 50px -32px rgba(90, 33, 52, 0.28),
+    0 2px 6px -2px rgba(43, 30, 26, 0.08);
+  --sf-shadow-card: 0 18px 40px -28px rgba(90, 33, 52, 0.3),
+    0 1px 3px rgba(43, 30, 26, 0.08);
+  --sf-shadow-accent: 0 8px 20px -10px rgba(160, 112, 30, 0.55);
+  --shadow: rgba(43, 30, 26, 0.1);
+  --shadow-strong: rgba(43, 30, 26, 0.25);
 
   /* --- shadcn/ui köprüsü (ui/* bileşenleri bu isimleri kullanır) ----------- */
-  --background: #0c0c0d;
+  --background: var(--sf-cream);
   --foreground: var(--sf-ink);
   --card: var(--sf-surface-2);
   --popover: var(--sf-modal);
@@ -157,10 +161,45 @@
 
 /* Uygulama tek bir koyu cam görünüme sahiptir; .dark ile aynı token'lar geçerli. */
 .dark {
-  color-scheme: dark;
+  color-scheme: light;
+}
+
+/* Koyu zemin kapsamı: bordo menü, mobil bar, çekmece ve tanıtım sayfası.
+   İçindeki text-white / bg-white/x sınıfları krem olur. */
+@utility sf-on-dark {
+  --sf-fg: var(--sf-cream);
+  --sf-fg-inverse: var(--sf-espresso);
+  --sf-ink: var(--sf-cream);
+  --sf-text: var(--sf-cream);
+  --sf-text-muted: rgba(254, 249, 244, 0.62);
+  --sf-accent-ink: var(--sf-yellow-400); /* bordoda altın okunur (6.7:1) */
+  --sf-brand-ink: var(--sf-yellow-200);
+  --sf-edge: rgba(254, 249, 244, 0.12);
+  --sf-line: rgba(254, 249, 244, 0.14);
+  --sf-line-strong: rgba(254, 249, 244, 0.26);
+  --sf-control-bg: rgba(254, 249, 244, 0.08);
+  --sf-control-bg-hover: rgba(254, 249, 244, 0.16);
+  --sf-control-border: rgba(254, 249, 244, 0.2);
+  --sf-surface-3: rgba(254, 249, 244, 0.08);
+  --sf-surface-hover: rgba(254, 249, 244, 0.14);
+  --sf-inset: rgba(254, 249, 244, 0.08);
+  --sf-inset-border: rgba(254, 249, 244, 0.16);
+  --sf-glass-modal: #3f1624;
+  --sf-modal: #3f1624;
+  --sf-glass-1: rgba(254, 249, 244, 0.06);
+  --sf-glass-2: rgba(254, 249, 244, 0.06);
+  --sf-surface-1: rgba(254, 249, 244, 0.07);
+  --sf-surface-2: rgba(254, 249, 244, 0.07);
+  --sf-mint: #d9b3bf;
+  --sf-mint-bright: var(--sf-yellow-200);
+  color: var(--sf-fg);
 }
 
 @theme inline {
+  /* Beyaz/siyah yardımcı sınıfları temaya bağlı (bkz. --sf-fg) */
+  --color-white: var(--sf-fg);
+  --color-black: var(--sf-fg-inverse);
+
   /* Marka renkleri — bg-brand, text-accent, border-accent/30 ... */
   --color-brand: var(--sf-green-600);
   --color-brand-deep: var(--sf-green-800);
@@ -204,6 +243,8 @@
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
   /* Sayfa başlıkları ve marka için serif görüntü yazı tipi */
   --font-display: "Fraunces", Georgia, serif;
+  /* Alıntılar için el yazısı (Türkçe karakter destekli) */
+  --font-hand: "Kalam", "Segoe Print", cursive;
 
   /* Yarıçap */
   --radius-sm: calc(var(--radius) - 4px);
@@ -249,11 +290,15 @@
   }
 
   body {
-    background-image: var(--sf-page-scrim), var(--sf-page-image);
-    background-repeat: no-repeat;
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
+    /* Kitap şeridi sayfanın en altında durur ve sayfayla kayar; içerik
+       hiçbir zaman üstüne binmesin diye gövdeye aynı yükseklikte alt boşluk verilir. */
+    min-height: 100dvh;
+    padding-bottom: var(--sf-shelf-h);
+    background-image: var(--sf-page-image);
+    background-repeat: repeat-x;
+    background-size: auto var(--sf-shelf-h);
+    background-position: center bottom;
+    background-color: var(--sf-page-color);
     color: var(--sf-text);
     -webkit-font-smoothing: antialiased;
   }
@@ -278,7 +323,7 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(43, 30, 26, 0.2);
     border-radius: 2px;
   }
 
@@ -288,7 +333,7 @@
   }
 
   select option {
-    background-color: var(--sf-green-800);
-    color: #ffffff;
+    background-color: #ffffff;
+    color: var(--sf-espresso);
   }
 }
