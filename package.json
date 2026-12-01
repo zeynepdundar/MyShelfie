@@ -2,7 +2,7 @@
   "name": "shelfie",
   "version": "0.0.0",
   "private": true,
-  "description": "Shelfie monorepo — web, api ve mobil uygulamalar.",
+  "description": "MyShelfie — a calm reading journal: web, API and mobile apps.",
   "packageManager": "pnpm@9.12.3",
   "engines": {
     "node": ">=20"
