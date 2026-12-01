@@ -57,7 +57,7 @@ const tr: PrivacyContent = {
         },
         {
           term: "Kitap aramaları",
-          text: "Kitap eklerken yazdığın arama metni, sonuçları getirmek için Google Books'a gönderilir. MyShelfie bu aramaları saklamaz.",
+          text: "Kitap eklerken yazdığın arama metni, MyShelfie'nin Open Library verisinden oluşturulan kendi kitap kataloğunda aranır. Katalogda sonuç bulunamazsa arama metni Google Books'a da gönderilebilir. MyShelfie bu aramaları saklamaz.",
         },
         {
           term: "Teknik kayıtlar",
@@ -91,15 +91,19 @@ const tr: PrivacyContent = {
       items: [
         {
           term: "Google Firebase",
-          text: "Kimlik doğrulama (Firebase Authentication) ve verilerin saklandığı veritabanı (Cloud Firestore).",
+          text: "Kimlik doğrulama (Firebase Authentication): hesabın, e-posta adresin ve oturum bilgisi.",
         },
         {
-          term: "Google Books",
-          text: "Kitap aramaları ve kapak görselleri.",
+          term: "Neon",
+          text: "Kütüphane içeriğinin (kitaplar, alıntılar, notlar, okuma tarihleri) saklandığı PostgreSQL veritabanı.",
         },
         {
-          term: "Barındırma sağlayıcısı",
-          text: "Uygulamanın internet üzerinden sunulması.",
+          term: "Render ve Vercel",
+          text: "Uygulama sunucusunun (API) ve web sitesinin barındırılması.",
+        },
+        {
+          term: "Open Library ve Google Books",
+          text: "Kapak görselleri bu hizmetlerden yüklenir; bu sırada cihazının IP adresi onlara ulaşır. Katalogda bulunamayan aramalar Google Books'a gönderilebilir.",
         },
       ],
       after: [
@@ -193,7 +197,7 @@ const en: PrivacyContent = {
         },
         {
           term: "Book searches",
-          text: "When you add a book, the search text you type is sent to Google Books to fetch results. MyShelfie doesn't store these searches.",
+          text: "When you add a book, the search text you type is looked up in MyShelfie's own book catalog, built from Open Library data. If the catalog has no match, the search text may also be sent to Google Books. MyShelfie doesn't store these searches.",
         },
         {
           term: "Technical logs",
@@ -225,10 +229,17 @@ const en: PrivacyContent = {
       items: [
         {
           term: "Google Firebase",
-          text: "Authentication (Firebase Authentication) and the database where your data is stored (Cloud Firestore).",
+          text: "Authentication (Firebase Authentication): your account, email address and sign-in session.",
         },
-        { term: "Google Books", text: "Book searches and cover images." },
-        { term: "Hosting provider", text: "Serving the app over the internet." },
+        {
+          term: "Neon",
+          text: "The PostgreSQL database where your library (books, quotes, notes, reading dates) is stored.",
+        },
+        { term: "Render and Vercel", text: "Hosting the app server (API) and the website." },
+        {
+          term: "Open Library and Google Books",
+          text: "Cover images are loaded from these services, so your device's IP address reaches them. Searches with no catalog match may be sent to Google Books.",
+        },
       ],
       after: [
         "These providers' servers may be located outside Türkiye (for example in the US or EU), so your data is transferred abroad. Transfers take place under the providers' data processing terms and the safeguards they offer.",

@@ -64,7 +64,7 @@ const tr: PrivacyContent = {
       id: "third-party",
       title: "Üçüncü taraf hizmetler",
       paragraphs: [
-        "Kitap bilgileri ve kapak görselleri Google Books'tan gelir; bu bilgilerin doğruluğunu garanti edemeyiz. Giriş ve veri saklama için Google Firebase kullanılır. Bu hizmetlerin kendi koşulları ve gizlilik politikaları geçerlidir.",
+        "Kitap bilgileri ve kapak görselleri Open Library'den (bazen Google Books'tan) gelir; bu bilgilerin doğruluğunu garanti edemeyiz. Giriş için Google Firebase, veri saklama için Neon kullanılır. Bu hizmetlerin kendi koşulları ve gizlilik politikaları geçerlidir.",
       ],
     },
     {
@@ -146,7 +146,7 @@ const en: PrivacyContent = {
       id: "third-party",
       title: "Third-party services",
       paragraphs: [
-        "Book details and cover images come from Google Books, and we can't guarantee their accuracy. Google Firebase is used for sign-in and data storage. Those services' own terms and privacy policies apply.",
+        "Book details and cover images come from Open Library (and sometimes Google Books), and we can't guarantee their accuracy. Google Firebase is used for sign-in and Neon for data storage. Those services' own terms and privacy policies apply.",
       ],
     },
     {
