@@ -48,7 +48,16 @@ export default function Account() {
     ]);
   };
 
-  const confirmDelete = () =>
+  const confirmDelete = () => {
+    // E-postalı hesap: şifreyle yeniden doğrulama ekranı (Android'de Alert.prompt yok).
+    if (!isGuest) {
+      router.push("/delete-account");
+      return;
+    }
+    confirmGuestDelete();
+  };
+
+  const confirmGuestDelete = () =>
     Alert.alert(t("account.deleteTitle"), t("account.deleteBody"), [
       { text: t("common.cancel"), style: "cancel" },
       {

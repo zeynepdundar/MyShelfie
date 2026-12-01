@@ -4,6 +4,7 @@ import {
   EmailAuthProvider,
   linkWithCredential,
   onAuthStateChanged,
+  reauthenticateWithCredential,
   sendPasswordResetEmail,
   signInAnonymously,
   signInWithEmailAndPassword,
@@ -31,7 +32,8 @@ interface AuthValue {
   linkEmail: (email: string, password: string) => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   signOut: () => Promise<void>;
-  deleteAccount: () => Promise<void>;
+  /** E-postalı hesapta `password` zorunlu: silmeden önce yeniden doğrulanır. */
+  deleteAccount: (password?: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -78,9 +80,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut: async () => {
         await firebaseSignOut(auth);
       },
-      deleteAccount: async () => {
+      deleteAccount: async (password?: string) => {
         const current = auth.currentUser;
         if (!current) return;
+        // Firebase, eski oturumda hesap silmeyi "requires-recent-login" ile
+        // reddeder. Sunucu verisi silindikten sonra bu hata gelirse kitaplar
+        // gider ama hesap kalır; bu yüzden e-postalı hesapta önce yeniden
+        // doğrula. (Misafir hesapta şifre yok; anonim kullanıcı bu hatayı almaz.)
+        if (!current.isAnonymous && current.email) {
+          if (!password) throw Object.assign(new Error("password required"), { code: "auth/missing-password" });
+          await reauthenticateWithCredential(current, EmailAuthProvider.credential(current.email, password));
+        }
         // Önce sunucudaki veri, sonra Firebase hesabı. Ters sırada token
         // geçersiz kalır ve API verisi silinemez.
         await meApi.remove();
@@ -117,6 +127,8 @@ export function authErrorKey(error: unknown): MessageKey {
       return "auth.errors.emailInUse";
     case "auth/too-many-requests":
       return "auth.errors.tooMany";
+    case "auth/missing-password":
+      return "account.deletePasswordRequired";
     case "auth/requires-recent-login":
       return "auth.errors.requiresRecentLogin";
     case "auth/network-request-failed":

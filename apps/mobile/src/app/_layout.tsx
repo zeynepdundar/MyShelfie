@@ -113,6 +113,7 @@ function RootNavigator() {
         <Stack.Screen name="add-book" options={modal} />
         <Stack.Screen name="add-quote" options={modal} />
         <Stack.Screen name="link-account" options={modal} />
+        <Stack.Screen name="delete-account" options={modal} />
       </Stack.Protected>
     </Stack>
   );
