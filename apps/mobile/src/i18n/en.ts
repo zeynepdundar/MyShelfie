@@ -23,6 +23,8 @@ const en = {
     startGuest: "Start without an account",
     guestHint: "You can save your shelf to an account later.",
     withEmail: "Continue with email",
+    sampleQuote: "I declare after all there is no enjoyment like reading!",
+    sampleQuoteSource: "Pride and Prejudice · Jane Austen",
   },
   auth: {
     signInTitle: "Welcome back",

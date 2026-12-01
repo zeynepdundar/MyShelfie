@@ -24,6 +24,8 @@ const tr: Messages = {
     startGuest: "Hesapsız başla",
     guestHint: "Rafını daha sonra bir hesaba kaydedebilirsin.",
     withEmail: "E-posta ile devam et",
+    sampleQuote: "Ne derseniz deyin, okumak kadar keyifli bir şey yok!",
+    sampleQuoteSource: "Aşk ve Gurur · Jane Austen",
   },
   auth: {
     signInTitle: "Tekrar hoş geldin",
