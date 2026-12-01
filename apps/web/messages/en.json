@@ -393,7 +393,7 @@
       },
       "search": {
         "title": "Add a book in seconds",
-        "body": "Search by title or author and pick the right edition. Cover, author and page count come straight from Google Books."
+        "body": "Search by title or author and pick the right edition. Cover, author and page count come straight from our Open Library–based catalog."
       },
       "stats": {
         "title": "Watch your year in reading",
@@ -406,7 +406,7 @@
     },
     "previews": {
       "library": "MyShelfie library screen",
-      "search": "Adding a book with Google Books search",
+      "search": "Adding a book with catalog search",
       "stats": "Reading statistics screen",
       "treasures": "Favorites and quotes screen"
     },

@@ -66,14 +66,10 @@ export function LandingPage({ onGetStarted, onSignIn, starting = false }: Landin
   );
 
   return (
-    <div className="sf-on-dark relative isolate min-h-dvh w-full overflow-x-clip bg-[#2a1118] text-white">
-      {/* Okunabilirlik katmanı: navbar dahil sayfanın tamamını kaplar, böylece
-          menünün arkasıyla ilk ekran arasında ton farkı oluşmaz. Alttaki bölümler
-          zaten koyu cam zeminde durur. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(4,26,33,0.55)_0%,rgba(4,26,33,0.3)_55%,rgba(4,26,33,0.1)_100%)]"
-      />
+    /* Uygulamanın içiyle aynı dil: krem zemin, koyu kahve metin, Fraunces
+       başlıklar, bal altını buton; bordo yalnızca kapanış bandında ve footer'da
+       (uygulamadaki sol menünün rengi). */
+    <div className="relative isolate min-h-dvh w-full overflow-x-clip bg-[var(--sf-cream)] text-white">
       <LandingNav onSignIn={onSignIn} />
 
       {/* --- İlk ekran ------------------------------------------------------ */}
@@ -82,15 +78,15 @@ export function LandingPage({ onGetStarted, onSignIn, starting = false }: Landin
         className="relative mx-auto grid w-full max-w-7xl items-center gap-12 px-6 pb-20 pt-10 sm:px-10 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:px-16 lg:pb-28 lg:pt-16"
       >
         <div className="max-w-xl">
-          <p className="mb-6 text-xs font-semibold uppercase tracking-[0.2em] text-accent-strong">
+          <p className="mb-6 text-xs font-semibold uppercase tracking-[0.2em] text-accent-ink">
             {t("hero.eyebrow")}
           </p>
           <h1
             id="landing-heading"
-            className="text-4xl font-semibold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl"
+            className="font-display text-4xl font-semibold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl"
           >
             {t("hero.titleStart")}
-            <span className="block text-mint-bright">{t("hero.titleEnd")}</span>
+            <span className="block font-normal italic text-accent-ink">{t("hero.titleEnd")}</span>
           </h1>
           <p className="mt-6 max-w-md text-base leading-relaxed text-white/75 sm:text-lg">
             {t("hero.description")}
@@ -103,7 +99,7 @@ export function LandingPage({ onGetStarted, onSignIn, starting = false }: Landin
               <button
                 type="button"
                 onClick={onSignIn}
-                className="font-medium text-white underline decoration-white/40 underline-offset-4 transition-colors hover:decoration-white"
+                className="font-medium text-accent-ink underline decoration-accent-ink/40 underline-offset-4 transition-colors hover:decoration-accent-ink"
               >
                 {t("hero.signIn")}
               </button>
@@ -112,7 +108,7 @@ export function LandingPage({ onGetStarted, onSignIn, starting = false }: Landin
           <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/65">
             {(["free", "noSignup", "languages"] as const).map((key) => (
               <li key={key} className="flex items-center gap-1.5">
-                <Check aria-hidden className="h-4 w-4 text-mint-bright" />
+                <Check aria-hidden className="h-4 w-4 text-accent-ink" />
                 {t(`hero.points.${key}`)}
               </li>
             ))}
@@ -125,21 +121,14 @@ export function LandingPage({ onGetStarted, onSignIn, starting = false }: Landin
             aria-hidden
             className="pointer-events-none absolute -inset-8 -z-10 rounded-full bg-accent-strong/15 blur-3xl"
           />
-          <Screenshot src={SCREENSHOTS.library} label={t("previews.library")} className="lg:rotate-[0.6deg]">
+          <Screenshot src={SCREENSHOTS.library} label={t("previews.library")} active="library" className="lg:rotate-[0.6deg]">
             <LibraryPreview />
           </Screenshot>
         </div>
       </section>
 
-      {/* --- Fotoğrafın üstüne kayan koyu cam zemin -------------------------- */}
-      <div
-        className="rounded-t-[2.5rem] border-t border-white/10"
-        style={{
-          background: "rgba(10, 8, 6, 0.8)",
-          backdropFilter: "blur(28px) saturate(1.2)",
-          WebkitBackdropFilter: "blur(28px) saturate(1.2)",
-        }}
-      >
+      {/* --- İlk ekranın altındaki bölümler: aynı krem zeminde, ince bir ayraçla */}
+      <div className="border-t border-white/10">
         {/* --- Üç temel fayda ----------------------------------------------- */}
         <section
           aria-label={t("benefits.label")}
@@ -152,11 +141,11 @@ export function LandingPage({ onGetStarted, onSignIn, starting = false }: Landin
               { key: "habits", icon: BarChart3 },
             ] as const
           ).map(({ key, icon: Icon }) => (
-            <div key={key} className="rounded-card border border-white/10 bg-white/[0.04] p-6">
+            <div key={key} className="rounded-card border border-white/10 bg-[#ffffff] p-6 shadow-card">
               <span className="sf-icon-badge">
                 <Icon aria-hidden className="h-5 w-5" />
               </span>
-              <h2 className="mt-5 text-lg font-semibold tracking-tight">{t(`benefits.${key}.title`)}</h2>
+              <h2 className="mt-5 font-display text-lg font-semibold tracking-tight">{t(`benefits.${key}.title`)}</h2>
               <p className="mt-2 text-sm leading-relaxed text-white/65">{t(`benefits.${key}.body`)}</p>
             </div>
           ))}
@@ -169,12 +158,12 @@ export function LandingPage({ onGetStarted, onSignIn, starting = false }: Landin
           className="mx-auto w-full max-w-7xl scroll-mt-24 px-6 py-16 sm:px-10 lg:px-16 lg:py-24"
         >
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-strong">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-ink">
               {t("features.eyebrow")}
             </p>
             <h2
               id="features-heading"
-              className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl"
+              className="mt-4 font-display text-3xl font-semibold tracking-tight sm:text-4xl"
             >
               {t("features.title")}
             </h2>
@@ -186,7 +175,7 @@ export function LandingPage({ onGetStarted, onSignIn, starting = false }: Landin
               title={t("features.library.title")}
               body={t("features.library.body")}
               preview={
-                <Screenshot src={SCREENSHOTS.library} label={t("previews.library")}>
+                <Screenshot src={SCREENSHOTS.library} label={t("previews.library")} active="library">
                   <LibraryPreview compact />
                 </Screenshot>
               }
@@ -197,7 +186,7 @@ export function LandingPage({ onGetStarted, onSignIn, starting = false }: Landin
               title={t("features.search.title")}
               body={t("features.search.body")}
               preview={
-                <Screenshot src={SCREENSHOTS.search} label={t("previews.search")}>
+                <Screenshot src={SCREENSHOTS.search} label={t("previews.search")} active="library">
                   <SearchPreview />
                 </Screenshot>
               }
@@ -207,7 +196,7 @@ export function LandingPage({ onGetStarted, onSignIn, starting = false }: Landin
               title={t("features.stats.title")}
               body={t("features.stats.body")}
               preview={
-                <Screenshot src={SCREENSHOTS.stats} label={t("previews.stats")}>
+                <Screenshot src={SCREENSHOTS.stats} label={t("previews.stats")} active="stats">
                   <StatsPreview />
                 </Screenshot>
               }
@@ -218,7 +207,7 @@ export function LandingPage({ onGetStarted, onSignIn, starting = false }: Landin
               title={t("features.treasures.title")}
               body={t("features.treasures.body")}
               preview={
-                <Screenshot src={SCREENSHOTS.treasures} label={t("previews.treasures")}>
+                <Screenshot src={SCREENSHOTS.treasures} label={t("previews.treasures")} active="treasures">
                   <TreasuresPreview />
                 </Screenshot>
               }
@@ -228,14 +217,9 @@ export function LandingPage({ onGetStarted, onSignIn, starting = false }: Landin
 
         {/* --- Son çağrı ---------------------------------------------------- */}
         <section aria-labelledby="final-heading" className="px-6 pb-20 sm:px-10 lg:px-16 lg:pb-28">
-          <div className="relative mx-auto max-w-4xl overflow-hidden rounded-panel border border-white/10 px-6 py-14 text-center sm:px-12 sm:py-16">
-            <div
-              aria-hidden
-              className="absolute inset-0 -z-10 bg-cover bg-center opacity-40"
-              style={{ backgroundImage: "var(--sf-page-image)" }}
-            />
-            <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(4,26,33,0.55),rgba(10,8,6,0.85))]" />
-            <h2 id="final-heading" className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          {/* Bordo kapanış bandı: uygulamadaki sol menünün rengi */}
+          <div className="sf-on-dark relative mx-auto max-w-4xl overflow-hidden rounded-panel bg-[var(--sf-burgundy)] px-6 py-14 text-center shadow-panel sm:px-12 sm:py-16">
+            <h2 id="final-heading" className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
               {t("final.title")}
             </h2>
             <p className="mx-auto mt-4 max-w-md text-white/70">{t("final.body")}</p>
@@ -267,15 +251,16 @@ function LandingNav({ onSignIn }: Pick<LandingPageProps, "onSignIn">) {
     <header
       className={cn(
         "sticky top-0 z-50 border-b transition-colors duration-300",
-        scrolled ? "glass-dark border-white/10" : "border-transparent"
+        scrolled ? "border-white/10 bg-[#fef9f4]/95 backdrop-blur-md" : "border-transparent"
       )}
     >
       <nav className="mx-auto flex w-full max-w-7xl items-center gap-3 px-4 py-4 sm:px-10 lg:px-16">
         <a href="#" className="flex shrink-0 items-center gap-2.5 sm:gap-3" onClick={() => window.scrollTo({ top: 0 })}>
-          <span className="flex size-10 items-center justify-center rounded-tile border border-white/20 bg-white/10 backdrop-blur-md">
+          {/* Logo, uygulamadaki gibi bordo zemin üstünde */}
+          <span className="flex size-10 items-center justify-center rounded-tile bg-[var(--sf-burgundy)]">
             <Image src="/logo-books.svg" alt="" width={24} height={24} />
           </span>
-          <span className="text-base font-semibold tracking-tight sm:text-lg">MyShelfie</span>
+          <span className="font-display text-lg font-light italic tracking-tight sm:text-xl">MyShelfie</span>
         </a>
 
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
@@ -285,9 +270,14 @@ function LandingNav({ onSignIn }: Pick<LandingPageProps, "onSignIn">) {
           >
             {t("nav.features")}
           </a>
-          <Button type="button" onClick={onSignIn} className="ml-1 h-10 px-4 sm:h-11 sm:px-5">
+          {/* Sade bordo bağlantı: sayfadaki tek dolu altın buton "Start your bookshelf" kalsın */}
+          <button
+            type="button"
+            onClick={onSignIn}
+            className="ml-1 rounded-full px-4 py-2 text-sm font-semibold text-accent-ink underline-offset-4 transition-colors hover:underline"
+          >
             {t("nav.signIn")}
-          </Button>
+          </button>
         </div>
       </nav>
     </header>
@@ -312,10 +302,10 @@ function FeatureRow({
   return (
     <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
       <div className={cn("max-w-md", reverse && "lg:order-2 lg:justify-self-start")}>
-        <span className="font-display text-5xl font-light italic text-accent-strong/80">
+        <span className="font-display text-5xl font-light italic text-accent-ink/70">
           {String(index).padStart(2, "0")}
         </span>
-        <h3 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h3>
+        <h3 className="mt-3 font-display text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h3>
         <p className="mt-4 text-base leading-relaxed text-white/70">{body}</p>
       </div>
       <div className={cn("w-full max-w-xl", reverse ? "lg:order-1" : "lg:justify-self-end")}>{preview}</div>
@@ -331,7 +321,7 @@ function LandingFooter() {
   const locale = useLocale();
 
   return (
-    <footer className="border-t border-white/10">
+    <footer className="sf-on-dark mt-4 bg-[var(--sf-burgundy)]">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-6 py-8 text-sm text-white/60 sm:px-10 md:flex-row md:items-center lg:px-16">
         <div className="flex items-center gap-2">
           <Image src="/logo-books.svg" alt="" width={20} height={20} />

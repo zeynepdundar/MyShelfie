@@ -393,7 +393,7 @@
       },
       "search": {
         "title": "Saniyeler içinde kitap ekle",
-        "body": "Kitap adı ya da yazarla ara, doğru baskıyı seç. Kapak, yazar ve sayfa sayısı doğrudan Google Books'tan gelir."
+        "body": "Kitap adı ya da yazarla ara, doğru baskıyı seç. Kapak, yazar ve sayfa sayısı doğrudan Open Library tabanlı kataloğumuzdan gelir."
       },
       "stats": {
         "title": "Okuma yılını izle",
@@ -406,7 +406,7 @@
     },
     "previews": {
       "library": "MyShelfie kütüphane ekranı",
-      "search": "Google Books aramasıyla kitap ekleme",
+      "search": "Katalog aramasıyla kitap ekleme",
       "stats": "Okuma istatistikleri ekranı",
       "treasures": "Favoriler ve alıntılar ekranı"
     },
