@@ -4,6 +4,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BookCover } from "@/components/BookCover";
+import { Button } from "@/components/Button";
 import { Glass } from "@/components/Glass";
 import { QuoteCard } from "@/components/QuoteCard";
 import { SectionTitle } from "@/components/SectionTitle";
@@ -82,7 +83,20 @@ export default function Treasures() {
       </View>
 
       <View style={styles.section}>
-        <SectionTitle title={t("treasures.quotes")} meta={quotes.length ? String(quotes.length) : undefined} />
+        {/* Sayaç yok: üstteki istatistik şeridi zaten gösteriyor (web ile aynı) */}
+        <SectionTitle
+          title={t("treasures.quotes")}
+          action={
+            books.length > 0 ? (
+              <Button
+                title={t("book.addQuote")}
+                icon="add"
+                compact
+                onPress={() => router.push("/add-quote")}
+              />
+            ) : undefined
+          }
+        />
         {quotes.length === 0 ? (
           <Txt variant="caption">{t("treasures.quotesEmpty")}</Txt>
         ) : (
