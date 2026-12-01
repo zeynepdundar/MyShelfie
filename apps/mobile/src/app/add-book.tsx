@@ -195,7 +195,7 @@ export default function AddBook() {
 
             {searching ? (
               <View style={styles.searching}>
-                <ActivityIndicator color={colors.yellow400} />
+                <ActivityIndicator color={colors.accentInk} />
                 <Txt variant="caption">{t("addBook.searching")}</Txt>
               </View>
             ) : null}
@@ -221,7 +221,7 @@ export default function AddBook() {
                     {item.authors.join(", ") || "—"}
                   </Txt>
                 </View>
-                <Ionicons name="add-circle" size={24} color={colors.yellow400} />
+                <Ionicons name="add-circle" size={24} color={colors.accentInk} />
               </Pressable>
             ))}
 

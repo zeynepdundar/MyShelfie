@@ -1,6 +1,4 @@
-import { BlurView } from "expo-blur";
 import { Tabs } from "expo-router";
-import { Platform, StyleSheet, View } from "react-native";
 
 import { AccountTabIcon, LibraryTabIcon, TreasuresTabIcon } from "@/components/TabIcons";
 import { useI18n } from "@/i18n";
@@ -15,21 +13,15 @@ export default function TabsLayout() {
         headerShown: false,
         sceneStyle: { backgroundColor: "transparent" },
         tabBarActiveTintColor: colors.yellow400,
-        tabBarInactiveTintColor: colors.textMuted,
+        tabBarInactiveTintColor: colors.textOnDarkMuted,
         tabBarLabelStyle: { fontFamily: fonts.sansMedium, fontSize: 11 },
+        /* Bordo sekme çubuğu (web › sol menü): krem ikonlar, seçili sekme altın */
         tabBarStyle: {
           position: "absolute",
-          borderTopColor: colors.line,
-          backgroundColor: Platform.OS === "ios" ? "transparent" : colors.glassModal,
+          borderTopColor: "transparent",
+          backgroundColor: colors.burgundy,
           elevation: 0,
         },
-        tabBarBackground: () =>
-          Platform.OS === "ios" ? (
-            <View style={StyleSheet.absoluteFill}>
-              <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFill} />
-              <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.glass }]} />
-            </View>
-          ) : null,
       }}
     >
       <Tabs.Screen

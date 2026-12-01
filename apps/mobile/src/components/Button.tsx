@@ -63,7 +63,7 @@ const PALETTE: Record<Variant, { bg: string; pressed: string; fg: string; border
   primary: { bg: colors.yellow400, pressed: colors.yellow500, fg: colors.textOnAccent, border: "transparent" },
   secondary: { bg: colors.control, pressed: colors.controlPressed, fg: colors.text, border: colors.controlBorder },
   ghost: { bg: "transparent", pressed: colors.control, fg: colors.text, border: "transparent" },
-  danger: { bg: "rgba(255, 143, 143, 0.12)", pressed: "rgba(255, 143, 143, 0.22)", fg: colors.danger, border: "rgba(255, 143, 143, 0.3)" },
+  danger: { bg: "rgba(179, 38, 30, 0.08)", pressed: "rgba(179, 38, 30, 0.16)", fg: colors.danger, border: "rgba(179, 38, 30, 0.3)" },
 };
 
 const styles = StyleSheet.create({

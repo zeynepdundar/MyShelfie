@@ -4,8 +4,9 @@ import {
   Fraunces_600SemiBold,
 } from "@expo-google-fonts/fraunces";
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from "@expo-google-fonts/inter";
+import { Kalam_400Regular } from "@expo-google-fonts/kalam";
 import { useFonts } from "expo-font";
-import { DarkTheme, Stack, ThemeProvider } from "expo-router";
+import { DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
@@ -24,12 +25,12 @@ void SplashScreen.preventAutoHideAsync();
 
 /** Arka plandaki kitaplık fotoğrafı görünsün diye gezinme zemini saydam. */
 const navigationTheme = {
-  ...DarkTheme,
+  ...DefaultTheme,
   colors: {
-    ...DarkTheme.colors,
+    ...DefaultTheme.colors,
     background: "transparent",
     card: colors.glassModal,
-    primary: colors.yellow400,
+    primary: colors.accentInk,
     text: colors.text,
     border: colors.line,
   },
@@ -37,6 +38,7 @@ const navigationTheme = {
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
+    Kalam_400Regular,
     Fraunces_400Regular,
     Fraunces_400Regular_Italic,
     Fraunces_600SemiBold,
@@ -53,7 +55,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <I18nProvider>
           <ThemeProvider value={navigationTheme}>
-            <StatusBar style="light" />
+            <StatusBar style="dark" />
             <Backdrop>
               {isApiConfigured ? (
                 <AuthProvider>

@@ -94,7 +94,7 @@ export default function BookDetail() {
                 <Ionicons
                   name={book.isFavorite ? "heart" : "heart-outline"}
                   size={24}
-                  color={book.isFavorite ? colors.yellow400 : colors.text}
+                  color={book.isFavorite ? colors.accentInk : colors.text}
                 />
               </Pressable>
               <Pressable hitSlop={10} accessibilityRole="button" accessibilityLabel={t("book.deleteBook")} onPress={confirmDelete}>

@@ -12,7 +12,7 @@ import { colors } from "@/theme";
 export function Loading() {
   return (
     <View style={styles.center}>
-      <ActivityIndicator color={colors.yellow400} size="large" />
+      <ActivityIndicator color={colors.accentInk} size="large" />
     </View>
   );
 }
@@ -30,7 +30,7 @@ export function EmptyState({
 }) {
   return (
     <Glass style={styles.empty}>
-      <Ionicons name={icon} size={32} color={colors.yellow400} />
+      <Ionicons name={icon} size={32} color={colors.accentInk} />
       <Txt variant="heading" style={styles.centerText}>
         {title}
       </Txt>

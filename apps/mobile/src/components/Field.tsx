@@ -17,8 +17,8 @@ export const Field = forwardRef<TextInput, TextInputProps & { label?: string; hi
         <TextInput
           ref={ref}
           placeholderTextColor={colors.textFaint}
-          selectionColor={colors.yellow400}
-          keyboardAppearance="dark"
+          selectionColor={colors.accentInk}
+          keyboardAppearance="light"
           multiline={multiline}
           {...props}
           style={[styles.input, multiline && styles.multiline, style]}

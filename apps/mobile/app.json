@@ -6,8 +6,8 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "myshelfie",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#0b0a09",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FEF9F4",
     "ios": {
       "bundleIdentifier": "space.myshelfie.app",
       "supportsTablet": false,
@@ -21,7 +21,7 @@
     "android": {
       "package": "space.myshelfie.app",
       "adaptiveIcon": {
-        "backgroundColor": "#0a5b6f",
+        "backgroundColor": "#5A2134",
         "foregroundImage": "./assets/images/adaptive-icon.png"
       },
       "predictiveBackGestureEnabled": false
@@ -37,7 +37,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0a5b6f",
+          "backgroundColor": "#5A2134",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 120
         }

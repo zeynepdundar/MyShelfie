@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { Txt } from "@/components/Txt";
 import { colors, fonts, radius } from "@/theme";
 
-/** Çizgili defter yaprağı — yalnızca alıntılarda kullanılır. */
+/** Fildişi defter yaprağı — yalnızca alıntılarda (web › .sf-paper). */
 export function QuoteCard({
   text,
   meta,
@@ -38,7 +38,7 @@ export function QuoteCard({
 }
 
 /** Satır aralığı = alıntı metninin lineHeight'i; yazı çizgilerin üstüne oturur. */
-const LINE = 26;
+const LINE = 30;
 const PAD = 18;
 
 const styles = StyleSheet.create({
@@ -60,6 +60,6 @@ const styles = StyleSheet.create({
     width: 1.5,
     backgroundColor: colors.paperMargin,
   },
-  notes: { fontFamily: fonts.sans, fontSize: 13, lineHeight: 19, color: "rgba(42, 38, 32, 0.75)" },
+  notes: { fontFamily: fonts.sans, fontSize: 13, lineHeight: 19, color: "rgba(43, 30, 26, 0.62)" },
   meta: { fontFamily: fonts.sansMedium, fontSize: 12, color: colors.green600, letterSpacing: 0.3 },
 });

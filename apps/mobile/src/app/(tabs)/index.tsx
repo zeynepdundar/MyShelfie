@@ -71,7 +71,7 @@ export default function Library() {
               placeholder={t("library.search")}
               placeholderTextColor={colors.textFaint}
               style={styles.searchInput}
-              keyboardAppearance="dark"
+              keyboardAppearance="light"
               returnKeyType="search"
               clearButtonMode="while-editing"
             />
@@ -134,7 +134,7 @@ export default function Library() {
       style={styles.flex}
       keyboardDismissMode="on-drag"
       refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={() => reload({ refreshing: true })} tintColor={colors.yellow400} />
+        <RefreshControl refreshing={refreshing} onRefresh={() => reload({ refreshing: true })} tintColor={colors.accentInk} />
       }
     />
   );

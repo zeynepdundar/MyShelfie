@@ -1,52 +1,67 @@
 /* ============================================================================
    MyShelfie mobil teması — web'deki globals.css (--sf-*) ile aynı palet.
-   Koyu cam görünüm: kitaplık fotoğrafı arka planda, içerik kartları nötr
-   siyah tonlu cam. Ana iki renk: sarı #FFC703 ve yeşil #0a5b6f.
+   Açık görünüm: krem zemin (#FEF9F4), beyaz kartlar, koyu kahve metin.
+   Bordo (#5A2134) sekme çubuğu ve krem zemindeki vurgu metni; bal altını
+   (#E7B85B) yalnızca dolu yüzeylerde (butonlar, seçili çip, seçili sekme).
+   Altın krem zeminde yazı/ikon olarak okunmaz: orada accentInk (bordo) kullan.
+   Eski anahtar adları (green*, mint) korunur, değerleri yeni palete eşlenir.
    ========================================================================== */
 
 export const colors = {
-  green900: "#05242d",
-  green800: "#062f3a",
-  green600: "#0a5b6f",
-  green500: "#0d7288",
-  green400: "#158fa8",
+  cream: "#fef9f4",
+  burgundy: "#5a2134",
+  espresso: "#2b1e1a",
 
-  yellow500: "#e6b303",
-  yellow400: "#ffc703",
-  yellow200: "#ffe08a",
+  /* "green*" artık bordo tonları (avatar, kapak yer tutucusu, künye) */
+  green900: "#2a1118",
+  green800: "#3f1624",
+  green600: "#5a2134",
+  green500: "#7a3349",
+  green400: "#8e5466",
 
-  mint: "#b8d8cf",
-  mintStrong: "#8fc4b6",
+  yellow500: "#d4a243",
+  yellow400: "#e7b85b",
+  yellow200: "#f1d08e",
 
-  success: "#7fd1b0",
-  danger: "#ff8f8f",
+  /** Krem zeminde vurgu metni ve ikonları (kalp, yükleniyor, başlık üstü etiket). */
+  accentInk: "#5a2134",
+
+  mint: "#5a2134", // istatistik rakamları
+  mintStrong: "#7a3349",
+
+  success: "#2f7a55",
+  danger: "#b3261e",
   dangerStrong: "#a81f1f",
 
-  text: "#ffffff",
-  textMuted: "rgba(255, 255, 255, 0.6)",
-  textFaint: "rgba(255, 255, 255, 0.42)",
-  textOnAccent: "#17282d",
+  text: "#2b1e1a",
+  textMuted: "rgba(43, 30, 26, 0.62)",
+  textFaint: "rgba(43, 30, 26, 0.4)",
+  textOnAccent: "#2b1e1a",
 
-  /** Cam yüzeyler — BlurView'in üstüne serilen nötr siyah ton. */
-  glass: "rgba(10, 8, 6, 0.55)",
-  glassStrong: "rgba(10, 8, 6, 0.78)",
-  glassModal: "rgba(12, 12, 13, 0.94)",
+  /** Bordo yüzeylerdeki (sekme çubuğu) metin. */
+  textOnDark: "#fef9f4",
+  textOnDarkMuted: "rgba(254, 249, 244, 0.62)",
 
-  control: "rgba(255, 255, 255, 0.08)",
-  controlPressed: "rgba(255, 255, 255, 0.16)",
-  controlBorder: "rgba(255, 255, 255, 0.16)",
+  /** Kartlar: beyaz, ince kenar ve hafif gölge (bkz. Glass). */
+  glass: "#ffffff",
+  glassStrong: "#ffffff",
+  glassModal: "#fffdf9",
 
-  edge: "rgba(255, 255, 255, 0.1)",
-  line: "rgba(255, 255, 255, 0.12)",
-  lineStrong: "rgba(255, 255, 255, 0.24)",
+  control: "rgba(43, 30, 26, 0.05)",
+  controlPressed: "rgba(43, 30, 26, 0.1)",
+  controlBorder: "rgba(43, 30, 26, 0.16)",
 
-  /** Alıntı yaprağı (çizgili defter) — yalnızca alıntılarda. */
-  paper: "#f6f1e4",
-  paperLine: "rgba(10, 91, 111, 0.16)",
-  paperMargin: "rgba(220, 90, 90, 0.35)",
-  paperInk: "#2a2620",
+  edge: "rgba(43, 30, 26, 0.08)",
+  line: "rgba(43, 30, 26, 0.1)",
+  lineStrong: "rgba(43, 30, 26, 0.2)",
 
-  background: "#0b0a09",
+  /** Alıntı yaprağı: fildişi, çok silik çizgiler, tek ince bordo kenar çizgisi. */
+  paper: "#fffdf7",
+  paperLine: "rgba(90, 33, 52, 0.07)",
+  paperMargin: "rgba(90, 33, 52, 0.5)",
+  paperInk: "#5a2134",
+
+  background: "#fef9f4",
 } as const;
 
 export const fonts = {
@@ -56,6 +71,8 @@ export const fonts = {
   sans: "Inter_400Regular",
   sansMedium: "Inter_500Medium",
   sansSemiBold: "Inter_600SemiBold",
+  /** Alıntılar için el yazısı (web › Kalam, Türkçe karakter destekli). */
+  hand: "Kalam_400Regular",
 } as const;
 
 export const space = {
@@ -76,9 +93,9 @@ export const radius = {
 
 /** Durumun rozet renkleri (web › BOOK_STATUS_TONE ile aynı eşleme). */
 export const statusTone = {
-  completed: { fg: colors.success, bg: "rgba(127, 209, 176, 0.16)" },
-  inProgress: { fg: colors.yellow400, bg: "rgba(255, 199, 3, 0.16)" },
-  wantToRead: { fg: colors.mint, bg: "rgba(255, 255, 255, 0.1)" },
+  completed: { fg: colors.success, bg: "rgba(47, 122, 85, 0.1)" },
+  inProgress: { fg: "#7a5a12", bg: "rgba(231, 184, 91, 0.25)" },
+  wantToRead: { fg: colors.burgundy, bg: "rgba(90, 33, 52, 0.08)" },
 } as const;
 
 /** Saydam sekme çubuğunun altında içerik kalmasın diye liste sonuna eklenen boşluk. */

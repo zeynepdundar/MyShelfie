@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   profileText: { flex: 1, gap: 2 },
-  notice: { gap: 14, borderColor: "rgba(255, 199, 3, 0.35)" },
+  notice: { gap: 14, borderColor: "rgba(231, 184, 91, 0.6)" },
   stats: { flexDirection: "row" },
   stat: { flex: 1, alignItems: "center", gap: 2 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, minHeight: 54 },

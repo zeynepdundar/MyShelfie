@@ -6,20 +6,25 @@ import Svg, { Circle, G, Path, Rect } from "react-native-svg";
  * Renkler sabit; seçili olmayan sekmenin ikonu soluk gösterilir.
  */
 
-const IVORY = "#ece2c8";
-const PARCHMENT = "#d9c9a3";
-const EDGE = "#b8a47a";
-const SEPIA = "#5b4a32";
+type Palette = { ivory: string; parchment: string; edge: string; sepia: string };
+
+/** Seçili olmayan sekme: fildişi gravür. */
+const IVORY_PALETTE: Palette = { ivory: "#ece2c8", parchment: "#d9c9a3", edge: "#b8a47a", sepia: "#5b4a32" };
+/** Seçili sekme: bal altını #E7B85B ve koyu tonları (web › nav-icons GOLD). */
+const GOLD_PALETTE: Palette = { ivory: "#E7B85B", parchment: "#D4A243", edge: "#B08A3A", sepia: "#4F3C17" };
+
+const paletteOf = (focused: boolean) => (focused ? GOLD_PALETTE : IVORY_PALETTE);
 
 type TabIconProps = {
   focused: boolean;
   size?: number;
 };
 
-const opacityOf = (focused: boolean) => (focused ? 1 : 0.6);
+const opacityOf = (focused: boolean) => (focused ? 1 : 0.7);
 
 /** Kütüphane: rafta dik duran üç kitap ve yanlarına yaslanmış bir kitap. */
 export function LibraryTabIcon({ focused, size = 26 }: TabIconProps) {
+  const { ivory: IVORY, parchment: PARCHMENT, edge: EDGE, sepia: SEPIA } = paletteOf(focused);
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" opacity={opacityOf(focused)}>
       <G stroke={EDGE} strokeWidth={0.7} strokeLinejoin="round">
@@ -42,6 +47,7 @@ export function LibraryTabIcon({ focused, size = 26 }: TabIconProps) {
 
 /** Hazinem: yıldızlı kitap ayracı. */
 export function TreasuresTabIcon({ focused, size = 26 }: TabIconProps) {
+  const { ivory: IVORY, parchment: PARCHMENT, edge: EDGE, sepia: SEPIA } = paletteOf(focused);
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" opacity={opacityOf(focused)}>
       <Path
@@ -66,6 +72,7 @@ export function TreasuresTabIcon({ focused, size = 26 }: TabIconProps) {
 
 /** Hesap: oval çerçeveli bir okur portresi (madalyon). */
 export function AccountTabIcon({ focused, size = 26 }: TabIconProps) {
+  const { ivory: IVORY, parchment: PARCHMENT, edge: EDGE, sepia: SEPIA } = paletteOf(focused);
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" opacity={opacityOf(focused)}>
       {/* Çerçeve */}

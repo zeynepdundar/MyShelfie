@@ -1,18 +1,16 @@
-import { BlurView } from "expo-blur";
 import type { ReactNode } from "react";
-import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { colors, radius } from "@/theme";
 
 /**
- * Koyu cam kart: arkadaki kitaplık bulanık görünür, üstünde nötr siyah ton.
- * Android'de gerçek bulanıklık pahalı ve tutarsız; orada daha koyu, düz
- * yarı saydam yüzey kullanılıyor.
+ * Kart: krem zeminde beyaz yüzey, ince kenar ve hafif bordo tonlu gölge
+ * (web › --sf-surface-2 + --sf-shadow-card). `strong` geriye dönük uyum için
+ * duruyor; açık temada iki yüzey aynı.
  */
 export function Glass({
   children,
   style,
-  strong = false,
   padded = true,
 }: {
   children?: ReactNode;
@@ -20,22 +18,7 @@ export function Glass({
   strong?: boolean;
   padded?: boolean;
 }) {
-  const tint = strong ? colors.glassStrong : colors.glass;
-
-  return (
-    <View style={[styles.card, padded && styles.padded, style]}>
-      {Platform.OS === "ios" ? (
-        <BlurView intensity={28} tint="dark" style={StyleSheet.absoluteFill} />
-      ) : null}
-      <View
-        style={[
-          StyleSheet.absoluteFill,
-          { backgroundColor: Platform.OS === "ios" ? tint : colors.glassStrong },
-        ]}
-      />
-      {children}
-    </View>
-  );
+  return <View style={[styles.card, padded && styles.padded, style]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
@@ -43,7 +26,12 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.edge,
-    overflow: "hidden",
+    backgroundColor: colors.glass,
+    shadowColor: "#5a2134",
+    shadowOpacity: 0.08,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 2,
   },
   padded: { padding: 16 },
 });

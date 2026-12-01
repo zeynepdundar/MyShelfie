@@ -11,8 +11,8 @@ const variants = StyleSheet.create({
   body: { fontFamily: fonts.sans, fontSize: 15, lineHeight: 22, color: colors.text },
   label: { fontFamily: fonts.sansMedium, fontSize: 14, lineHeight: 19, color: colors.text },
   caption: { fontFamily: fonts.sans, fontSize: 13, lineHeight: 18, color: colors.textMuted },
-  eyebrow: { fontFamily: fonts.sansSemiBold, fontSize: 11, lineHeight: 14, letterSpacing: 2, color: colors.yellow400 },
-  quote: { fontFamily: fonts.serifItalic, fontSize: 16, lineHeight: 26, color: colors.paperInk },
+  eyebrow: { fontFamily: fonts.sansSemiBold, fontSize: 11, lineHeight: 14, letterSpacing: 2, color: colors.accentInk },
+  quote: { fontFamily: fonts.hand, fontSize: 19, lineHeight: 30, color: colors.paperInk },
 });
 
 export function Txt({ variant = "body", style, ...props }: TextProps & { variant?: Variant }) {

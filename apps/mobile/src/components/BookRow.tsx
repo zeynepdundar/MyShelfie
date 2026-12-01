@@ -43,7 +43,7 @@ export const BookRow = memo(function BookRow({ book }: { book: Book }) {
           </View>
         </View>
         {book.isFavorite ? (
-          <Ionicons name="heart" size={18} color={colors.yellow400} style={styles.heart} />
+          <Ionicons name="heart" size={18} color={colors.accentInk} style={styles.heart} />
         ) : null}
       </Glass>
     </Pressable>
