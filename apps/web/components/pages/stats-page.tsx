@@ -14,6 +14,9 @@ import {
 import { isBookFinished } from "@/lib/bookStatus";
 
 
+/** Grafiğin yıl listesine girebilecek en eski yıl (daha eskisi yazım hatası sayılır). */
+const MIN_YEAR = 1900;
+
 function getRelevantDate(book: Book) {
   return book.endDate || book.dateRead || book.dateAdded;
 }
@@ -41,14 +44,21 @@ export function StatsPage() {
 
   const currentYear = new Date().getFullYear();
 
+  /**
+   * Grafikte seçilebilecek yıllar: yalnızca içinde bitirilmiş kitap olan yıllar
+   * (grafik de yalnızca bitirilenleri gösterir; bitmemiş kitabın eklenme tarihi
+   * boş bir yıl getirmesin) + her zaman bu yıl. Arada boş kalan yıllar listede
+   * yok. 1900'den önceki ve gelecekteki tarihler (CSV yazım hataları) elenir.
+   */
   const availableYears = useMemo(() => {
     const years = new Set<number>([currentYear]);
 
     books.forEach((book) => {
+      if (!isBookFinished(book)) return;
       const bookDate = getBookDate(book);
-      if (bookDate) {
-        years.add(bookDate.getFullYear());
-      }
+      if (!bookDate) return;
+      const year = bookDate.getFullYear();
+      if (year >= MIN_YEAR && year <= currentYear) years.add(year);
     });
 
     return Array.from(years).sort((left, right) => right - left);
@@ -134,8 +144,15 @@ export function StatsPage() {
             title={t("yearlyStats")}
             description={t("yearlyStatsHint")}
             action={
+              availableYears.length === 1 ? (
+                /* Tek yıl varsa seçilecek bir şey yok: menü yerine sade etiket */
+                <span className="sf-pill">
+                  <CalendarDays className="h-3.5 w-3.5 text-accent-ink" />
+                  <span className="font-semibold">{availableYears[0]}</span>
+                </span>
+              ) : (
               <label className="sf-pill">
-                <CalendarDays className="h-3.5 w-3.5 text-accent-strong" />
+                <CalendarDays className="h-3.5 w-3.5 text-accent-ink" />
                 <span>{t("chartYear")}</span>
                 <select
                   value={selectedYear}
@@ -150,6 +167,7 @@ export function StatsPage() {
                   ))}
                 </select>
               </label>
+              )
             }
           />
           {/* Kart grafiğin içinde: veri varsa grafik kartla gelir, boşsa kart yok */}
