@@ -60,8 +60,6 @@ export function LibraryPage() {
 
   const [filter, setFilter] = useState<ReadingFilter>("all");
   const [showAddBookModal, setShowAddBookModal] = useState(false);
-  /** Modal raftan açıldıysa durum "okumak istiyorum" seçili gelir. */
-  const [addToWantToRead, setAddToWantToRead] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
   const [coverCache, setCoverCache] = useState<Record<string, string>>({});
   const attemptedCovers = useRef<Set<string>>(new Set());
@@ -203,23 +201,22 @@ export function LibraryPage() {
           </div>
         )}
 
-        {/* Okumak İstediklerim — raf kartı: kitaplar + raf fotoğrafı */}
+        {/* Okumak İstediklerim rafı yalnızca listeye ilk kitap eklenince ortaya çıkar:
+            rafın belirmesi, kullanıcının kendi kitaplığını kurmaya başladığını
+            hissettirir. Boşken bölüm hiç yok; kitap, ekleme penceresinde durum
+            "Want to Read" seçilerek eklenir. */}
+        {wantToRead.length > 0 && (
         <WantToReadShelf
           title={t("wantToRead.title")}
           books={wantToRead}
           coverCache={coverCache}
           startLabel={t("wantToRead.start")}
           countLabel={t("bookCount", { count: wantToRead.length })}
-          emptyLabel={t("wantToRead.empty")}
-          addLabel={t("wantToRead.add")}
           prevLabel={t("wantToRead.prev")}
           nextLabel={t("wantToRead.next")}
           onStart={startReading}
-          onAdd={() => {
-            setAddToWantToRead(true);
-            setShowAddBookModal(true);
-          }}
         />
+        )}
 
         {/* Okuduklarım — başlık dışarıda, tablo cam kartın içinde */}
         <section className="min-w-0">
@@ -388,12 +385,8 @@ export function LibraryPage() {
       {showAddBookModal && (
         <AddBookModal
           isOpen={showAddBookModal}
-          onClose={() => {
-            setShowAddBookModal(false);
-            setAddToWantToRead(false);
-          }}
+          onClose={() => setShowAddBookModal(false)}
           onAddBook={handleAddBookSubmit}
-          defaultWantToRead={addToWantToRead}
         />
       )}
     </div>
