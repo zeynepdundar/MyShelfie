@@ -268,7 +268,7 @@ export function SearchPreview() {
   return (
     <div className="text-white">
       <p className="mb-3 font-display text-lg font-semibold tracking-tight">{t("title")}</p>
-      <div className="flex items-center gap-2 rounded-full border border-white/15 bg-[#ffffff] px-4 py-2.5">
+      <div className="flex items-center gap-2 rounded-full border border-[var(--sf-edge)] bg-[var(--sf-ivory)] px-4 py-2.5">
         <Search className="h-4 w-4 text-white/50" />
         <span className="text-sm text-white/80">Jane Austen, George Eliot…</span>
         <span className="ml-auto h-4 w-px animate-pulse bg-accent-strong" />

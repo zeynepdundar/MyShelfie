@@ -42,16 +42,16 @@ export const colors = {
   textOnDark: "#fef9f4",
   textOnDarkMuted: "rgba(254, 249, 244, 0.62)",
 
-  /** Kartlar: beyaz, ince kenar ve hafif gölge (bkz. Glass). */
-  glass: "#ffffff",
-  glassStrong: "#ffffff",
+  /** Kartlar: sıcak fildişi, ince sıcak bej kenar ve yumuşak gölge (bkz. Glass). */
+  glass: "#fffcf7",
+  glassStrong: "#fffcf7",
   glassModal: "#fffdf9",
 
   control: "rgba(43, 30, 26, 0.05)",
   controlPressed: "rgba(43, 30, 26, 0.1)",
   controlBorder: "rgba(43, 30, 26, 0.16)",
 
-  edge: "rgba(43, 30, 26, 0.08)",
+  edge: "#e9dfd2",
   line: "rgba(43, 30, 26, 0.1)",
   lineStrong: "rgba(43, 30, 26, 0.2)",
 

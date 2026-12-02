@@ -141,7 +141,7 @@ export function LandingPage({ onGetStarted, onSignIn, starting = false }: Landin
               { key: "habits", icon: BarChart3 },
             ] as const
           ).map(({ key, icon: Icon }) => (
-            <div key={key} className="rounded-card border border-white/10 bg-[#ffffff] p-6 shadow-card">
+            <div key={key} className="rounded-card border border-[var(--sf-edge)] bg-[var(--sf-ivory)] p-6 shadow-card">
               <span className="sf-icon-badge">
                 <Icon aria-hidden className="h-5 w-5" />
               </span>
