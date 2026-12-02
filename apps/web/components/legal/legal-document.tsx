@@ -13,9 +13,20 @@ import type {
 } from "@/components/legal/privacy-content";
 import { DATA_CONTROLLER, PRIVACY_CONTACT_EMAIL } from "@/lib/legal";
 
-/** Metindeki {email} ve {controller} yer tutucularını doldurur. */
-function fill(text: string): ReactNode[] {
-  return text.split(/(\{email\}|\{controller\})/).map((part, index) => {
+/** Metindeki {email}, {controller} ve {privacy} yer tutucularını doldurur. */
+function fill(text: string, locale: string, privacyLabel: string): ReactNode[] {
+  return text.split(/(\{email\}|\{controller\}|\{privacy\})/).map((part, index) => {
+    if (part === "{privacy}") {
+      return (
+        <Link
+          key={index}
+          href={`/${locale}/privacy`}
+          className="font-medium text-accent-strong underline underline-offset-2 hover:opacity-80"
+        >
+          {privacyLabel}
+        </Link>
+      );
+    }
     if (part === "{email}") {
       return (
         <a
@@ -34,7 +45,13 @@ function fill(text: string): ReactNode[] {
   });
 }
 
-function BlockList({ items }: { items: PrivacyBlock[] }) {
+function BlockList({
+  items,
+  render,
+}: {
+  items: PrivacyBlock[];
+  render: (text: string) => ReactNode[];
+}) {
   return (
     <ul className="space-y-2.5">
       {items.map((item, index) => (
@@ -47,7 +64,7 @@ function BlockList({ items }: { items: PrivacyBlock[] }) {
             {item.term && (
               <strong className="font-semibold text-white">{item.term}: </strong>
             )}
-            {fill(item.text)}
+            {render(item.text)}
           </p>
         </li>
       ))}
@@ -58,8 +75,8 @@ function BlockList({ items }: { items: PrivacyBlock[] }) {
 interface LegalDocumentPageProps {
   /** Dil başına metin: { tr, en } */
   content: Record<"tr" | "en", PrivacyContent>;
-  /** Son güncelleme tarihi (YYYY-MM-DD). */
-  lastUpdated: string;
+  /** Son güncelleme tarihi (YYYY-MM-DD). Verilmezse gösterilmez (ör. Destek). */
+  lastUpdated?: string;
 }
 
 /**
@@ -71,9 +88,12 @@ export function LegalDocumentPage({ content: byLocale, lastUpdated }: LegalDocum
   const t = useTranslations("legal");
   const content = byLocale[locale === "tr" ? "tr" : "en"];
 
-  const updated = new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(
-    new Date(`${lastUpdated}T12:00:00`)
-  );
+  const updated = lastUpdated
+    ? new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(
+        new Date(`${lastUpdated}T12:00:00`)
+      )
+    : null;
+  const render = (text: string) => fill(text, locale, t("privacyLink"));
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-8 sm:px-6 lg:pt-12">
@@ -98,11 +118,13 @@ export function LegalDocumentPage({ content: byLocale, lastUpdated }: LegalDocum
           <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
             {content.title}
           </h1>
-          <p className="mt-2 text-sm text-white/50">
-            {t("lastUpdated", { date: updated })}
-          </p>
+          {updated && (
+            <p className="mt-2 text-sm text-white/50">
+              {t("lastUpdated", { date: updated })}
+            </p>
+          )}
           <p className="mt-5 text-base leading-relaxed text-white/80">
-            {content.intro}
+            {render(content.intro)}
           </p>
         </header>
 
@@ -134,11 +156,11 @@ export function LegalDocumentPage({ content: byLocale, lastUpdated }: LegalDocum
               </h2>
               <div className="space-y-3">
                 {section.paragraphs?.map((paragraph, i) => (
-                  <p key={i}>{fill(paragraph)}</p>
+                  <p key={i}>{render(paragraph)}</p>
                 ))}
-                {section.items && <BlockList items={section.items} />}
+                {section.items && <BlockList items={section.items} render={render} />}
                 {section.after?.map((paragraph, i) => (
-                  <p key={`after-${i}`}>{fill(paragraph)}</p>
+                  <p key={`after-${i}`}>{render(paragraph)}</p>
                 ))}
               </div>
             </section>

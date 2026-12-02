@@ -335,6 +335,9 @@ function LandingFooter() {
           <Link href={`/${locale}/terms`} className="transition-colors hover:text-white">
             {legal("termsLink")}
           </Link>
+          <Link href={`/${locale}/support`} className="transition-colors hover:text-white">
+            {legal("supportLink")}
+          </Link>
           <a href={`mailto:${CONTACT_EMAIL}`} className="transition-colors hover:text-white">
             {t("contact")}
           </a>

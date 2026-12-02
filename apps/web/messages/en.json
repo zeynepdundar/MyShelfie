@@ -338,7 +338,8 @@
     "backHome": "Home",
     "lastUpdated": "Last updated: {date}",
     "contents": "Contents",
-    "termsLink": "Terms of Use"
+    "termsLink": "Terms of Use",
+    "supportLink": "Support"
   },
   "errors": {
     "books": {

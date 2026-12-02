@@ -338,7 +338,8 @@
     "backHome": "Ana sayfa",
     "lastUpdated": "Son güncelleme: {date}",
     "contents": "İçindekiler",
-    "termsLink": "Kullanım Koşulları"
+    "termsLink": "Kullanım Koşulları",
+    "supportLink": "Destek"
   },
   "errors": {
     "books": {
