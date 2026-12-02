@@ -12,14 +12,17 @@ import { useBooks } from "@/providers/BooksProvider";
 import { colors } from "@/theme";
 
 export default function AddQuote() {
-  const { bookId: initialBookId } = useLocalSearchParams<{ bookId?: string }>();
+  const { bookId: initialBookId, quoteId } = useLocalSearchParams<{ bookId?: string; quoteId?: string }>();
   const { t } = useI18n();
-  const { books, getBook, addQuote } = useBooks();
+  const { books, getBook, addQuote, updateQuote } = useBooks();
+
+  // quoteId gelirse düzenleme modu: alanlar mevcut alıntıyla dolu açılır.
+  const editing = quoteId ? getBook(initialBookId ?? "")?.quotes?.find((q) => q.id === quoteId) : undefined;
 
   const [bookId, setBookId] = useState(initialBookId ?? books[0]?.id ?? "");
-  const [text, setText] = useState("");
-  const [page, setPage] = useState("");
-  const [notes, setNotes] = useState("");
+  const [text, setText] = useState(editing?.text ?? "");
+  const [page, setPage] = useState(editing?.page ? String(editing.page) : "");
+  const [notes, setNotes] = useState(editing?.notes ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,6 +33,16 @@ export default function AddQuote() {
     setSaving(true);
     setError(null);
     try {
+      if (editing) {
+        // Boşaltılan sayfa/not null gönderilir, sunucuda temizlenir.
+        await updateQuote(book.id, editing.id, {
+          text: text.trim(),
+          page: Number.parseInt(page, 10) || null,
+          notes: notes.trim() || null,
+        });
+        router.back();
+        return;
+      }
       await addQuote(book.id, {
         text: text.trim(),
         page: Number.parseInt(page, 10) || undefined,
@@ -45,7 +58,7 @@ export default function AddQuote() {
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <ModalHeader title={t("addQuote.title")} subtitle={book ? `${book.title} · ${book.author}` : undefined} />
+        <ModalHeader title={editing ? t("addQuote.editTitle") : t("addQuote.title")} subtitle={book ? `${book.title} · ${book.author}` : undefined} />
 
         {!initialBookId && books.length > 1 ? (
           <View style={styles.picker}>
@@ -84,7 +97,7 @@ export default function AddQuote() {
         />
 
         {error ? <Txt style={styles.error}>{error}</Txt> : null}
-        <Button title={t("addQuote.save")} onPress={save} loading={saving} disabled={!book || !text.trim()} />
+        <Button title={editing ? t("addQuote.update") : t("addQuote.save")} onPress={save} loading={saving} disabled={!book || !text.trim()} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

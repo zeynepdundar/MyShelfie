@@ -7,6 +7,7 @@ import { BookCover } from "@/components/BookCover";
 import { Button } from "@/components/Button";
 import { Glass } from "@/components/Glass";
 import { QuoteCard } from "@/components/QuoteCard";
+import { openQuoteActions } from "@/lib/quoteActions";
 import { SectionTitle } from "@/components/SectionTitle";
 import { Txt } from "@/components/Txt";
 import { useI18n } from "@/i18n";
@@ -108,7 +109,14 @@ export default function Treasures() {
               meta={[book.title, quote.page ? t("treasures.page", { page: quote.page }) : null]
                 .filter(Boolean)
                 .join(" · ")}
-              onLongPress={() => confirmRemove(book.id, quote.id)}
+              onPress={() =>
+                openQuoteActions({
+                  bookId: book.id,
+                  quoteId: quote.id,
+                  labels: { edit: t("quoteActions.edit"), delete: t("common.delete"), cancel: t("common.cancel") },
+                  onDelete: () => confirmRemove(book.id, quote.id),
+                })
+              }
             />
           ))
         )}

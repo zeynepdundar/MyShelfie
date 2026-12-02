@@ -7,6 +7,8 @@ export type NewBook = Omit<Book, "id" | "dateAdded" | "quotes">;
 export type BookPatch = { [K in keyof Book]?: Book[K] | null };
 
 export type NewQuote = Pick<Quote, "text" | "page" | "notes">;
+/** Sayfa ya da not null gönderilirse sunucuda temizlenir. */
+export type QuoteUpdate = { text?: string; page?: number | null; notes?: string | null };
 
 export interface Profile {
   id: string;
@@ -39,6 +41,9 @@ export const booksApi = {
 
   addQuote: (bookId: string, quote: NewQuote) =>
     apiFetch<Quote>(`/api/books/${enc(bookId)}/quotes`, { method: "POST", body: quote }),
+
+  updateQuote: (bookId: string, quoteId: string, updates: QuoteUpdate) =>
+    apiFetch<Quote>(`/api/books/${enc(bookId)}/quotes/${enc(quoteId)}`, { method: "PATCH", body: updates }),
 
   removeQuote: (bookId: string, quoteId: string) =>
     apiFetch<void>(`/api/books/${enc(bookId)}/quotes/${enc(quoteId)}`, { method: "DELETE" }),

@@ -9,11 +9,14 @@ export function QuoteCard({
   text,
   meta,
   notes,
+  onPress,
   onLongPress,
 }: {
   text: string;
   meta?: string;
   notes?: string;
+  /** Dokununca (ve uzun basınca) alıntı seçenekleri açılır. */
+  onPress?: () => void;
   onLongPress?: () => void;
 }) {
   const [height, setHeight] = useState(0);
@@ -21,9 +24,11 @@ export function QuoteCard({
 
   return (
     <Pressable
-      onLongPress={onLongPress}
+      onPress={onPress}
+      onLongPress={onLongPress ?? onPress}
       delayLongPress={400}
-      style={styles.paper}
+      accessibilityRole={onPress ? "button" : undefined}
+      style={({ pressed }) => [styles.paper, pressed && styles.pressed]}
       onLayout={(event) => setHeight(event.nativeEvent.layout.height)}
     >
       {Array.from({ length: lineCount }, (_, i) => (
@@ -42,6 +47,7 @@ const LINE = 30;
 const PAD = 18;
 
 const styles = StyleSheet.create({
+  pressed: { opacity: 0.85 },
   paper: {
     backgroundColor: colors.paper,
     borderRadius: radius.md,

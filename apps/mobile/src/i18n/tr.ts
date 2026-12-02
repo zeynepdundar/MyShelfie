@@ -1,6 +1,9 @@
 import type { Messages } from "./en";
 
 const tr: Messages = {
+  quoteActions: {
+    edit: "Düzenle",
+  },
   common: {
     cancel: "Vazgeç",
     save: "Kaydet",
@@ -113,6 +116,8 @@ const tr: Messages = {
     required: "Kitap adı ve yazar zorunlu.",
   },
   addQuote: {
+    editTitle: "Alıntıyı düzenle",
+    update: "Değişiklikleri kaydet",
     title: "Alıntı ekle",
     quoteLabel: "Alıntı",
     quotePlaceholder: "Saklamak istediğin satırları yaz…",

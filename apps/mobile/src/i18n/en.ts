@@ -1,5 +1,8 @@
 /** İngilizce metinler. Anahtarların tipi buradan çıkar; tr.ts aynı şekli taşımak zorunda. */
 const en = {
+  quoteActions: {
+    edit: "Edit",
+  },
   common: {
     cancel: "Cancel",
     save: "Save",
@@ -112,6 +115,8 @@ const en = {
     required: "Title and author are required.",
   },
   addQuote: {
+    editTitle: "Edit quote",
+    update: "Save changes",
     title: "Add quote",
     quoteLabel: "Quote",
     quotePlaceholder: "Write the lines you want to keep…",

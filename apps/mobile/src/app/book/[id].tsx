@@ -9,6 +9,7 @@ import { Button } from "@/components/Button";
 import { Chips } from "@/components/Chips";
 import { Glass } from "@/components/Glass";
 import { QuoteCard } from "@/components/QuoteCard";
+import { openQuoteActions } from "@/lib/quoteActions";
 import { SectionTitle } from "@/components/SectionTitle";
 import { EmptyState } from "@/components/States";
 import { Txt } from "@/components/Txt";
@@ -180,7 +181,14 @@ export default function BookDetail() {
               text={quote.text}
               notes={quote.notes}
               meta={quote.page ? t("treasures.page", { page: quote.page }) : undefined}
-              onLongPress={() => confirmRemoveQuote(quote.id)}
+              onPress={() =>
+                openQuoteActions({
+                  bookId: book.id,
+                  quoteId: quote.id,
+                  labels: { edit: t("quoteActions.edit"), delete: t("common.delete"), cancel: t("common.cancel") },
+                  onDelete: () => confirmRemoveQuote(quote.id),
+                })
+              }
             />
           ))}
           <Button

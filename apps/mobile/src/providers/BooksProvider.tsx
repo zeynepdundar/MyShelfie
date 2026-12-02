@@ -1,7 +1,7 @@
 import type { Book, Quote } from "@shelfie/types";
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, type ReactNode } from "react";
 
-import { booksApi, type BookPatch, type NewBook, type NewQuote } from "@/lib/books";
+import { booksApi, type BookPatch, type NewBook, type NewQuote, type QuoteUpdate } from "@/lib/books";
 import { useAuth } from "@/providers/AuthProvider";
 
 /* Kitap verisinin tek kaynağı. Web'deki booksSlice'ın karşılığı; mobilde
@@ -25,7 +25,8 @@ type Action =
   | { type: "upsert"; book: Book }
   | { type: "removed"; bookId: string }
   | { type: "quoteAdded"; bookId: string; quote: Quote }
-  | { type: "quoteRemoved"; bookId: string; quoteId: string };
+  | { type: "quoteRemoved"; bookId: string; quoteId: string }
+  | { type: "quoteUpdated"; bookId: string; quote: Quote };
 
 const initial: State = { books: [], status: "idle", error: null, refreshing: false };
 
@@ -59,6 +60,15 @@ function reducer(state: State, action: Action): State {
           b.id === action.bookId ? { ...b, quotes: [action.quote, ...(b.quotes ?? [])] } : b
         ),
       };
+    case "quoteUpdated":
+      return {
+        ...state,
+        books: state.books.map((b) =>
+          b.id === action.bookId
+            ? { ...b, quotes: (b.quotes ?? []).map((q) => (q.id === action.quote.id ? action.quote : q)) }
+            : b
+        ),
+      };
     case "quoteRemoved":
       return {
         ...state,
@@ -76,6 +86,7 @@ interface BooksValue extends State {
   updateBook: (bookId: string, patch: BookPatch) => Promise<Book>;
   removeBook: (bookId: string) => Promise<void>;
   addQuote: (bookId: string, quote: NewQuote) => Promise<Quote>;
+  updateQuote: (bookId: string, quoteId: string, updates: QuoteUpdate) => Promise<Quote>;
   removeQuote: (bookId: string, quoteId: string) => Promise<void>;
 }
 
@@ -126,6 +137,11 @@ export function BooksProvider({ children }: { children: ReactNode }) {
       addQuote: async (bookId, input) => {
         const quote = await booksApi.addQuote(bookId, input);
         dispatch({ type: "quoteAdded", bookId, quote });
+        return quote;
+      },
+      updateQuote: async (bookId, quoteId, updates) => {
+        const quote = await booksApi.updateQuote(bookId, quoteId, updates);
+        dispatch({ type: "quoteUpdated", bookId, quote });
         return quote;
       },
       removeQuote: async (bookId, quoteId) => {
