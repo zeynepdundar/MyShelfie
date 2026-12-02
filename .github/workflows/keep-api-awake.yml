@@ -3,6 +3,10 @@
 # API'yi 10 dakikada bir /ping ile uyandırır. /ping veritabanına gitmez.
 # Tek servis 7/24 ayakta kalsa da ayda ~730 saat eder; Render'ın ücretsiz
 # 750 saatine sığar. Ücretli plana geçince bu dosyayı silebilirsin.
+#
+# YEDEK: Asıl pinger Better Stack (3 dakikada bir /ping). GitHub zamanlanmış
+# işleri garanti etmiyor; sık sık geciktiriyor ya da hiç çalıştırmıyor. Bu iş
+# yalnızca Better Stack bir şekilde durursa diye duruyor.
 name: Keep API awake
 
 on:
