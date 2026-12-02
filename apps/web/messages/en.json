@@ -221,7 +221,9 @@
       "start": "Start reading",
       "show": "Show",
       "hide": "Hide",
-      "add": "Add a book"
+      "add": "Add a book",
+      "prev": "Previous books",
+      "next": "Next books"
     },
     "reading": {
       "title": "My Reading",

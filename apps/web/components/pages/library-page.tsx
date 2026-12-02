@@ -212,6 +212,8 @@ export function LibraryPage() {
           countLabel={t("bookCount", { count: wantToRead.length })}
           emptyLabel={t("wantToRead.empty")}
           addLabel={t("wantToRead.add")}
+          prevLabel={t("wantToRead.prev")}
+          nextLabel={t("wantToRead.next")}
           onStart={startReading}
           onAdd={() => {
             setAddToWantToRead(true);

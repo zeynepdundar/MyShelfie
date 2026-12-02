@@ -1,6 +1,7 @@
 'use client';
 
-import { Play, Plus } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Play, Plus } from "lucide-react";
 import type { Book } from "@shelfie/types";
 
 import { BookCover } from "@/components/books/BookCover";
@@ -13,6 +14,8 @@ interface WantToReadShelfProps {
   countLabel: string;
   emptyLabel: string;
   addLabel: string;
+  prevLabel: string;
+  nextLabel: string;
   onStart: (bookId: string) => void;
   onAdd: () => void;
 }
@@ -33,10 +36,50 @@ export function WantToReadShelf({
   countLabel,
   emptyLabel,
   addLabel,
+  prevLabel,
+  nextLabel,
   onStart,
   onAdd,
 }: WantToReadShelfProps) {
   const isEmpty = books.length === 0;
+
+  /* Kaydırma okları: yalnızca raf taşınca görünür; başta sol, sonda sağ pasif. */
+  const listRef = useRef<HTMLUListElement>(null);
+  const [scroll, setScroll] = useState({ overflow: false, canPrev: false, canNext: false });
+
+  const updateScroll = useCallback(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    setScroll({
+      overflow: max > 2,
+      canPrev: el.scrollLeft > 2,
+      canNext: el.scrollLeft < max - 2,
+    });
+  }, []);
+
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    updateScroll();
+    el.addEventListener("scroll", updateScroll, { passive: true });
+    const observer = new ResizeObserver(updateScroll);
+    observer.observe(el);
+    return () => {
+      el.removeEventListener("scroll", updateScroll);
+      observer.disconnect();
+    };
+  }, [updateScroll, books.length]);
+
+  /** Görünen alanın ~%85'i kadar kaydırır; snap kapağın başına oturtur. */
+  const scrollByPage = (direction: 1 | -1) => {
+    const el = listRef.current;
+    if (!el) return;
+    el.scrollBy({ left: direction * el.clientWidth * 0.85, behavior: "smooth" });
+  };
+
+  const arrowClass =
+    "inline-flex size-10 items-center justify-center rounded-full border-[1.5px] transition-colors duration-200 enabled:border-accent-ink enabled:text-accent-ink enabled:hover:bg-[var(--sf-seg-hover)] disabled:cursor-default disabled:border-[#d9cfc4] disabled:text-[#c7bcae] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sf-burgundy)]";
 
   return (
     <section className="min-w-0" aria-labelledby="want-to-read-title">
@@ -53,6 +96,28 @@ export function WantToReadShelf({
         </div>
         {/* Raf doluyken ayrı ekle butonu yok: sayfanın üstündeki ana "Add book" yeterli.
             Boş rafta ise rafı doldurmaya yönlendiren tek buton aşağıda. */}
+        {!isEmpty && scroll.overflow && (
+          <div className="flex shrink-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => scrollByPage(-1)}
+              disabled={!scroll.canPrev}
+              aria-label={prevLabel}
+              className={arrowClass}
+            >
+              <ChevronLeft className="h-5 w-5" strokeWidth={2.25} />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollByPage(1)}
+              disabled={!scroll.canNext}
+              aria-label={nextLabel}
+              className={arrowClass}
+            >
+              <ChevronRight className="h-5 w-5" strokeWidth={2.25} />
+            </button>
+          </div>
+        )}
       </div>
 
       {isEmpty ? (
@@ -83,9 +148,9 @@ export function WantToReadShelf({
             <div className="sf-shelf-top" />
             <div className="sf-shelf-front" />
           </div>
-          <ul className="relative z-10 flex gap-10 overflow-x-auto px-10 pb-1 pt-2 [scrollbar-width:thin] sm:gap-12">
+          <ul ref={listRef} className="relative z-10 flex snap-x snap-proximity scroll-px-10 gap-10 overflow-x-auto px-10 pb-1 pt-2 [scrollbar-width:none] sm:gap-12 [&::-webkit-scrollbar]:hidden">
             {books.map((book) => (
-                <li key={book.id} className="w-[150px] shrink-0">
+                <li key={book.id} className="w-[150px] shrink-0 snap-start">
                   {/* Üzerine gelince (ya da klavyeyle/dokunarak odaklanınca) kapak hafifçe
                       kalkar ve "Okumaya başla" görünür. Dokunmatikte kapağa dokunmak
                       odaklar, buton çıkar. */}

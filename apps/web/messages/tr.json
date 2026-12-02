@@ -221,7 +221,9 @@
       "start": "Okumaya başla",
       "show": "Göster",
       "hide": "Gizle",
-      "add": "Kitap ekle"
+      "add": "Kitap ekle",
+      "prev": "Önceki kitaplar",
+      "next": "Sonraki kitaplar"
     },
     "reading": {
       "title": "Okuduklarım",
