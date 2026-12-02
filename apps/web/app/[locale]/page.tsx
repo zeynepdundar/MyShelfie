@@ -35,8 +35,21 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     sameAs: [APP_STORE_URL],
   };
 
+  // Arama sonuçlarında alan adı yerine "MyShelfie" görünsün (Google site adı)
+  const websiteLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "MyShelfie",
+    alternateName: ["My Shelfie", "myshelfie.space"],
+    url: `${SITE_URL}/`,
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteLd).replace(/</g, "\\u003c") }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
