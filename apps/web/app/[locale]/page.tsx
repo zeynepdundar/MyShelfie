@@ -1,73 +1,47 @@
-'use client';
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
-import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import { HomePage } from "@/components/pages/home-page";
+import { APP_STORE_URL, SITE_URL, pageAlternates } from "@/lib/seo";
 
-import { RootState } from "@/lib/store";
-import { useAppDispatch } from "@/lib/hooks";
-import { continueAsGuest } from "@/lib/authSlice";
-import { AuthScreen } from "@/components/auth/login";
-import { LandingPage } from "@/components/landing/landing-page";
-import { LibraryPage } from "@/components/pages/library-page";
-import { AccountDeletedNotice } from "@/components/account/delete-account";
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return { alternates: pageAlternates(locale) };
+}
 
 /**
- * Kök sayfa: oturum varsa Kütüphane, yoksa landing sayfası.
- * "Başla" kayıt formu göstermeden misafir hesabı açar; hesabı olan
- * kullanıcı giriş ekranına geçer.
+ * Kök sayfa: oturum varsa Kütüphane, yoksa landing. Landing sunucuda da
+ * üretilir (HomeLayout), böylece arama motorları içeriği HTML'de görür.
  */
-export default function Home() {
-  const dispatch = useAppDispatch();
-  const [showAuth, setShowAuth] = useState(false);
-  const [startingGuest, setStartingGuest] = useState(false);
-  const [guestError, setGuestError] = useState<string | null>(null);
+export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "meta" });
 
-  const isAuthenticated = useSelector(
-    (state: RootState) => state.auth.status === "authenticated"
-  );
-
-  // Landing sayfasının altındaki butondan gelinse de giriş ekranı en üstten açılsın
-  useEffect(() => {
-    if (showAuth) window.scrollTo({ top: 0 });
-  }, [showAuth]);
-
-  async function startAsGuest() {
-    setStartingGuest(true);
-    try {
-      await dispatch(continueAsGuest()).unwrap();
-    } catch (reason) {
-      // Misafir girişi kapalıysa ya da ağ yoksa giriş ekranında açıklanır
-      setGuestError(typeof reason === "string" ? reason : "auth/unknown");
-      setShowAuth(true);
-    } finally {
-      setStartingGuest(false);
-    }
-  }
-
-  if (isAuthenticated) {
-    return <LibraryPage />;
-  }
-
-  if (showAuth) {
-    return (
-      <AuthScreen
-        initialError={guestError}
-        onBack={() => {
-          setShowAuth(false);
-          setGuestError(null);
-        }}
-      />
-    );
-  }
+  // Google'a uygulamanın ne olduğunu anlatan yapısal veri
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "MyShelfie",
+    description: t("description"),
+    url: `${SITE_URL}/${locale === "tr" ? "tr" : "en"}`,
+    applicationCategory: "LifestyleApplication",
+    operatingSystem: "Web, iOS",
+    inLanguage: ["en", "tr"],
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    sameAs: [APP_STORE_URL],
+  };
 
   return (
     <>
-      <AccountDeletedNotice />
-      <LandingPage
-        onGetStarted={() => void startAsGuest()}
-        onSignIn={() => setShowAuth(true)}
-        starting={startingGuest}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
+      <HomePage />
     </>
   );
 }

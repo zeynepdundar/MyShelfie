@@ -43,18 +43,30 @@ export function HomeLayout({ children }: LayoutProps) {
     }
   }, [status, isPublicRoute, locale, router]);
 
-  // Firebase oturumu okunana kadar ne karşılama ekranı ne de panel gösterilir,
-  // yoksa giriş yapmış kullanıcı her yenilemede bir an karşılama ekranını görür.
-  if (!isResolved) {
+  if (!isResolved && !isPublicRoute) {
     return <PageLoading label={t("checkingSession")} />;
   }
 
   if (status !== "authenticated") {
-    // Yönlendirme tamamlanana kadar boş sayfa yerine yükleniyor durumu
-    return isPublicRoute ? (
-      <main>{children}</main>
-    ) : (
-      <PageLoading label={t("checkingSession")} />
+    if (!isPublicRoute) {
+      // Yönlendirme tamamlanana kadar boş sayfa yerine yükleniyor durumu
+      return <PageLoading label={t("checkingSession")} />;
+    }
+    // Herkese açık sayfalar (landing, gizlilik...) oturum okunmadan da HTML'e
+    // girer: arama motorları ve JS çalıştırmayan tarayıcılar içeriği görsün.
+    // Oturum okunana kadar içerik görünmez tutulur (visibility: hidden) ve
+    // üstünde yükleniyor durumu durur; böylece giriş yapmış kullanıcı
+    // yenilemede bir an karşılama ekranını görmez. <main> her iki durumda
+    // aynı konumda kaldığı için sayfa yeniden kurulmaz.
+    return (
+      <>
+        <main className={isResolved ? undefined : "invisible"}>{children}</main>
+        {!isResolved && (
+          <div className="fixed inset-0 z-50">
+            <PageLoading label={t("checkingSession")} />
+          </div>
+        )}
+      </>
     );
   }
 

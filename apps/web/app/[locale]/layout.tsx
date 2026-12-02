@@ -9,8 +9,7 @@ import '../globals.css';
 import { HomeLayout } from "@/components/layout/HomeLayout";
 
 
-/** Sitenin herkese açık adresi. Paylaşım önizlemelerindeki mutlak linkler buradan üretilir. */
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://myshelfie.space";
+import { APP_STORE_ID, SITE_URL } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -22,6 +21,7 @@ export async function generateMetadata({
 
   const lang = locale === "tr" ? "tr" : "en";
   const description = t("description");
+  const title = t("title");
   // Paylaşım önizlemesi (LinkedIn, WhatsApp, X...): görseller public/og/ altında
   const image = {
     url: `/og/${lang}.jpg`,
@@ -32,12 +32,12 @@ export async function generateMetadata({
 
   return {
     metadataBase: new URL(SITE_URL),
-    title: "MyShelfie",
+    title,
     description,
     openGraph: {
       type: "website",
       siteName: "MyShelfie",
-      title: "MyShelfie",
+      title,
       description,
       url: `/${lang}`,
       locale: lang === "tr" ? "tr_TR" : "en_US",
@@ -46,15 +46,13 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: "MyShelfie",
+      title,
       description,
       images: [image.url],
     },
-    alternates: {
-      languages: { en: "/en", tr: "/tr" },
-    },
+    // canonical ve hreflang her sayfanın kendi metadata'sında (lib/seo.ts)
     // iPhone Safari'de sayfanın üstünde "App Store'da aç" bandı (Smart App Banner)
-    itunes: { appId: "6819281264" },
+    itunes: { appId: APP_STORE_ID },
     // Bordo zeminli PNG/ICO: beyaz arka planda (Google arama sonuçları, Search
     // Console) da seçilsin. Google favicon için 48px'in katı kare görsel ister.
     icons: {

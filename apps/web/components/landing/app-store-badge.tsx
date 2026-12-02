@@ -4,7 +4,7 @@ import { useLocale } from "next-intl";
 
 import { cn } from "@/lib/utils";
 
-export const APP_STORE_URL = "https://apps.apple.com/app/id6819281264";
+import { APP_STORE_URL } from "@/lib/seo";
 
 /**
  * Apple'ın resmi "Download on the App Store" rozeti. Görsel Apple'ın rozet
