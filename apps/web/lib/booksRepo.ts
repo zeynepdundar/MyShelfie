@@ -12,6 +12,8 @@ import type { ImportBook } from "@/lib/importCsv";
 
 export type NewBook = Omit<Book, "id" | "dateAdded">;
 export type NewQuote = Pick<Quote, "text" | "page" | "notes">;
+/** Sayfa ya da not null gönderilirse temizlenir. */
+export type QuoteUpdate = { text?: string; page?: number | null; notes?: string | null };
 
 export interface BooksRepo {
   list(): Promise<Book[]>;
@@ -20,6 +22,9 @@ export interface BooksRepo {
   update(bookId: string, updates: Partial<Book>): Promise<Partial<Book>>;
   remove(bookId: string): Promise<void>;
   addQuote(bookId: string, quote: NewQuote): Promise<Quote>;
+  /** Alıntının metnini, sayfasını ya da notunu değiştirir; güncel alıntıyı döner. */
+  updateQuote(bookId: string, quoteId: string, updates: QuoteUpdate): Promise<Quote>;
+  removeQuote(bookId: string, quoteId: string): Promise<void>;
   /** Toplu ekleme (CSV): hepsi ya da hiçbiri. Eklenen kitap sayısını döner. */
   importBooks(books: ImportBook[]): Promise<number>;
 }
@@ -54,6 +59,18 @@ export const booksRepo: BooksRepo = {
       method: "POST",
       body: quote,
     }),
+
+  updateQuote: (bookId, quoteId, updates) =>
+    apiFetch<Quote>(
+      `/api/books/${encodeURIComponent(bookId)}/quotes/${encodeURIComponent(quoteId)}`,
+      { method: "PATCH", body: updates }
+    ),
+
+  removeQuote: (bookId, quoteId) =>
+    apiFetch<void>(
+      `/api/books/${encodeURIComponent(bookId)}/quotes/${encodeURIComponent(quoteId)}`,
+      { method: "DELETE" }
+    ),
 
   async importBooks(books) {
     const { imported } = await apiFetch<{ imported: number }>("/api/books/import", {

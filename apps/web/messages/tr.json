@@ -43,7 +43,11 @@
       "note": "Not",
       "addQuote": "Alıntı ekle",
       "showMore": "Daha fazla göster ({count} kaldı)",
-      "showLess": "Daha az göster"
+      "showLess": "Daha az göster",
+      "edit": "Alıntıyı düzenle",
+      "delete": "Alıntıyı sil",
+      "deleted": "Alıntı silindi",
+      "undo": "Geri al"
     },
     "modal": {
       "title": "Alıntı ekle",
@@ -62,7 +66,9 @@
       "bookPlaceholder": "Bir kitap seç",
       "noBooks": "Önce kitaplığına bir kitap ekle, sonra ondan alıntı kaydedebilirsin.",
       "savedOn": "{date} tarihinde kaydedildi",
-      "saveError": "Alıntı kaydedilemedi. Lütfen tekrar dene."
+      "saveError": "Alıntı kaydedilemedi. Lütfen tekrar dene.",
+      "editTitle": "Alıntıyı düzenle",
+      "update": "Değişiklikleri kaydet"
     }
   },
   "account": {

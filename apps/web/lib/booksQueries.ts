@@ -6,7 +6,7 @@ import {
 } from "@tanstack/react-query";
 import type { Book, Quote } from "@shelfie/types";
 
-import { booksRepo, type NewBook, type NewQuote } from "@/lib/booksRepo";
+import { booksRepo, type NewBook, type NewQuote, type QuoteUpdate } from "@/lib/booksRepo";
 import { useAppSelector } from "@/lib/hooks";
 import type { ImportBook } from "@/lib/importCsv";
 
@@ -131,6 +131,81 @@ export function useAddQuote() {
       ),
     onError: (error) => console.error("[books] addQuote", error),
   });
+}
+
+/** Alıntıyı düzenler; sunucunun döndürdüğü alıntı önbellekteki ile değiştirilir. */
+export function useUpdateQuote() {
+  const uid = useUid();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      bookId,
+      quoteId,
+      updates,
+    }: {
+      bookId: string;
+      quoteId: string;
+      updates: QuoteUpdate;
+    }) => booksRepo.updateQuote(bookId, quoteId, updates),
+    onSuccess: (quote, { bookId }) =>
+      setBooks(client, uid, (books) =>
+        books.map((book) =>
+          book.id === bookId
+            ? { ...book, quotes: (book.quotes ?? []).map((q) => (q.id === quote.id ? quote : q)) }
+            : book
+        )
+      ),
+    onError: (error) => console.error("[books] updateQuote", error),
+  });
+}
+
+/**
+ * Alıntıyı siler (ekrandan hemen, sunucudan hemen). Dönen `undo()` alıntıyı aynı
+ * metin, sayfa ve notla yeniden oluşturur ("Alıntı silindi · Geri al").
+ * Silmeyi geciktirmek yerine böyle yapıldı: kullanıcı sekmeyi kapatsa bile
+ * silme kesinleşmiş olur. Sunucu silmesi başarısız olursa alıntı geri gelir.
+ */
+export function useRemoveQuote() {
+  const uid = useUid();
+  const client = useQueryClient();
+
+  const putBack = (bookId: string, quote: Quote) =>
+    setBooks(client, uid, (books) =>
+      books.map((book) =>
+        book.id === bookId && !(book.quotes ?? []).some((q) => q.id === quote.id)
+          ? { ...book, quotes: [...(book.quotes ?? []), quote] }
+          : book
+      )
+    );
+
+  return (bookId: string, quote: Quote) => {
+    setBooks(client, uid, (books) =>
+      books.map((book) =>
+        book.id === bookId
+          ? { ...book, quotes: (book.quotes ?? []).filter((q) => q.id !== quote.id) }
+          : book
+      )
+    );
+
+    const removal = booksRepo.removeQuote(bookId, quote.id).catch((error) => {
+      console.error("[books] removeQuote", error);
+      putBack(bookId, quote);
+      throw error;
+    });
+
+    return {
+      /** Silinen alıntıyı aynı içerikle yeniden oluşturur. */
+      undo: async () => {
+        await removal.catch(() => undefined);
+        const restored = await booksRepo.addQuote(bookId, {
+          text: quote.text,
+          page: quote.page,
+          notes: quote.notes,
+        });
+        putBack(bookId, restored);
+      },
+    };
+  };
 }
 
 /** Toplu ekleme (CSV): bitince liste sunucudan yeniden çekilir. */

@@ -43,7 +43,11 @@
       "note": "Note",
       "addQuote": "Add quote",
       "showMore": "Show more ({count} left)",
-      "showLess": "Show less"
+      "showLess": "Show less",
+      "edit": "Edit quote",
+      "delete": "Delete quote",
+      "deleted": "Quote deleted",
+      "undo": "Undo"
     },
     "modal": {
       "title": "Add a quote",
@@ -62,7 +66,9 @@
       "bookPlaceholder": "Select a book",
       "noBooks": "Add a book to your shelf first, then you can save quotes from it.",
       "savedOn": "Saved on {date}",
-      "saveError": "Couldn't save the quote. Please try again."
+      "saveError": "Couldn't save the quote. Please try again.",
+      "editTitle": "Edit quote",
+      "update": "Save changes"
     }
   },
   "account": {

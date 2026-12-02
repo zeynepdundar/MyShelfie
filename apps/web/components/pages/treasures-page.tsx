@@ -8,13 +8,21 @@ import {
   ChevronRight,
   ChevronUp,
   Heart,
+  Pencil,
   Quote as QuoteIcon,
   Plus,
+  Trash2,
   X,
 } from 'lucide-react';
 
 import { formatDate } from "@/lib/format";
-import { useAddQuote, useBooks, useUpdateBook } from '@/lib/booksQueries';
+import {
+  useAddQuote,
+  useBooks,
+  useRemoveQuote,
+  useUpdateBook,
+  useUpdateQuote,
+} from '@/lib/booksQueries';
 import type { Quote } from '@shelfie/types';
 import { Button } from '@/components/ui/button';
 import { BookCard } from '@/components/books/BookCard';
@@ -26,7 +34,7 @@ import {
   StatCard,
 } from '@/components/ui/glass';
 
-type QuoteWithBook = Quote & { bookTitle?: string; bookAuthor?: string };
+type QuoteWithBook = Quote & { bookId: string; bookTitle?: string; bookAuthor?: string };
 
 /* Yapıştırılmış kâğıt görünümü: her alıntının eğimi, kayması ve bandı kimliğinden
    türetilir; sayfa yenilense de aynı kalır. */
@@ -82,6 +90,12 @@ export function TreasuresPage() {
   const quoteTextRef = useRef<HTMLTextAreaElement>(null);
 
   const [showQuoteForm, setShowQuoteForm] = useState(false);
+  /** Düzenlenen alıntı; null ise form yeni alıntı ekler. */
+  const [editingQuoteId, setEditingQuoteId] = useState<string | null>(null);
+  const updateQuote = useUpdateQuote();
+  const removeQuote = useRemoveQuote();
+  /** "Alıntı silindi · Geri al" bildirimi */
+  const [undoToast, setUndoToast] = useState<{ undo: () => Promise<void> } | null>(null);
   const [selectedBookId, setSelectedBookId] = useState('');
   const [quoteText, setQuoteText] = useState('');
   const [quotePage, setQuotePage] = useState('');
@@ -112,6 +126,7 @@ export function TreasuresPage() {
       .flatMap((book) =>
         book.quotes!.map((quote) => ({
           ...quote,
+          bookId: book.id,
           bookTitle: book.title,
           bookAuthor: book.author,
         })),
@@ -143,8 +158,31 @@ export function TreasuresPage() {
     setShowQuoteForm(true);
   }, []);
 
+  const openEditQuote = useCallback((quote: QuoteWithBook) => {
+    setEditingQuoteId(quote.id);
+    setSelectedBookId(quote.bookId);
+    setQuoteText(quote.text);
+    setQuotePage(quote.page ? String(quote.page) : '');
+    setQuoteNotes(quote.notes ?? '');
+    setSaveError(null);
+    setShowQuoteForm(true);
+  }, []);
+
+  const deleteQuote = (quote: QuoteWithBook) => {
+    const { undo } = removeQuote(quote.bookId, quote);
+    setUndoToast({ undo });
+  };
+
+  // Bildirim 6 sn sonra kendiliğinden kapanır
+  useEffect(() => {
+    if (!undoToast) return;
+    const timeout = window.setTimeout(() => setUndoToast(null), 6000);
+    return () => window.clearTimeout(timeout);
+  }, [undoToast]);
+
   const closeQuoteForm = useCallback(() => {
     setShowQuoteForm(false);
+    setEditingQuoteId(null);
     setSelectedBookId('');
     setQuoteText('');
     setQuotePage('');
@@ -200,6 +238,31 @@ export function TreasuresPage() {
 
     setIsSaving(true);
     setSaveError(null);
+
+    // Düzenleme: boşaltılan sayfa/not alanı null gönderilir, sunucuda temizlenir.
+    if (editingQuoteId) {
+      try {
+        await updateQuote.mutateAsync({
+          bookId: selectedBook.id,
+          quoteId: editingQuoteId,
+          updates: {
+            text: quoteText.trim(),
+            page: Number.isNaN(parsedPage) ? null : parsedPage,
+            notes: trimmedNotes || null,
+          },
+        });
+        const editedId = editingQuoteId;
+        closeQuoteForm();
+        setJustAddedId(editedId);
+      } catch (error) {
+        console.error('Error updating quote:', error);
+        setSaveError(t('modal.saveError'));
+      } finally {
+        setIsSaving(false);
+      }
+      return;
+    }
+
     try {
       // mutateAsync: istek başarısız olursa hata fırlatır, catch'e düşer.
       const quote = await addQuoteToBook.mutateAsync({
@@ -374,8 +437,30 @@ export function TreasuresPage() {
                       data-new={isNew}
                       data-tape={look.tape}
                       style={look.style}
-                      className="sf-paper mb-7 mt-3 inline-block w-full break-inside-avoid"
+                      className="sf-paper group mb-7 mt-3 inline-block w-full break-inside-avoid"
                     >
+                      {/* Düzenle / sil: yaprağın sakin görünümünü bozmasın diye yalnızca
+                          üzerine gelince (ya da klavyeyle odaklanınca) belirir */}
+                      <div className="absolute right-2 top-2 z-10 flex gap-1 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
+                        <button
+                          type="button"
+                          onClick={() => openEditQuote(quote)}
+                          aria-label={t('quotes.edit')}
+                          title={t('quotes.edit')}
+                          className="inline-flex size-8 items-center justify-center rounded-full text-[rgba(90,33,52,0.6)] transition-colors hover:bg-[rgba(90,33,52,0.08)] hover:text-[var(--sf-burgundy)] focus-visible:outline-2 focus-visible:outline-[var(--sf-burgundy)]"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => deleteQuote(quote)}
+                          aria-label={t('quotes.delete')}
+                          title={t('quotes.delete')}
+                          className="inline-flex size-8 items-center justify-center rounded-full text-[rgba(90,33,52,0.6)] transition-colors hover:bg-[rgba(90,33,52,0.08)] hover:text-[var(--sf-burgundy)] focus-visible:outline-2 focus-visible:outline-[var(--sf-burgundy)]"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
                       <span aria-hidden className="sf-paper-mark">
                         &ldquo;
                       </span>
@@ -465,8 +550,10 @@ export function TreasuresPage() {
           >
             <div className="sf-modal-header">
               <div>
-                <h2 className="sf-title-section">{t('modal.title')}</h2>
-                <p className="sf-muted mt-1">{t('modal.subtitle')}</p>
+                <h2 className="sf-title-section">
+                  {editingQuoteId ? t('modal.editTitle') : t('modal.title')}
+                </h2>
+                {!editingQuoteId && <p className="sf-muted mt-1">{t('modal.subtitle')}</p>}
               </div>
               <button
                 type="button"
@@ -492,7 +579,9 @@ export function TreasuresPage() {
                     id="quote-book"
                     value={selectedBookId}
                     onChange={(event) => setSelectedBookId(event.target.value)}
-                    className="sf-select"
+                    className="sf-select disabled:opacity-70"
+                    /* Alıntı başka kitaba taşınamaz (API desteklemiyor) */
+                    disabled={Boolean(editingQuoteId)}
                   >
                     <option value="" disabled>
                       {t('modal.bookPlaceholder')}
@@ -569,9 +658,10 @@ export function TreasuresPage() {
 
             <div className="sf-modal-footer">
               <p className="sf-meta">
-                {t('modal.savedOn', {
-                  date: formatDate(new Date().toISOString(), locale) || '',
-                })}
+                {!editingQuoteId &&
+                  t('modal.savedOn', {
+                    date: formatDate(new Date().toISOString(), locale) || '',
+                  })}
               </p>
               <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
                 <Button variant="outline" onClick={closeQuoteForm}>
@@ -581,12 +671,36 @@ export function TreasuresPage() {
                   onClick={addQuote}
                   disabled={!selectedBook || !quoteText.trim() || isSaving}
                 >
-                  <Plus className="mr-2 h-4 w-4" />
-                  {t('modal.save')}
+                  {!editingQuoteId && <Plus className="mr-2 h-4 w-4" />}
+                  {editingQuoteId ? t('modal.update') : t('modal.save')}
                 </Button>
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* "Alıntı silindi · Geri al" bildirimi */}
+      {undoToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 rounded-full border border-[var(--sf-edge)] bg-[var(--sf-ivory)] py-2.5 pl-5 pr-2.5 text-sm shadow-panel"
+        >
+          <span>{t('quotes.deleted')}</span>
+          <button
+            type="button"
+            onClick={() => {
+              const { undo } = undoToast;
+              setUndoToast(null);
+              undo().catch((error) => {
+                console.error('Error restoring quote:', error);
+              });
+            }}
+            className="rounded-full px-3 py-1 font-semibold text-accent-ink transition-colors hover:bg-[rgba(90,33,52,0.08)]"
+          >
+            {t('quotes.undo')}
+          </button>
         </div>
       )}
     </div>
