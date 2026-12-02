@@ -71,6 +71,12 @@
   --sf-modal: #fffdf9;
 
   --sf-edge: #e9dfd2; /* sıcak bej kart kenarı */
+
+  /* Filtre (segmented) */
+  --sf-seg-bg: var(--sf-ivory);
+  --sf-seg-border: #e9dfd2;
+  --sf-seg-hover: rgba(237, 226, 211, 0.55);
+  --sf-seg-selected: #ede2d3; /* sıcak kum */
   --sf-line: rgba(43, 30, 26, 0.1);
   --sf-line-strong: rgba(43, 30, 26, 0.2);
 
@@ -195,6 +201,10 @@
   --sf-surface-2: rgba(254, 249, 244, 0.07);
   --sf-mint: #d9b3bf;
   --sf-mint-bright: var(--sf-yellow-200);
+  --sf-seg-bg: rgba(254, 249, 244, 0.06);
+  --sf-seg-border: rgba(254, 249, 244, 0.2);
+  --sf-seg-hover: rgba(254, 249, 244, 0.1);
+  --sf-seg-selected: rgba(254, 249, 244, 0.18);
   color: var(--sf-fg);
 }
 

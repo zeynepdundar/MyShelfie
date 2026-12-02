@@ -42,6 +42,9 @@ export const colors = {
   textOnDark: "#fef9f4",
   textOnDarkMuted: "rgba(254, 249, 244, 0.62)",
 
+  /** Filtre çipleri / dil seçici: kum rengi seçili hap (web › --sf-seg-selected). */
+  sand: "#ede2d3",
+
   /** Kartlar: sıcak fildişi, ince sıcak bej kenar ve yumuşak gölge (bkz. Glass). */
   glass: "#fffcf7",
   glassStrong: "#fffcf7",
