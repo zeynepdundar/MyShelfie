@@ -71,12 +71,21 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
               href={`/${locale}${view.path === "/" ? "" : view.path}`}
               onClick={onNavigate}
               aria-current={isActive ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-xl px-4 py-2.5 text-left text-sm transition-colors duration-200 ${
+              /* Seçili satır: zemin hapı yok; solda kitap ayracı gibi altın dikey
+                 çizgi, krem yarı kalın yazı, altın gravür ikon. İkon her satırda
+                 yerinde kalır, sayfa değişince yazılar kaymaz. */
+              className={`relative flex items-center gap-3 rounded-xl px-4 py-2.5 text-left text-sm transition-colors duration-200 ${
                 isActive
-                  ? "bg-white/[0.12] font-medium text-accent-strong"
-                  : "text-white/50 hover:bg-white/[0.08] hover:text-white/80"
+                  ? "font-semibold text-white"
+                  : "text-white/65 hover:bg-white/[0.06] hover:text-white"
               }`}
             >
+              {isActive && (
+                <span
+                  aria-hidden
+                  className="absolute left-0 top-1/2 h-[60%] w-[3px] -translate-y-1/2 rounded-full bg-accent-strong"
+                />
+              )}
               <Icon active={isActive} className="h-[26px] w-[26px] shrink-0" />
               {view.label}
             </Link>
