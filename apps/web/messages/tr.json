@@ -27,7 +27,7 @@
       "hint": "Kalple işaretlediğin kitaplar.",
       "count": "{count} kitap",
       "emptyTitle": "Henüz favori yok",
-      "emptyBody": "Kütüphane sayfasında bir kitabı kalple işaretle, burada görünsün.",
+      "emptyBody": "Bir kitabı kalple işaretle, burada görünsün.",
       "addQuote": "Alıntı ekle",
       "remove": "Favorilerden çıkar",
       "scrollLeft": "Sola kaydır",
@@ -230,11 +230,13 @@
       "empty": "Henüz okumaya başladığın bir kitap yok.",
       "finish": "Bitirdim",
       "export": "CSV indir",
-      "exportHint": "Bu listedeki kitapları CSV dosyası olarak indir"
+      "exportHint": "Bu listedeki kitapları CSV dosyası olarak indir",
+      "emptyHint": "Rafından bir kitaba başla, burada görünsün."
     },
     "coverAlt": "{title} kapağı",
     "import": "CSV içe aktar",
-    "importHint": "Kitapları CSV dosyasından içe aktar (MyShelfie, Goodreads ya da StoryGraph dışa aktarımı)"
+    "importHint": "Kitapları CSV dosyasından içe aktar (MyShelfie, Goodreads ya da StoryGraph dışa aktarımı)",
+    "startTitle": "Kütüphaneni kurmaya başla"
   },
   "stats": {
     "subtitle": "Okuma alışkanlıklarının yıllara ve aylara dağılımı.",
@@ -259,7 +261,8 @@
       "leftAxis": "sol eksen",
       "rightAxis": "sağ eksen",
       "emptyYear": "{year} yılında henüz bitirilen kitap yok",
-      "hoverHint": "Ayrıntıları görmek için bir ayın üzerine gel."
+      "hoverHint": "Ayrıntıları görmek için bir ayın üzerine gel.",
+      "emptyCompact": "İstatistiklerini burada görmek için bir kitap bitir."
     }
   },
   "auth": {

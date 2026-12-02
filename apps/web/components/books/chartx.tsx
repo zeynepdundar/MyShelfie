@@ -11,10 +11,12 @@ import {
   YAxis,
 } from "recharts"
 import { useLocale, useTranslations } from "next-intl"
+import { BarChart3 } from "lucide-react"
 
 import { useBooks } from "@/lib/booksQueries"
 import type { Book } from "@shelfie/types"
 import { ChartContainer } from "@/components/ui/chart"
+import { GlassCard, InlineEmpty } from "@/components/ui/glass"
 import { isBookFinished } from "@/lib/bookStatus"
 
 /* Grafik renkleri temadan gelir; yüzey açık/koyu olduğunda kendiliğinden uyar. */
@@ -77,8 +79,18 @@ export function MyChart({ year }: { year: number }) {
   const opacityFor = (index: number) =>
     activeIndex === null || activeIndex === index ? 1 : DIMMED
 
+  // Seçili yılda bitirilen kitap yoksa eksenler, ızgara ve sıfır çizgisi yerine
+  // bölüm başlığının altında, sayfa zemininde tek satırlık sade bir boş durum.
+  // Kart yok: tek satır metin taşıyan boş bir kart "burada bir şey eksik" der;
+  // kart, grafik geldiğinde onunla birlikte görünür.
+  if (isEmpty) {
+    return (
+      <InlineEmpty icon={BarChart3} text={t("emptyCompact")} />
+    )
+  }
+
   return (
-    <div>
+    <GlassCard>
       {/* Eksen anahtarı: hangi eksenin neyi gösterdiği grafiğin hemen üstünde,
           ilgili kenara hizalı ve serinin rengiyle. */}
       <div className="mb-3 flex items-start justify-between gap-4 text-xs">
@@ -189,13 +201,6 @@ export function MyChart({ year }: { year: number }) {
           </ComposedChart>
         </ChartContainer>
 
-        {isEmpty && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <p className="rounded-full bg-background/70 px-4 py-2 text-sm text-muted-foreground backdrop-blur">
-              {t("emptyYear", { year })}
-            </p>
-          </div>
-        )}
       </div>
 
       {/* Hover detay şeridi — sadece bir aya gelindiğinde görünür.
@@ -233,13 +238,11 @@ export function MyChart({ year }: { year: number }) {
             </div>
           </div>
         ) : (
-          !isEmpty && (
-            <p className="border-t border-white/10 pt-3 text-xs text-white/45">
-              {t("hoverHint")}
-            </p>
-          )
+          <p className="border-t border-white/10 pt-3 text-xs text-white/45">
+            {t("hoverHint")}
+          </p>
         )}
       </div>
-    </div>
+    </GlassCard>
   )
 }

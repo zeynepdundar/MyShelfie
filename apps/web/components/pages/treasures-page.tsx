@@ -20,8 +20,7 @@ import { Button } from '@/components/ui/button';
 import { BookCard } from '@/components/books/BookCard';
 import { BOOK_STATUS_TONE, getBookStatus } from '@/lib/bookStatus';
 import {
-  EmptyState,
-  GlassCard,
+  InlineEmpty,
   PageLoading,
   SectionHeader,
   StatCard,
@@ -296,13 +295,7 @@ export function TreasuresPage() {
 
           <div>
             {favoriteBooks.length === 0 ? (
-              <GlassCard className="p-0">
-                <EmptyState
-                  icon={Heart}
-                  title={t('favorites.emptyTitle')}
-                  description={t('favorites.emptyBody')}
-                />
-              </GlassCard>
+              <InlineEmpty icon={Heart} text={t('favorites.emptyBody')} />
             ) : (
               <div
                 ref={shelfRef}
@@ -364,16 +357,10 @@ export function TreasuresPage() {
 
           <div>
             {allQuotes.length === 0 ? (
-              // Dış kutu olmadığı için boş durum kendi cam zeminiyle gelir
-              <GlassCard className="p-0">
-                <EmptyState
-                  icon={QuoteIcon}
-                  title={t('quotes.emptyTitle')}
-                  description={
-                    books.length === 0 ? t('modal.noBooks') : t('quotes.emptyBody')
-                  }
-                />
-              </GlassCard>
+              <InlineEmpty
+                icon={QuoteIcon}
+                text={books.length === 0 ? t('modal.noBooks') : t('quotes.emptyBody')}
+              />
             ) : (
               <div className="gap-6 px-1 pt-1 [column-fill:balance] sm:columns-2">
                 {visibleQuotes.map((quote) => {

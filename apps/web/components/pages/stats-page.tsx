@@ -7,7 +7,6 @@ import { CalendarDays } from "lucide-react";
 import { useTranslations, useLocale } from "next-intl";
 import { MyChart } from "../books/chartx";
 import {
-  GlassCard,
   SectionHeader,
   PageLoading,
   StatCard,
@@ -145,7 +144,7 @@ export function StatsPage() {
                   aria-label={t("chartYear")}
                 >
                   {availableYears.map((year) => (
-                    <option key={year} value={year} className="bg-stone-900 text-white">
+                    <option key={year} value={year} className="bg-[var(--sf-ivory)] text-[var(--sf-espresso)]">
                       {year}
                     </option>
                   ))}
@@ -153,9 +152,8 @@ export function StatsPage() {
               </label>
             }
           />
-          <GlassCard>
-            <MyChart year={selectedYear} />
-          </GlassCard>
+          {/* Kart grafiğin içinde: veri varsa grafik kartla gelir, boşsa kart yok */}
+          <MyChart year={selectedYear} />
         </section>
       </div>
     </div>

@@ -27,7 +27,7 @@
       "hint": "The books you marked with a heart.",
       "count": "{count} books",
       "emptyTitle": "No favorites yet",
-      "emptyBody": "Mark a book with a heart on the Library page and it will show up here.",
+      "emptyBody": "Tap the heart on a book to see it here.",
       "addQuote": "Add quote",
       "remove": "Remove from favorites",
       "scrollLeft": "Scroll left",
@@ -230,11 +230,13 @@
       "empty": "You have not started a book yet.",
       "finish": "Mark as finished",
       "export": "Export CSV",
-      "exportHint": "Download the books in this list as a CSV file"
+      "exportHint": "Download the books in this list as a CSV file",
+      "emptyHint": "Start a book from your shelf to see it here."
     },
     "coverAlt": "{title} cover",
     "import": "Import CSV",
-    "importHint": "Import books from a CSV file (MyShelfie, Goodreads or StoryGraph export)"
+    "importHint": "Import books from a CSV file (MyShelfie, Goodreads or StoryGraph export)",
+    "startTitle": "Start your library"
   },
   "stats": {
     "subtitle": "How your reading is spread across years and months.",
@@ -259,7 +261,8 @@
       "leftAxis": "left axis",
       "rightAxis": "right axis",
       "emptyYear": "No finished books in {year} yet",
-      "hoverHint": "Hover over a month to see details."
+      "hoverHint": "Hover over a month to see details.",
+      "emptyCompact": "Finish a book to see your reading stats here."
     }
   },
   "auth": {

@@ -28,6 +28,7 @@ import {
 import {
   EmptyState,
   GlassCard,
+  InlineEmpty,
   PageLoading,
   SectionHeader,
 } from "@/components/ui/glass";
@@ -255,26 +256,30 @@ export function LibraryPage() {
             }
           />
 
-          <GlassCard>
-            {reading.length === 0 ? (
+          {/* Boş durumlar: kütüphane hiç boşsa tek kart + gerçek buton (başlangıç);
+              okuma listesi ya da filtre sonucu boşsa kartsız tek satır (bilgi). */}
+          {books.length === 0 ? (
+            <GlassCard>
               <EmptyState
                 icon={BookOpen}
-                title={t("reading.empty")}
-                description={books.length === 0 ? t("emptyBody") : undefined}
+                title={t("startTitle")}
+                description={t("emptyBody")}
                 action={
-                  books.length === 0 ? (
-                    <Button onClick={() => setShowAddBookModal(true)} size="lg">
-                      <Plus className="mr-2 h-4 w-4" />
-                      {t("emptyAction")}
-                    </Button>
-                  ) : undefined
+                  <Button onClick={() => setShowAddBookModal(true)} size="lg">
+                    <Plus className="mr-2 h-4 w-4" />
+                    {t("emptyAction")}
+                  </Button>
                 }
               />
-            ) : visibleReading.length === 0 ? (
-              <EmptyState icon={BookOpen} title={t("emptyFiltered")} />
-            ) : (
+            </GlassCard>
+          ) : reading.length === 0 ? (
+            <InlineEmpty icon={BookOpen} text={t("reading.emptyHint")} />
+          ) : visibleReading.length === 0 ? (
+            <InlineEmpty icon={BookOpen} text={t("emptyFiltered")} />
+          ) : (
+            <GlassCard>
               <div className="space-y-3">
-                <div className="hidden items-center gap-4 px-4 pb-2 md:grid md:grid-cols-[auto_minmax(0,1.5fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_auto_auto]">
+                <div className="hidden items-center gap-4 px-4 pb-2 md:grid md:grid-cols-[auto_minmax(0,1.5fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_10.5rem_auto]">
                   <div className="sf-label">{t("columns.cover")}</div>
                   <div className="sf-label">{t("columns.title")}</div>
                   <div className="sf-label">{t("columns.pages")}</div>
@@ -292,7 +297,7 @@ export function LibraryPage() {
                   return (
                     <div
                       key={book.id}
-                      className="grid gap-4 border-b border-hairline px-4 py-4 transition-colors last:border-b-0 hover:bg-control md:grid-cols-[auto_minmax(0,1.5fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_auto_auto] md:items-center"
+                      className="grid gap-4 border-b border-hairline px-4 py-4 transition-colors last:border-b-0 hover:bg-control md:grid-cols-[auto_minmax(0,1.5fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_10.5rem_auto] md:items-center"
                     >
                       <div className="flex items-center gap-4">
                         <BookCover
@@ -330,9 +335,11 @@ export function LibraryPage() {
                           : "-"}
                       </div>
 
+                      {/* Durum sütunu sabit genişlikte (10.5rem): rozet ve buton aynı
+                          genişlikte, satırlar arasında sütunlar kaymaz */}
                       <div className="flex items-center">
                         {isBookFinished(book) ? (
-                          <span className="sf-chip-success">
+                          <span className="sf-chip-success w-full justify-center py-1.5">
                             <span className="h-2 w-2 rounded-full bg-current" />
                             {statusT("completed")}
                           </span>
@@ -340,6 +347,7 @@ export function LibraryPage() {
                           <Button
                             size="xs"
                             variant="outline"
+                            className="w-full"
                             onClick={() => markAsFinished(book.id)}
                           >
                             <Check className="mr-1.5 h-3.5 w-3.5" />
@@ -369,8 +377,8 @@ export function LibraryPage() {
                   );
                 })}
               </div>
-            )}
-          </GlassCard>
+            </GlassCard>
+          )}
         </section>
       </div>
 

@@ -266,7 +266,11 @@ interface EmptyStateProps {
   action?: ReactNode;
 }
 
-/** Boş durum kutusu. */
+/**
+ * Başlangıç boş durumu (ör. kütüphanede hiç kitap yok): ortada ikon, başlık,
+ * açıklama ve gerçek bir buton. Kendi çerçevesi yok; bulunduğu kartın içinde
+ * durur. Tıklanabilir olan butondur, kutu değil (kesik çizgi bu yüzden yok).
+ */
 export function EmptyState({
   icon,
   title,
@@ -274,7 +278,7 @@ export function EmptyState({
   action,
 }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/15 bg-white/[0.04] px-6 py-14 text-center">
+    <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
       <IconBadge icon={icon} className="mb-4 rounded-full p-4" iconClassName="h-7 w-7" />
       <h3 className="text-xl font-semibold text-white">{title}</h3>
       {description && (
@@ -283,6 +287,20 @@ export function EmptyState({
         </p>
       )}
       {action && <div className="mt-6">{action}</div>}
+    </div>
+  );
+}
+
+/**
+ * Bilgi veren boş durum: kart yok, bölüm başlığının altında soluk ikon + tek
+ * cümle. Kullanıcının o anda orada yapacağı bir şey olmadığında kullanılır
+ * (filtre sonucu boş, grafiğin yılı boş, favori/alıntı yok).
+ */
+export function InlineEmpty({ icon: Icon, text }: { icon?: LucideIcon; text: ReactNode }) {
+  return (
+    <div className="flex items-center gap-2.5 py-1">
+      {Icon && <Icon aria-hidden className="h-4 w-4 shrink-0 text-white/45" />}
+      <p className="text-sm text-white/60">{text}</p>
     </div>
   );
 }
