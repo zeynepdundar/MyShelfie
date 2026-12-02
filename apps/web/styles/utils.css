@@ -199,17 +199,89 @@
   -webkit-backdrop-filter: blur(24px) saturate(1.2);
 }
 /* Seçenek grubu: filtreler, dil seçimi. Aktif öğe aria-pressed / aria-current ile */
+/* Want to Read rafı: perspektifli ahşap raf (üç katman, .sf-shelf içinde).
+   - sf-shelf-wall:  rafın arkasında duvara düşen temas gölgesi
+   - sf-shelf-top:   üst yüzey (derinlik); arkası dar trapez. Kitaplar yüzeyin
+                     tam ortasında durur; temas gölgesi her kitabın altında
+                     ayrı çizilir (.sf-book-contact), yüzey ön kenara doğru
+                     aydınlanır.
+   - sf-shelf-front: önden görünen kalınlık, kenarlarda koyulaşma, altta gölge
+   Ahşap damarı SVG gürültü filtresiyle (feTurbulence) üretilir; görsel dosyası yok. */
+@utility sf-shelf {
+  position: relative;
+  height: 50px;
+  --sf-wood: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='60' viewBox='0 0 600 60' preserveAspectRatio='none'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0035 0.42' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.42  0 0 0 0 0.27  0 0 0 0 0.17  0 0 0 0.9 -0.15'/%3E%3C/filter%3E%3Cfilter id='k' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02 0.9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.2  0 0 0 0 0.1  0 0 0 0 0.04  0 0 0 1.2 -0.55'/%3E%3C/filter%3E%3Crect width='600' height='60' fill='%237a5034'/%3E%3Crect width='600' height='60' filter='url(%23g)'/%3E%3Crect width='600' height='60' filter='url(%23k)'/%3E%3C/svg%3E");
+}
+@utility sf-shelf-wall {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: -8px;
+  height: 10px;
+  background: linear-gradient(180deg, rgba(90, 60, 40, 0), rgba(90, 60, 40, 0.3));
+  filter: blur(2px);
+}
+@utility sf-shelf-top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 18px;
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
+  background:
+    /* arka kenar: duvarın dibindeki hafif karanlık */
+    linear-gradient(180deg, rgba(40, 18, 6, 0.35) 0, transparent 5px),
+    /* ön kenara doğru ışık */
+    linear-gradient(180deg, transparent 70%, rgba(255, 225, 190, 0.25) 100%),
+    var(--sf-wood) center / 100% 100% no-repeat;
+  filter: brightness(1.35) saturate(0.9);
+}
+@utility sf-shelf-front {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 18px;
+  height: 30px;
+  border-radius: 0 0 4px 4px;
+  background:
+    linear-gradient(180deg, rgba(255, 225, 190, 0.35) 0, rgba(255, 225, 190, 0.08) 2px, transparent 5px, transparent 78%, rgba(30, 14, 5, 0.35) 100%),
+    linear-gradient(90deg, rgba(30, 14, 5, 0.28), transparent 4%, transparent 96%, rgba(30, 14, 5, 0.28)),
+    var(--sf-wood) center / 100% 100% no-repeat;
+  box-shadow:
+    0 14px 20px -10px rgba(50, 25, 10, 0.55),
+    0 3px 4px rgba(50, 25, 10, 0.3);
+}
+
+/* Kitabın rafa bastığı yerde yumuşak temas gölgesi: yalnızca kapağın altında,
+   yüzeyin ön yarısına doğru hafifçe yayılır. */
+@utility sf-book-contact {
+  position: absolute;
+  left: 4px;
+  right: -2px;
+  bottom: -6px;
+  height: 9px;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 30%, rgba(40, 18, 6, 0.42), rgba(40, 18, 6, 0.12) 55%, transparent 72%);
+  filter: blur(1.5px);
+}
+
+/* Filtre / dil seçici: fildişi zemin, sıcak bej kenar, seçili sekme kum rengi
+   hap. Seçim renge ek olarak yarı kalın yazıyla da belli olur. */
 @utility sf-segmented {
-  @apply inline-flex flex-wrap items-center gap-1 rounded-full border border-white/15 p-1;
-  background-color: var(--sf-surface-1);
-  backdrop-filter: blur(24px) saturate(1.2);
-  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  @apply inline-flex flex-wrap items-center gap-1 rounded-full border p-1;
+  border-color: var(--sf-seg-border);
+  background-color: var(--sf-seg-bg);
+  box-shadow: 0 1px 2px rgba(43, 30, 26, 0.05);
 }
 @utility sf-segmented-item {
-  @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-white/70 transition-colors duration-200 hover:bg-white/10 hover:text-white;
+  @apply inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm text-white/70 transition-colors duration-200 hover:text-white;
+  &:hover {
+    background-color: var(--sf-seg-hover);
+  }
   &[aria-pressed="true"],
   &[aria-current="true"] {
-    @apply bg-white/15 font-medium text-white;
+    @apply font-semibold text-white;
+    background-color: var(--sf-seg-selected);
   }
 }
 @utility sf-chip {

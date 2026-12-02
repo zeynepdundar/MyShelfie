@@ -68,7 +68,7 @@ export function BookCover({
   return (
     <span
       className={cn(
-        "relative block shrink-0 overflow-hidden ring-1 ring-inset ring-white/10",
+        "relative block shrink-0 overflow-hidden ring-1 ring-inset ring-[rgba(0,0,0,0.08)]",
         style.frame,
         style.radius,
         style.shadow,
@@ -84,7 +84,7 @@ export function BookCover({
           onError={() => setFailed(true)}
         />
       ) : (
-        <span className="absolute inset-0 flex items-center justify-center text-white/45">
+        <span className="absolute inset-0 flex items-center justify-center text-[rgba(254,249,244,0.6)]">
           <BookOpen className={style.icon} />
         </span>
       )}
@@ -92,14 +92,14 @@ export function BookCover({
       {/* Sırt gölgesi + sayfa kenarındaki ince ışık */}
       <span
         className={cn(
-          "absolute inset-y-0 left-0 bg-gradient-to-r from-black/55 to-transparent",
+          "absolute inset-y-0 left-0 bg-gradient-to-r from-[rgba(0,0,0,0.45)] to-transparent",
           style.spine
         )}
       />
       <span
-        className={cn("absolute inset-y-0 w-px bg-white/20", style.spineEdge)}
+        className={cn("absolute inset-y-0 w-px bg-[rgba(255,255,255,0.2)]", style.spineEdge)}
       />
-      <span className="absolute inset-0 bg-gradient-to-br from-white/12 via-transparent to-black/25" />
+      <span className="absolute inset-0 bg-gradient-to-br from-[rgba(255,255,255,0.12)] via-transparent to-[rgba(0,0,0,0.2)]" />
     </span>
   );
 }

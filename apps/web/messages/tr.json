@@ -217,10 +217,11 @@
     "wantToRead": {
       "title": "Okumak İstediklerim",
       "hint": "Sıradaki kitapların.",
-      "empty": "Okuma listen boş.",
+      "empty": "Sonra okumak istediğin bir kitabı kaydet.",
       "start": "Okumaya başla",
       "show": "Göster",
-      "hide": "Gizle"
+      "hide": "Gizle",
+      "add": "Kitap ekle"
     },
     "reading": {
       "title": "Okuduklarım",

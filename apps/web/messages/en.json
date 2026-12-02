@@ -217,10 +217,11 @@
     "wantToRead": {
       "title": "Want to Read",
       "hint": "What is up next.",
-      "empty": "Your reading list is empty.",
+      "empty": "Save a book to read later.",
       "start": "Start reading",
       "show": "Show",
-      "hide": "Hide"
+      "hide": "Hide",
+      "add": "Add a book"
     },
     "reading": {
       "title": "My Reading",

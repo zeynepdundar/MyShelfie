@@ -60,6 +60,8 @@ export function LibraryPage() {
 
   const [filter, setFilter] = useState<ReadingFilter>("all");
   const [showAddBookModal, setShowAddBookModal] = useState(false);
+  /** Modal raftan açıldıysa durum "okumak istiyorum" seçili gelir. */
+  const [addToWantToRead, setAddToWantToRead] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
   const [coverCache, setCoverCache] = useState<Record<string, string>>({});
   const attemptedCovers = useRef<Set<string>>(new Set());
@@ -209,7 +211,12 @@ export function LibraryPage() {
           startLabel={t("wantToRead.start")}
           countLabel={t("bookCount", { count: wantToRead.length })}
           emptyLabel={t("wantToRead.empty")}
+          addLabel={t("wantToRead.add")}
           onStart={startReading}
+          onAdd={() => {
+            setAddToWantToRead(true);
+            setShowAddBookModal(true);
+          }}
         />
 
         {/* Okuduklarım — başlık dışarıda, tablo cam kartın içinde */}
@@ -379,8 +386,12 @@ export function LibraryPage() {
       {showAddBookModal && (
         <AddBookModal
           isOpen={showAddBookModal}
-          onClose={() => setShowAddBookModal(false)}
+          onClose={() => {
+            setShowAddBookModal(false);
+            setAddToWantToRead(false);
+          }}
           onAddBook={handleAddBookSubmit}
+          defaultWantToRead={addToWantToRead}
         />
       )}
     </div>
