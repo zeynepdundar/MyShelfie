@@ -9,7 +9,7 @@ import {
   isTransientSearchError,
   searchBooks as searchBookSources,
 } from "@/lib/bookSearch";
-import { Search, X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { BookStatusKey } from "@/lib/bookStatus";
 
@@ -21,7 +21,7 @@ export function AddBookModal({
 }: AddBookModalProps) {
   const t = useTranslations("addBook");
   const statusT = useTranslations("book.status");
-  const [activeTab, setActiveTab] = useState<'form' | 'search'>('form');
+  const [activeTab, setActiveTab] = useState<'form' | 'search'>('search');
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<BookSearchResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -152,11 +152,13 @@ export function AddBookModal({
 
   if (!isOpen) return null;
 
+  /* Sekmeler serif; seçili sekme bordo tonlu hap + bordo yazı (altın, sayfadaki
+     asıl eylem olan Search butonuna kalsın). */
   const tabClass = (tab: 'form' | 'search') =>
-    `flex-1 rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-200 ${
+    `flex-1 rounded-full px-4 py-2 font-display text-[0.95rem] transition-colors duration-200 ${
       activeTab === tab
-        ? 'bg-accent-strong text-on-accent shadow-sm'
-        : 'text-ink/55 hover:text-ink'
+        ? 'bg-[rgba(90,33,52,0.12)] font-semibold text-accent-ink'
+        : 'text-ink/70 hover:text-ink'
     }`;
 
   const statusOptions: BookStatusKey[] = ["wantToRead", "inProgress", "completed"];
@@ -192,10 +194,9 @@ export function AddBookModal({
     <div className="sf-modal-overlay" role="dialog" aria-modal="true" onClick={onClose}>
       <div className="sf-modal max-w-lg" onClick={(e) => e.stopPropagation()}>
         <div className="sf-modal-header">
-          <div>
-            <h2 className="sf-title-section">{t("title")}</h2>
-            <p className="sf-muted mt-1">{t("subtitle")}</p>
-          </div>
+          <h2 className="font-display text-[1.75rem] font-semibold leading-tight tracking-tight">
+            {t("title")}
+          </h2>
           <button
             type="button"
             onClick={onClose}
@@ -282,12 +283,12 @@ export function AddBookModal({
         {!showDateForm && (
           <>
             <div className="px-6 pt-5">
-              <div className="flex gap-1 sf-tile rounded-full p-1">
-                <button type="button" onClick={() => setActiveTab('form')} className={tabClass('form')}>
-                  {t("tabs.manual")}
-                </button>
+              <div className="flex gap-1 rounded-full border border-[var(--sf-edge)] bg-[var(--sf-ivory)] p-1">
                 <button type="button" onClick={() => setActiveTab('search')} className={tabClass('search')}>
                   {t("tabs.search")}
+                </button>
+                <button type="button" onClick={() => setActiveTab('form')} className={tabClass('form')}>
+                  {t("tabs.manual")}
                 </button>
               </div>
             </div>
@@ -394,7 +395,9 @@ export function AddBookModal({
               <>
                 <div className="sf-modal-body">
                   <form onSubmit={handleSearchSubmit} className="sf-field">
-                    <label htmlFor="sf-search" className="sf-label">{t("search.label")}</label>
+                    <label htmlFor="sf-search" className="font-display text-[0.95rem] text-ink/85">
+                      {t("search.label")}
+                    </label>
                     <div className="flex gap-2">
                       <input
                         id="sf-search"
@@ -407,9 +410,8 @@ export function AddBookModal({
                       <Button
                         type="submit"
                         disabled={isSearching || !hasBookSearch}
-                        className="shrink-0"
+                        className="shrink-0 px-6 font-display text-[0.95rem]"
                       >
-                        <Search className="mr-2 h-4 w-4" />
                         {isSearching ? t("search.searching") : t("search.submit")}
                       </Button>
                     </div>
@@ -425,31 +427,34 @@ export function AddBookModal({
 
                   {searchResults.length > 0 && (
                     <div className="space-y-3">
-                      <p className="sf-label">{t("search.results")}</p>
+                      <p className="font-display text-[0.95rem] text-ink/65">
+                        {t("search.resultCount", { count: searchResults.length })}
+                      </p>
                       {searchResults.map((book) => (
                         <button
                           key={book.id}
                           type="button"
                           onClick={() => handleSelectBook(book)}
-                          className="sf-tile w-full cursor-pointer text-left transition-colors duration-200 hover:bg-control-hover"
+                          className="group w-full cursor-pointer rounded-xl border border-[var(--sf-edge)] bg-[var(--sf-ivory)] px-4 py-3 text-left transition-colors duration-200 hover:border-[#d9cfc4] hover:bg-[var(--sf-seg-hover)]"
                         >
-                          <div className="flex gap-3">
+                          <div className="flex items-center gap-4">
                             <BookCover
                               src={book.coverUrl}
                               alt={book.title}
                               size="md"
                             />
                             <div className="min-w-0 flex-1">
-                              <h3 className="truncate">{book.title}</h3>
-                              <p className="sf-body truncate">
+                              <h3 className="truncate font-display text-lg font-semibold leading-snug">
+                                {book.title}
+                              </h3>
+                              <p className="truncate font-display text-[0.95rem] text-ink/65">
                                 {book.authors.join(', ') || t("unknownAuthor")}
                               </p>
-                              {book.pages && (
-                                <p className="sf-meta">
-                                  {t("pageCount", { count: book.pages })}
-                                </p>
-                              )}
                             </div>
+                            <span className="inline-flex shrink-0 items-center gap-1.5 font-display text-[0.95rem] font-semibold text-accent-ink">
+                              {t("search.select")}
+                              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                            </span>
                           </div>
                         </button>
                       ))}
@@ -461,11 +466,6 @@ export function AddBookModal({
                   )}
                 </div>
 
-                <div className="sf-modal-footer sm:justify-end">
-                  <Button type="button" variant="outline" onClick={onClose}>
-                    {t("cancel")}
-                  </Button>
-                </div>
               </>
             )}
           </>

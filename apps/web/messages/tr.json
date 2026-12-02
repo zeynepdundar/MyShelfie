@@ -156,8 +156,8 @@
     "subtitle": "Elle ekle ya da kitap kataloğunda ara.",
     "close": "Kapat",
     "tabs": {
-      "manual": "Manuel Ekle",
-      "search": "Arama Yap"
+      "manual": "Elle ekle",
+      "search": "Katalogda ara"
     },
     "fields": {
       "status": "Durum",
@@ -174,7 +174,7 @@
       "favorite": "Favori kitabım"
     },
     "search": {
-      "label": "Kitap Ara",
+      "label": "Kitap adı ya da yazar",
       "placeholder": "Kitap adı veya yazar girin",
       "submit": "Ara",
       "searching": "Aranıyor...",
@@ -182,7 +182,9 @@
       "noResults": "Kitap bulunamadı",
       "error": "Arama şu anda yapılamadı. Lütfen sonra tekrar deneyin.",
       "missingKey": "Kitap arama kapalı: NEXT_PUBLIC_API_URL (kitap kataloğu) ya da Google Books API anahtarı tanımlı değil.",
-      "busy": "Kitap arama şu anda yoğun. Birkaç saniye sonra tekrar dener misin?"
+      "busy": "Kitap arama şu anda yoğun. Birkaç saniye sonra tekrar dener misin?",
+      "resultCount": "{count} sonuç",
+      "select": "Seç"
     },
     "unknownAuthor": "Bilinmeyen Yazar",
     "pageCount": "{count} sayfa",

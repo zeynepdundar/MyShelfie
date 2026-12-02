@@ -160,11 +160,13 @@
 @utility sf-field {
   @apply space-y-2;
 }
+/* Metin alanları: beyaz zemin, sıcak gri kenar; odakta bordo kenar (altın
+   kenar krem zeminde seçilmiyordu). */
 @utility sf-input {
-  @apply w-full rounded-lg border border-hairline bg-control px-4 py-3 text-sm text-ink outline-none transition-colors duration-200 placeholder:text-ink/40 focus:border-accent-strong focus:bg-control-hover;
+  @apply w-full rounded-lg border border-[#ddd3c7] bg-[#ffffff] px-4 py-3 text-sm text-ink outline-none transition-colors duration-200 placeholder:text-ink/40 focus:border-accent-ink;
 }
 @utility sf-textarea {
-  @apply w-full resize-none rounded-lg border border-hairline bg-control px-4 py-3 text-sm leading-relaxed text-ink outline-none transition-colors duration-200 placeholder:text-ink/40 focus:border-accent-strong focus:bg-control-hover;
+  @apply w-full resize-none rounded-lg border border-[#ddd3c7] bg-[#ffffff] px-4 py-3 text-sm leading-relaxed text-ink outline-none transition-colors duration-200 placeholder:text-ink/40 focus:border-accent-ink;
 }
 @utility sf-select {
   @apply w-full appearance-none rounded-lg border border-hairline bg-control px-4 py-3 text-sm text-ink outline-none transition-colors duration-200 focus:border-accent-strong focus:bg-control-hover;
