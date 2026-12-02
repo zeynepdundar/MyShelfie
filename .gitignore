@@ -51,3 +51,7 @@ apps/api/src/generated/
 
 # Open Library dump'ları ve üretilen katalog (çok büyük)
 apps/api/data/
+
+# App Store: ham simülatör görüntüleri ve Claude'dan indirilen kopyalar
+apps/mobile/store-assets/Simulator Screenshot*.png
+Claude outputs/
