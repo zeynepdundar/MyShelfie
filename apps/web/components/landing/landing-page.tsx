@@ -9,6 +9,7 @@ import { ArrowRight, BarChart3, Check, Library, TrendingUp } from "lucide-react"
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { CONTACT_EMAIL } from "@/lib/legal";
+import { AppStoreBadge } from "@/components/landing/app-store-badge";
 import {
   LibraryPreview,
   Screenshot,
@@ -113,6 +114,7 @@ export function LandingPage({ onGetStarted, onSignIn, starting = false }: Landin
               </li>
             ))}
           </ul>
+          <AppStoreBadge className="mt-7" />
         </div>
 
         <div className="relative">
@@ -327,6 +329,8 @@ function LandingFooter() {
           <Image src="/logo-books.svg" alt="" width={20} height={20} />
           <span>© {new Date().getFullYear()} MyShelfie</span>
         </div>
+
+        <AppStoreBadge height={40} />
 
         <nav aria-label={t("label")} className="flex flex-wrap gap-x-5 gap-y-2 md:ml-auto">
           <Link href={`/${locale}/privacy`} className="transition-colors hover:text-white">

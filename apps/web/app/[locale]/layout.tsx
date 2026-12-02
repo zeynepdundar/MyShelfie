@@ -53,6 +53,8 @@ export async function generateMetadata({
     alternates: {
       languages: { en: "/en", tr: "/tr" },
     },
+    // iPhone Safari'de sayfanın üstünde "App Store'da aç" bandı (Smart App Banner)
+    itunes: { appId: "6819281264" },
     icons: {
       icon: "/logo-books.svg",
       shortcut: "/logo-books.svg",
