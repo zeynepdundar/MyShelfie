@@ -55,10 +55,16 @@ export async function generateMetadata({
     },
     // iPhone Safari'de sayfanın üstünde "App Store'da aç" bandı (Smart App Banner)
     itunes: { appId: "6819281264" },
+    // Bordo zeminli PNG/ICO: beyaz arka planda (Google arama sonuçları, Search
+    // Console) da seçilsin. Google favicon için 48px'in katı kare görsel ister.
     icons: {
-      icon: "/logo-books.svg",
-      shortcut: "/logo-books.svg",
-      apple: "/logo-books.svg",
+      icon: [
+        { url: "/favicon.ico", sizes: "48x48" },
+        { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+        { url: "/icon-512.png", type: "image/png", sizes: "512x512" },
+      ],
+      shortcut: "/favicon.ico",
+      apple: { url: "/apple-touch-icon.png", sizes: "180x180" },
     },
   };
 }
