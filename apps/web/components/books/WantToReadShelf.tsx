@@ -125,11 +125,11 @@ export function WantToReadShelf({
 
       <div className="relative">
         {/* Raf kapakların ARKASINDA çizilir. Kapağın alt kenarı üst yüzeyin tam
-              ortasına (18 px derinliğin 9. px'i) oturur: kitap yüzeyin ortasından
+              ortasına (12 px derinliğin 6. px'i) oturur: kitap yüzeyin ortasından
               duvara yaslanır, yüzeyin ön yarısı ve ön kenar önünde görünür. */}
         <div
           aria-hidden
-          className="sf-shelf pointer-events-none absolute left-0 right-0 top-[224px]"
+          className="sf-shelf pointer-events-none absolute left-0 right-0 top-[176px]"
         >
           <div className="sf-shelf-wall" />
           <div className="sf-shelf-top" />
@@ -137,10 +137,10 @@ export function WantToReadShelf({
         </div>
         <ul
           ref={listRef}
-          className="relative z-10 flex snap-x snap-proximity scroll-px-10 gap-10 overflow-x-auto px-10 pb-1 pt-2 [scrollbar-width:none] sm:gap-12 [&::-webkit-scrollbar]:hidden"
+          className="relative z-10 flex snap-x snap-proximity scroll-px-8 gap-7 overflow-x-auto px-8 pb-1 pt-2 [scrollbar-width:none] sm:gap-9 [&::-webkit-scrollbar]:hidden"
         >
           {books.map((book) => (
-            <li key={book.id} className="w-[150px] shrink-0 snap-start">
+            <li key={book.id} className="w-[116px] shrink-0 snap-start">
               {/* Üzerine gelince (ya da klavyeyle/dokunarak odaklanınca) kapak hafifçe
                       kalkar ve "Okumaya başla" görünür. Dokunmatikte kapağa dokunmak
                       odaklar, buton çıkar. */}
@@ -156,7 +156,7 @@ export function WantToReadShelf({
                     src={book.coverUrl || coverCache[book.id]}
                     alt=""
                     size="card"
-                    className="!h-[225px] !w-[150px] shadow-[6px_6px_14px_-6px_rgba(40,18,6,0.5)]"
+                    className="!h-[174px] !w-[116px] shadow-[4px_5px_10px_-5px_rgba(40,18,6,0.45)]"
                   />
                   {/* Kapağın alt kısmını koyulaştıran perde: buton her kapak renginde seçilsin */}
                   <div
@@ -175,8 +175,8 @@ export function WantToReadShelf({
                   </div>
                 </div>
               </div>
-              {/* Ad, rafın altında ortalı (rafın kapağı aştığı ~39 px + boşluk) */}
-              <p className="mt-[54px] line-clamp-2 text-center font-display text-base font-semibold leading-snug">
+              {/* Ad, rafın altında ortalı (rafın kapağı aştığı ~24 px + boşluk) */}
+              <p className="mt-[36px] line-clamp-2 text-center font-display text-sm font-semibold leading-snug">
                 {book.title}
               </p>
             </li>
