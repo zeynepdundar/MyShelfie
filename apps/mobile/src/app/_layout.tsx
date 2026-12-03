@@ -128,6 +128,7 @@ function RootNavigator() {
         {/* Tam modal: içeriğe göre yükselen alt sayfada (formSheet) açılan takvim
             sayfanın ölçülen yüksekliğinin dışında kalıyor ve dokunuş almıyordu */}
         <Stack.Screen name="finish-book" options={modal} />
+        <Stack.Screen name="recap" options={modal} />
         <Stack.Screen name="link-account" options={sheet} />
         <Stack.Screen name="delete-account" options={sheet} />
       </Stack.Protected>

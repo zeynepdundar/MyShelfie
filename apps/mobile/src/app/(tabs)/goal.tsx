@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
 import { Glass } from "@/components/Glass";
+import { RecapEntry } from "@/components/recap/RecapEntry";
 import { ErrorState, Loading } from "@/components/States";
 import { Txt } from "@/components/Txt";
 import { useI18n, type MessageKey } from "@/i18n";
@@ -102,6 +103,9 @@ export default function Goal() {
       ]}
       refreshControl={<RefreshControl refreshing={false} onRefresh={() => void reload()} tintColor={colors.accentInk} />}
     >
+      {/* Sezonda (1 Aralık – 15 Ocak) yıl özeti girişi */}
+      <RecapEntry books={books} />
+
       <View style={styles.head}>
         <Txt variant="eyebrow">{t("goal.eyebrow")}</Txt>
         <View style={styles.yearRow}>
