@@ -42,7 +42,7 @@ const hand: CSSProperties = { fontFamily: "var(--font-hand)" };
 function Brand({ dark }: { dark?: boolean }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-      <BookTree className="h-[30px] w-[30px]" />
+      <BookTree className="h-[30px] w-[30px]" simple />
       <span style={{ ...display, fontStyle: "italic", fontSize: 18, color: dark ? "#fef9f4" : "#5a2134" }}>MyShelfie</span>
     </div>
   );

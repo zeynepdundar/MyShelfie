@@ -151,7 +151,7 @@ export function StatsPage() {
               {/* Kalıcı giriş: seçili yılın özeti (yıl boyu, arşiv gibi) */}
               {selectedYearCompletedBooks.length > 0 && (
                 <Link href={`/${locale}/recap?year=${selectedYear}`} className="sf-pill font-semibold hover:bg-control">
-                  <BookTree className="h-4 w-4" />
+                  <BookTree className="h-4 w-4" simple />
                   {recapT("share")}
                 </Link>
               )}

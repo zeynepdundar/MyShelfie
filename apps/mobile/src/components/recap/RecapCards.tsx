@@ -56,7 +56,7 @@ interface CardProps {
 function Brand({ k, dark }: { k: number; dark?: boolean }) {
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 10 * k }}>
-      <BookTree size={30 * k} />
+      <BookTree size={30 * k} simple />
       <Text style={{ fontFamily: fonts.serifItalic, fontSize: 18 * k, color: dark ? "#fef9f4" : "#5a2134" }}>MyShelfie</Text>
     </View>
   );
