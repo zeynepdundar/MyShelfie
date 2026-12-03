@@ -88,6 +88,12 @@ const tr: Messages = {
     onTrack: "Tam planladığın gibi gidiyorsun.",
     days: { mon: "Pzt", tue: "Sal", wed: "Çar", thu: "Per", fri: "Cum", sat: "Cmt", sun: "Paz" },
   },
+  dates: {
+    startedOn: "Başladığın gün",
+    finishedOn: "Bitirdiğin gün",
+    add: "Ekle",
+    addOptional: "Ekle (isteğe bağlı)",
+  },
   tabs: {
     library: "Kütüphane",
     goal: "Hedef",

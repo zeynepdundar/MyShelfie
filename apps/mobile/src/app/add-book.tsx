@@ -18,7 +18,8 @@ import { Field } from "@/components/Field";
 import { ModalHeader } from "@/components/ModalHeader";
 import { Txt } from "@/components/Txt";
 import { useI18n } from "@/i18n";
-import { statusPatch, type BookStatusKey } from "@/lib/bookStatus";
+import { statusPatch, today, type BookStatusKey } from "@/lib/bookStatus";
+import { DateField } from "@/components/DateField";
 import { type BookSearchResult, hasBookSearch, searchBooks } from "@/lib/bookSearch";
 import { GoogleBooksError } from "@/lib/googleBooks";
 import { useBooks } from "@/providers/BooksProvider";
@@ -47,6 +48,18 @@ export default function AddBook() {
 
   const [draft, setDraft] = useState<Draft | null>(hasBookSearch ? null : EMPTY);
   const [status, setStatus] = useState<BookStatusKey>("inProgress");
+  // Okunuyor: başlangıç bugün (değiştirilebilir). Okundu: bitiş zorunlu (bugün),
+  // başlangıç isteğe bağlı. İstatistik, hedef ve yıllık özet bitiş tarihine bakar.
+  const [startDate, setStartDate] = useState<string | null>(today());
+  const [endDate, setEndDate] = useState<string>(today());
+
+  /** Okundu'ya geçince dokunulmamış "bugün" başlangıcı boşalt (isteğe bağlı alan);
+      Okunuyor'a geçince boşsa bugünü koy. */
+  const changeStatus = (next: BookStatusKey) => {
+    setStatus(next);
+    if (next === "completed" && startDate === today()) setStartDate(null);
+    if (next === "inProgress" && !startDate) setStartDate(today());
+  };
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -117,8 +130,13 @@ export default function AddBook() {
         isCompleted: flags.isCompleted ?? false,
         wantToRead: flags.wantToRead ?? false,
         isFavorite: false,
-        startDate: flags.startDate ?? undefined,
-        endDate: flags.endDate ?? undefined,
+        startDate:
+          status === "inProgress"
+            ? startDate ?? today()
+            : status === "completed"
+              ? startDate ?? undefined
+              : undefined,
+        endDate: status === "completed" ? endDate : undefined,
       });
       router.back();
     } catch {
@@ -175,9 +193,30 @@ export default function AddBook() {
             <View style={styles.statusBlock}>
               <Txt variant="label">{t("addBook.statusLabel")}</Txt>
               <View style={styles.statusRow}>
-                <Chips scroll={false} options={statusOptions} value={status} onChange={setStatus} />
+                <Chips scroll={false} options={statusOptions} value={status} onChange={changeStatus} />
               </View>
             </View>
+
+            {status === "inProgress" && (
+              <DateField label={t("dates.startedOn")} value={startDate} onChange={setStartDate} />
+            )}
+            {status === "completed" && (
+              <View>
+                <DateField
+                  label={t("dates.finishedOn")}
+                  value={endDate}
+                  minimumDate={startDate}
+                  onChange={setEndDate}
+                />
+                <DateField
+                  label={t("dates.startedOn")}
+                  value={startDate}
+                  maximumDate={endDate}
+                  placeholder={t("dates.addOptional")}
+                  onChange={setStartDate}
+                />
+              </View>
+            )}
 
             {error ? <Txt style={styles.error}>{error}</Txt> : null}
             <Button title={t("addBook.add")} onPress={save} loading={saving} />

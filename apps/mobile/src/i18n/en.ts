@@ -87,6 +87,12 @@ const en = {
     onTrack: "Right on schedule.",
     days: { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" },
   },
+  dates: {
+    startedOn: "Started on",
+    finishedOn: "Finished on",
+    add: "Add",
+    addOptional: "Add (optional)",
+  },
   tabs: {
     library: "Library",
     goal: "Goal",

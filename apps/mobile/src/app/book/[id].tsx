@@ -11,18 +11,18 @@ import { Glass } from "@/components/Glass";
 import { QuoteCard } from "@/components/QuoteCard";
 import { openQuoteActions } from "@/lib/quoteActions";
 import { SectionTitle } from "@/components/SectionTitle";
+import { DateField } from "@/components/DateField";
 import { EmptyState } from "@/components/States";
 import { Txt } from "@/components/Txt";
 import { useI18n } from "@/i18n";
 import type { BookPatch } from "@/lib/books";
 import { getBookStatus, statusPatch, type BookStatusKey } from "@/lib/bookStatus";
-import { formatDate } from "@/lib/format";
 import { useBooks } from "@/providers/BooksProvider";
 import { colors } from "@/theme";
 
 export default function BookDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const { getBook, updateBook, removeBook, removeQuote } = useBooks();
   const [saving, setSaving] = useState(false);
@@ -132,10 +132,30 @@ export default function BookDetail() {
             />
           </View>
 
-          <View style={styles.facts}>
-            <Fact label={t("book.started")} value={formatDate(book.startDate, locale)} />
-            <Fact label={t("book.finished")} value={formatDate(book.endDate ?? book.dateRead, locale)} />
-            <Fact label={t("book.pages")} value={book.pages ? String(book.pages) : "—"} />
+          {/* Tarihler düzeltilebilir: istatistik, hedef ve yıllık özet bitiş tarihine bakar */}
+          <View style={styles.dates}>
+            {status !== "wantToRead" && (
+              <DateField
+                label={t("dates.startedOn")}
+                value={book.startDate}
+                maximumDate={book.endDate ?? book.dateRead ?? null}
+                disabled={saving}
+                onChange={(startDate) => void patch({ startDate })}
+              />
+            )}
+            {status === "completed" && (
+              <DateField
+                label={t("dates.finishedOn")}
+                value={book.endDate ?? book.dateRead}
+                minimumDate={book.startDate ?? null}
+                disabled={saving}
+                onChange={(endDate) => void patch({ endDate })}
+              />
+            )}
+            <View style={styles.infoRow}>
+              <Txt variant="label">{t("book.pages")}</Txt>
+              <Txt style={styles.muted}>{book.pages ? String(book.pages) : "—"}</Txt>
+            </View>
           </View>
 
           {/* Puan yalnızca okunmuş kitaplarda (web ile aynı); kalp favoridir, ayrı */}
@@ -206,15 +226,6 @@ export default function BookDetail() {
   );
 }
 
-function Fact({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.fact}>
-      <Txt variant="caption">{label}</Txt>
-      <Txt variant="label">{value}</Txt>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, gap: 18 },
   headerActions: { flexDirection: "row", alignItems: "center", gap: 18, paddingHorizontal: 4 },
@@ -224,6 +235,8 @@ const styles = StyleSheet.create({
   card: { gap: 14 },
   muted: { color: colors.textMuted },
   statusRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  dates: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, paddingTop: 6 },
+  infoRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44 },
   facts: {
     flexDirection: "row",
     borderTopWidth: StyleSheet.hairlineWidth,
