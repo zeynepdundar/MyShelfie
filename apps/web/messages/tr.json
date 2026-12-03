@@ -500,6 +500,7 @@
     "deleteBook": "Kitabı sil",
     "deleteConfirm": "“{title}” ve alıntıları silinsin mi? Bu işlem geri alınamaz.",
     "save": "Değişiklikleri kaydet",
+    "saving": "Kaydediliyor...",
     "reset": "Vazgeç",
     "saved": "Kaydedildi",
     "unsaved": "Kaydedilmemiş değişiklikler",

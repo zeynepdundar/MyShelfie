@@ -500,6 +500,7 @@
     "deleteBook": "Delete book",
     "deleteConfirm": "Delete “{title}” and its quotes? This can't be undone.",
     "save": "Save changes",
+    "saving": "Saving...",
     "reset": "Discard",
     "saved": "Saved",
     "unsaved": "Unsaved changes",

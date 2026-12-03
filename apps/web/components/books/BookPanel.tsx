@@ -458,8 +458,10 @@ function BookPanelBody({ book, books, onClose }: { book: Book; books: Book[]; on
         </section>
       </div>
 
-      {/* Kaydet */}
-      <div className="flex items-center justify-between gap-3 border-t border-hairline bg-[var(--sf-ivory)] px-6 py-4">
+      {/* Kaydet: yalnızca kaydedilmemiş değişiklik (ya da hata / "Kaydedildi") varken
+          görünür. Hep duran soluk bir düğme bozuk/takılı gibi algılanıyordu. */}
+      {(dirty || error || savedNote) && (
+      <div className="flex items-center justify-between gap-3 border-t border-hairline bg-[var(--sf-ivory)] px-6 py-4 animate-in fade-in-0 slide-in-from-bottom-2">
         <p className="min-w-0 text-sm" role="status" aria-live="polite">
           {error ? (
             <span className="font-medium text-destructive">{error}</span>
@@ -481,11 +483,14 @@ function BookPanelBody({ book, books, onClose }: { book: Book; books: Book[]; on
               {t("reset")}
             </Button>
           )}
-          <Button onClick={() => void save()} disabled={!dirty || saving}>
-            {t("save")}
-          </Button>
+          {dirty && (
+            <Button onClick={() => void save()} disabled={saving}>
+              {saving ? t("saving") : t("save")}
+            </Button>
+          )}
         </div>
       </div>
+      )}
     </>
   );
 }
