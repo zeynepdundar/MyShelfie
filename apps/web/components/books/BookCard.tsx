@@ -10,12 +10,12 @@ import { glassStyle } from "@/components/ui/glass";
 
 function Rating({ value }: { value: number }) {
   return (
-    <span className="inline-flex items-center gap-0.5" aria-label={`${value}/5`}>
+    <span role="img" className="inline-flex items-center gap-0.5" aria-label={`${value}/5`}>
       {[1, 2, 3, 4, 5].map((step) => (
         <Star
           key={step}
           className={cn(
-            "h-3 w-3 fill-current",
+            "h-3.5 w-3.5 fill-current",
             step <= value ? "star-filled" : "star-empty"
           )}
         />
@@ -26,7 +26,8 @@ function Rating({ value }: { value: number }) {
 
 const STATUS_TONES = {
   success: "bg-mint/15 text-mint",
-  accent: "bg-accent-strong/20 text-accent-soft",
+  // Koyu altın yazı: açık sarı zemin üstünde okunur kalsın (önceki açık sarı yazı okunmuyordu)
+  accent: "bg-accent-strong/25 text-[#7a5512]",
   neutral: "bg-white/10 text-white/70",
 } as const;
 
@@ -34,7 +35,7 @@ export interface BookCardProps {
   title: string;
   author: string;
   coverUrl?: string;
-  rating?: number;
+  rating?: number | null;
   /** Durum rozeti: "Okundu", "Okunuyor"... */
   status?: { label: string; tone: "success" | "accent" | "neutral" };
   /** Kartın sağ üstünde beliren küçük aksiyon (favoriden çıkar vb.). */
@@ -95,19 +96,25 @@ export function BookCard({
         </h3>
         <p className="mt-1 truncate text-[0.8rem] text-white/55">{author}</p>
 
-        {(status || hasRating) && (
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            {status && (
-              <span
-                className={cn(
-                  "inline-flex items-center rounded-full px-2 py-0.5 text-[0.7rem] font-medium",
-                  STATUS_TONES[status.tone]
-                )}
-              >
-                {status.label}
-              </span>
-            )}
-            {hasRating && <Rating value={rating} />}
+        {/* Puan kitabın kendisiyle ilgili: yazarın hemen altında, kendi satırında.
+            Durum her zaman ayrıca yazılır; yıldızdan çıkarım yapmak gerekmesin.
+            Burada yalnızca gösterim; puan Kütüphane ve kitap detayından verilir. */}
+        {hasRating && (
+          <div className="mt-2">
+            <Rating value={rating} />
+          </div>
+        )}
+
+        {status && (
+          <div className={hasRating ? "mt-2" : "mt-3"}>
+            <span
+              className={cn(
+                "inline-flex items-center rounded-full px-2 py-0.5 text-[0.7rem] font-medium",
+                STATUS_TONES[status.tone]
+              )}
+            >
+              {status.label}
+            </span>
           </div>
         )}
 

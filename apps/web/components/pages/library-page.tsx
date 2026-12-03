@@ -19,6 +19,7 @@ import { AddBookModal } from "@/components/books/AddBookModal";
 import { ImportCsvModal } from "@/components/books/ImportCsvModal";
 import { WantToReadShelf } from "@/components/books/WantToReadShelf";
 import { BookCover } from "@/components/books/BookCover";
+import { StarRating } from "@/components/books/StarRating";
 import { booksToCsv, downloadCsv } from "@/lib/exportCsv";
 import {
   findCover,
@@ -154,6 +155,9 @@ export function LibraryPage() {
 
   const toggleFavorite = (bookId: string, currentFavorite: boolean) =>
     updateBook.mutate({ bookId, updates: { isFavorite: !currentFavorite } });
+
+  const setRating = (bookId: string, rating: number | null) =>
+    updateBook.mutate({ bookId, updates: { rating } });
 
   const handleAddBookSubmit = async (
     newBook: Omit<Book, "id" | "dateAdded">
@@ -315,6 +319,13 @@ export function LibraryPage() {
                             {book.pages} {t("columns.pages")} ·{" "}
                             {(formatDate(book.startDate, locale) ?? "-")}
                           </p>
+                          {isBookFinished(book) && (
+                            <StarRating
+                              className="-ml-0.5 mt-1"
+                              value={book.rating}
+                              onChange={(next) => setRating(book.id, next)}
+                            />
+                          )}
                         </div>
                       </div>
 
@@ -323,6 +334,14 @@ export function LibraryPage() {
                           {book.title}
                         </p>
                         <p className="sf-body truncate">{book.author}</p>
+                        {/* Puan yalnızca okunmuş kitaplarda; kalp (favori) ayrı sütunda */}
+                        {isBookFinished(book) && (
+                          <StarRating
+                            className="-ml-0.5 mt-1"
+                            value={book.rating}
+                            onChange={(next) => setRating(book.id, next)}
+                          />
+                        )}
                       </div>
 
                       <div className="sf-muted">{book.pages}</div>

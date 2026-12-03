@@ -464,5 +464,10 @@
       "unreadable": "Couldn't read this file. Make sure it's a CSV.",
       "failed": "The import didn't go through, so nothing was added. Please try again."
     }
+  },
+  "rating": {
+    "label": "Your rating",
+    "stars": "{count, plural, one {# star} other {# stars}}",
+    "clear": "Remove rating"
   }
 }

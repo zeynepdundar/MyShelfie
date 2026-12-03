@@ -464,5 +464,10 @@
       "unreadable": "Dosya okunamadı. CSV olduğundan emin ol.",
       "failed": "İçe aktarma tamamlanamadı, hiçbir kitap eklenmedi. Tekrar dener misin?"
     }
+  },
+  "rating": {
+    "label": "Puanın",
+    "stars": "{count} yıldız",
+    "clear": "Puanı kaldır"
   }
 }

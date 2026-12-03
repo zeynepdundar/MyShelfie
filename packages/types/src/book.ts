@@ -5,7 +5,8 @@ export interface Book {
   isbn?: string;
   publishedYear?: number;
   genre?: string;
-  rating?: number;
+  /** 1–5; null puanı siler. */
+  rating?: number | null;
   notes?: string;
   isCompleted: boolean;
   pages: number;

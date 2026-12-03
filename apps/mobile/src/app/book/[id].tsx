@@ -138,29 +138,32 @@ export default function BookDetail() {
             <Fact label={t("book.pages")} value={book.pages ? String(book.pages) : "—"} />
           </View>
 
-          <View style={styles.ratingRow}>
-            <Txt variant="label" style={styles.muted}>
-              {t("book.rating")}
-            </Txt>
-            <View style={styles.stars}>
-              {[1, 2, 3, 4, 5].map((n) => (
-                <Pressable
-                  key={n}
-                  hitSlop={6}
-                  disabled={saving}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${n}/5`}
-                  onPress={() => patch({ rating: book.rating === n ? null : n })}
-                >
-                  <Ionicons
-                    name={(book.rating ?? 0) >= n ? "star" : "star-outline"}
-                    size={24}
-                    color={(book.rating ?? 0) >= n ? colors.yellow400 : colors.textFaint}
-                  />
-                </Pressable>
-              ))}
+          {/* Puan yalnızca okunmuş kitaplarda (web ile aynı); kalp favoridir, ayrı */}
+          {status === "completed" && (
+            <View style={styles.ratingRow}>
+              <Txt variant="label" style={styles.muted}>
+                {t("book.rating")}
+              </Txt>
+              <View style={styles.stars}>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <Pressable
+                    key={n}
+                    hitSlop={6}
+                    disabled={saving}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${n}/5`}
+                    onPress={() => patch({ rating: book.rating === n ? null : n })}
+                  >
+                    <Ionicons
+                      name={(book.rating ?? 0) >= n ? "star" : "star-outline"}
+                      size={24}
+                      color={(book.rating ?? 0) >= n ? colors.yellow400 : colors.textFaint}
+                    />
+                  </Pressable>
+                ))}
+              </View>
             </View>
-          </View>
+          )}
         </Glass>
 
         {book.notes ? (
