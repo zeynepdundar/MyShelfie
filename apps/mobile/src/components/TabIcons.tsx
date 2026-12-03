@@ -45,6 +45,31 @@ export function LibraryTabIcon({ focused, size = 26 }: TabIconProps) {
   );
 }
 
+/** Hedef: ucunda flama olan bir kitap ayracı gibi; gravür tarzında hedef bayrağı. */
+export function GoalTabIcon({ focused, size = 26 }: TabIconProps) {
+  const { ivory: IVORY, parchment: PARCHMENT, edge: EDGE, sepia: SEPIA } = paletteOf(focused);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" opacity={opacityOf(focused)}>
+      {/* Gönder */}
+      <Path d="M6.2 3.2v17.6" stroke={EDGE} strokeWidth={1.1} strokeLinecap="round" />
+      {/* Bayrak: dalgalı kumaş */}
+      <Path
+        d="M6.6 4.2c2.2-1 4.2 1 6.4 0s4.1-1 5.4.2v7.6c-1.3-1.2-3.2-1.2-5.4-.2s-4.2-1-6.4 0z"
+        fill={IVORY}
+        stroke={EDGE}
+        strokeWidth={0.7}
+        strokeLinejoin="round"
+      />
+      <Path d="M6.6 8.1c2.2-1 4.2 1 6.4 0s4.1-1 5.4.2" stroke={PARCHMENT} strokeWidth={1.6} />
+      <G stroke={SEPIA} strokeWidth={0.4} strokeLinecap="round" strokeOpacity={0.55}>
+        <Path d="M8.4 5.3v5.6M11.2 5.4v5.6M14.4 4.9v5.6" />
+      </G>
+      {/* Zemin çizgisi */}
+      <Path d="M3.6 20.8h6" stroke={IVORY} strokeWidth={0.9} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
 /** Hazinem: yıldızlı kitap ayracı. */
 export function TreasuresTabIcon({ focused, size = 26 }: TabIconProps) {
   const { ivory: IVORY, parchment: PARCHMENT, edge: EDGE, sepia: SEPIA } = paletteOf(focused);

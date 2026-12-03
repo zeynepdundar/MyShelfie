@@ -1,6 +1,6 @@
 import { Tabs } from "expo-router";
 
-import { AccountTabIcon, LibraryTabIcon, TreasuresTabIcon } from "@/components/TabIcons";
+import { AccountTabIcon, GoalTabIcon, LibraryTabIcon, TreasuresTabIcon } from "@/components/TabIcons";
 import { useI18n } from "@/i18n";
 import { colors, fonts } from "@/theme";
 
@@ -29,6 +29,13 @@ export default function TabsLayout() {
         options={{
           title: t("tabs.library"),
           tabBarIcon: ({ focused }) => <LibraryTabIcon focused={focused} />,
+        }}
+      />
+      <Tabs.Screen
+        name="goal"
+        options={{
+          title: t("tabs.goal"),
+          tabBarIcon: ({ focused }) => <GoalTabIcon focused={focused} />,
         }}
       />
       <Tabs.Screen
