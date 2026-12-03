@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, Download } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReadingGoal } from "@shelfie/types";
 
@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { PageLoading } from "@/components/ui/glass";
 import { apiFetch } from "@/lib/api";
 import { useBooks } from "@/lib/booksQueries";
-import { buildRecap, type Recap } from "@/lib/recap";
+import { buildRecap, type Recap, type RecapQuote } from "@/lib/recap";
 
 /* ============================================================================
    Yıl özeti: iki paylaşılabilir kart (Raf, Alıntı + gelecek yıl hedefi).
@@ -143,18 +143,22 @@ function ShelfCard({ recap, t, locale }: { recap: Recap; t: ReturnType<typeof us
   );
 }
 
+/** Kartta 6 satırdan uzun alıntı "…" ile kesilir. */
+const LONG_QUOTE = 200;
+
 function QuoteCard({
   recap,
+  quote,
   nextGoal,
   t,
   locale,
 }: {
   recap: Recap;
+  quote: RecapQuote | null;
   nextGoal: number | null;
   t: ReturnType<typeof useTranslations>;
   locale: string;
 }) {
-  const quote = recap.quote;
   return (
     <div
       style={{
@@ -264,6 +268,11 @@ export function RecapPage() {
   const recap = useMemo(() => buildRecap(books, year), [books, year]);
   const [nextGoal, setNextGoal] = useState<number | null>(null);
   const [downloading, setDownloading] = useState<string | null>(null);
+  /** Alıntı kartında gösterilen alıntı (birden fazlaysa kullanıcı seçer). */
+  const [quoteIndex, setQuoteIndex] = useState(0);
+  const quotes = recap.quotes;
+  const quote = quotes[Math.min(quoteIndex, Math.max(quotes.length - 1, 0))] ?? null;
+  const stepQuote = (dir: 1 | -1) => setQuoteIndex((i) => (i + dir + quotes.length) % quotes.length);
   const shelfRef = useRef<HTMLDivElement>(null);
   const quoteRef = useRef<HTMLDivElement>(null);
 
@@ -323,8 +332,31 @@ export function RecapPage() {
         ) : (
           <div className="flex flex-wrap justify-center gap-10">
             {[
-              { ref: shelfRef, name: "shelf", label: t("shelfLabel"), card: <ShelfCard recap={recap} t={t} locale={locale} /> },
-              { ref: quoteRef, name: "quote", label: t("quoteLabel"), card: <QuoteCard recap={recap} nextGoal={nextGoal} t={t} locale={locale} /> },
+              { ref: shelfRef, name: "shelf", label: t("shelfLabel"), card: <ShelfCard recap={recap} t={t} locale={locale} />, picker: null },
+              {
+                ref: quoteRef,
+                name: "quote",
+                label: t("quoteLabel"),
+                card: <QuoteCard recap={recap} quote={quote} nextGoal={nextGoal} t={t} locale={locale} />,
+                // Birden fazla alıntı varsa: ‹ 2 / 5 › (indirilen görselde yer almaz)
+                picker:
+                  quotes.length > 1 ? (
+                    <div className="flex flex-col items-center gap-1">
+                      <div className="flex items-center gap-2" role="group" aria-label={t("pickQuote")}>
+                        <button type="button" onClick={() => stepQuote(-1)} aria-label={t("prevQuote")} className="sf-icon-button h-9 w-9">
+                          <ChevronLeft className="h-4 w-4" />
+                        </button>
+                        <span className="min-w-14 text-center text-sm font-semibold tabular-nums" aria-live="polite">
+                          {quoteIndex + 1} / {quotes.length}
+                        </span>
+                        <button type="button" onClick={() => stepQuote(1)} aria-label={t("nextQuote")} className="sf-icon-button h-9 w-9">
+                          <ChevronRight className="h-4 w-4" />
+                        </button>
+                      </div>
+                      {quote && quote.text.length > LONG_QUOTE && <span className="sf-meta">{t("longQuote")}</span>}
+                    </div>
+                  ) : null,
+              },
             ].map((item) => (
               <figure key={item.name} className="m-0 flex flex-col items-center gap-4">
                 {/* Ekranda yarı boyut; indirilen görsel 1080×1920 */}
@@ -333,6 +365,7 @@ export function RecapPage() {
                     <div ref={item.ref}>{item.card}</div>
                   </div>
                 </div>
+                {item.picker}
                 <figcaption className="flex items-center gap-3">
                   <span className="sf-muted text-sm">{item.label}</span>
                   <Button size="sm" onClick={() => void download(item.ref.current, item.name)} disabled={downloading !== null}>

@@ -6,6 +6,8 @@ import type { Book, Quote } from "@shelfie/types";
    hedef ve özet aynı kurala bakar.
    ========================================================================== */
 
+export type RecapQuote = Quote & { book: Book };
+
 export interface Recap {
   year: number;
   books: Book[];
@@ -13,7 +15,10 @@ export interface Recap {
   /** Kalpli olanlardan en yüksek puanlı; yoksa en yüksek puanlı. */
   favorite: Book | null;
   longest: Book | null;
-  quote: (Quote & { book: Book }) | null;
+  /** Kartta varsayılan alıntı (quotes[0]). */
+  quote: RecapQuote | null;
+  /** O yıl kaydedilen tüm alıntılar; varsayılan seçilen başta. */
+  quotes: RecapQuote[];
   quoteCount: number;
 }
 
@@ -40,6 +45,7 @@ export function buildRecap(all: Book[], year: number): Recap {
     .filter((q) => q.dateAdded.startsWith(prefix))
     .sort((a, b) => b.dateAdded.localeCompare(a.dateAdded));
   const quote = (favorite && quotes.find((q) => q.book.id === favorite.id)) || quotes[0] || null;
+  const ordered = quote ? [quote, ...quotes.filter((q) => q.id !== quote.id)] : quotes;
 
   return {
     year,
@@ -48,6 +54,7 @@ export function buildRecap(all: Book[], year: number): Recap {
     favorite,
     longest: longest && longest.pages > 0 ? longest : null,
     quote,
+    quotes: ordered,
     quoteCount: quotes.length,
   };
 }
