@@ -55,3 +55,10 @@ apps/api/data/
 # App Store: ham simülatör görüntüleri ve Claude'dan indirilen kopyalar
 apps/mobile/store-assets/Simulator Screenshot*.png
 Claude outputs/
+
+# Yapay zekâ araçlarının yerel rehber dosyaları (ör. Prisma agent skills)
+.agents/
+.claude/
+.windsurf/
+.cursor/
+skills-lock.json

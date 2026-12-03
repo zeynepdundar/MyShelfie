@@ -8,6 +8,7 @@ import { healthRouter } from "./routes/health.js";
 import { booksRouter } from "./routes/books.js";
 import { meRouter } from "./routes/me.js";
 import { catalogRouter } from "./routes/catalog.js";
+import { goalsRouter, readingDaysRouter } from "./routes/goals.js";
 
 /**
  * Uygulamayı kurar ama dinlemeye başlamaz — testlerde de aynı örnek kullanılır.
@@ -29,6 +30,8 @@ export function createApp(): Express {
   app.use("/api/me", requireAuth, meRouter);
   app.use("/api/books", requireAuth, booksRouter);
   app.use("/api/catalog", requireAuth, catalogRouter);
+  app.use("/api/goals", requireAuth, goalsRouter);
+  app.use("/api/reading-days", requireAuth, readingDaysRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

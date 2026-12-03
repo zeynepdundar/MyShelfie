@@ -27,7 +27,9 @@ model User {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  books Book[]
+  books       Book[]
+  goals       ReadingGoal[]
+  readingDays ReadingDay[]
 
   @@map("users")
 }
@@ -80,4 +82,38 @@ model Quote {
 
   @@index([bookId, createdAt])
   @@map("quotes")
+}
+
+/// Yıllık okuma hedefi: o yıl kaç kitap ve haftada kaç gün okunmak isteniyor.
+/// Kaç kitap bitirildiği saklanmaz; bitiş tarihi o yıl olan kitaplardan hesaplanır.
+model ReadingGoal {
+  id          String @id @default(cuid())
+  userId      String
+  year        Int
+  /// Yıllık kitap hedefi (1–1000); null = yalnızca haftalık hedef var.
+  targetBooks Int?
+  /// Haftada kaç gün okunmak isteniyor (1–7); null = haftalık hedef yok.
+  weeklyDays  Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, year])
+  @@map("reading_goals")
+}
+
+/// Kullanıcının "bugün okudum" diye işaretlediği günler (haftalık hedef).
+/// Gün, kullanıcının kendi takvimindeki tarihtir; istemci yerel tarihi gönderir.
+model ReadingDay {
+  userId String
+  date   DateTime @db.Date
+
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, date])
+  @@map("reading_days")
 }
