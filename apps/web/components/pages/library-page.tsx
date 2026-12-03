@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen,
   Check,
@@ -20,6 +20,7 @@ import { ImportCsvModal } from "@/components/books/ImportCsvModal";
 import { WantToReadShelf } from "@/components/books/WantToReadShelf";
 import { BookCover } from "@/components/books/BookCover";
 import { StarRating } from "@/components/books/StarRating";
+import { UndoToast } from "@/components/ui/undo-toast";
 import { booksToCsv, downloadCsv } from "@/lib/exportCsv";
 import {
   findCover,
@@ -147,11 +148,25 @@ export function LibraryPage() {
       updates: { wantToRead: false, startDate: today() },
     });
 
-  const markAsFinished = (bookId: string) =>
+  /** Son "okundu" işaretlemesi: 6 sn içinde geri alınabilir (yanlış tıklama). */
+  const [finishUndo, setFinishUndo] = useState<{ title: string; undo: () => void } | null>(null);
+  const dismissFinishUndo = useCallback(() => setFinishUndo(null), []);
+
+  const markAsFinished = (book: Book) => {
+    const previous = {
+      isCompleted: book.isCompleted ?? false,
+      endDate: book.endDate ?? null,
+      dateRead: book.dateRead ?? null,
+    };
     updateBook.mutate({
-      bookId,
+      bookId: book.id,
       updates: { isCompleted: true, endDate: today(), dateRead: today() },
     });
+    setFinishUndo({
+      title: book.title,
+      undo: () => updateBook.mutate({ bookId: book.id, updates: previous as Partial<Book> }),
+    });
+  };
 
   const toggleFavorite = (bookId: string, currentFavorite: boolean) =>
     updateBook.mutate({ bookId, updates: { isFavorite: !currentFavorite } });
@@ -367,7 +382,7 @@ export function LibraryPage() {
                             size="xs"
                             variant="outline"
                             className="w-full"
-                            onClick={() => markAsFinished(book.id)}
+                            onClick={() => markAsFinished(book)}
                           >
                             <Check className="mr-1.5 h-3.5 w-3.5" />
                             {t("reading.finish")}
@@ -400,6 +415,15 @@ export function LibraryPage() {
           )}
         </section>
       </div>
+
+      {finishUndo && (
+        <UndoToast
+          message={t("reading.finished", { title: finishUndo.title })}
+          undoLabel={t("reading.undo")}
+          onUndo={finishUndo.undo}
+          onDismiss={dismissFinishUndo}
+        />
+      )}
 
       {showImportModal && (
         <ImportCsvModal

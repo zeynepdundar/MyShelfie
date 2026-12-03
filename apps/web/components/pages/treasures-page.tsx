@@ -26,6 +26,7 @@ import {
 import type { Quote } from '@shelfie/types';
 import { Button } from '@/components/ui/button';
 import { BookCard } from '@/components/books/BookCard';
+import { UndoToast } from '@/components/ui/undo-toast';
 import { BOOK_STATUS_TONE, getBookStatus } from '@/lib/bookStatus';
 import {
   InlineEmpty,
@@ -173,12 +174,7 @@ export function TreasuresPage() {
     setUndoToast({ undo });
   };
 
-  // Bildirim 6 sn sonra kendiliğinden kapanır
-  useEffect(() => {
-    if (!undoToast) return;
-    const timeout = window.setTimeout(() => setUndoToast(null), 6000);
-    return () => window.clearTimeout(timeout);
-  }, [undoToast]);
+  const dismissUndo = useCallback(() => setUndoToast(null), []);
 
   const closeQuoteForm = useCallback(() => {
     setShowQuoteForm(false);
@@ -682,26 +678,16 @@ export function TreasuresPage() {
 
       {/* "Alıntı silindi · Geri al" bildirimi */}
       {undoToast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 rounded-full border border-[var(--sf-edge)] bg-[var(--sf-ivory)] py-2.5 pl-5 pr-2.5 text-sm shadow-panel"
-        >
-          <span>{t('quotes.deleted')}</span>
-          <button
-            type="button"
-            onClick={() => {
-              const { undo } = undoToast;
-              setUndoToast(null);
-              undo().catch((error) => {
-                console.error('Error restoring quote:', error);
-              });
-            }}
-            className="rounded-full px-3 py-1 font-semibold text-accent-ink transition-colors hover:bg-[rgba(90,33,52,0.08)]"
-          >
-            {t('quotes.undo')}
-          </button>
-        </div>
+        <UndoToast
+          message={t('quotes.deleted')}
+          undoLabel={t('quotes.undo')}
+          onDismiss={dismissUndo}
+          onUndo={() => {
+            undoToast.undo().catch((error) => {
+              console.error('Error restoring quote:', error);
+            });
+          }}
+        />
       )}
     </div>
   );

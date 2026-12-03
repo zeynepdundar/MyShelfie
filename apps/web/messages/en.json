@@ -237,6 +237,8 @@
       "hint": "Books you are reading and have finished.",
       "empty": "You have not started a book yet.",
       "finish": "Mark as finished",
+      "finished": "“{title}” marked as read",
+      "undo": "Undo",
       "export": "Export CSV",
       "exportHint": "Download the books in this list as a CSV file",
       "emptyHint": "Start a book from your shelf to see it here."

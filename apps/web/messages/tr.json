@@ -237,6 +237,8 @@
       "hint": "Şu an okuduğun ve bitirdiğin kitaplar.",
       "empty": "Henüz okumaya başladığın bir kitap yok.",
       "finish": "Bitirdim",
+      "finished": "“{title}” okundu olarak işaretlendi",
+      "undo": "Geri al",
       "export": "CSV indir",
       "exportHint": "Bu listedeki kitapları CSV dosyası olarak indir",
       "emptyHint": "Rafından bir kitaba başla, burada görünsün."
