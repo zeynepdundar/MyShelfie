@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BookCover } from "@/components/BookCover";
 import { Button } from "@/components/Button";
-import { Chips } from "@/components/Chips";
 import { Glass } from "@/components/Glass";
 import { QuoteCard } from "@/components/QuoteCard";
 import { openQuoteActions } from "@/lib/quoteActions";
@@ -16,7 +15,9 @@ import { EmptyState } from "@/components/States";
 import { Txt } from "@/components/Txt";
 import { useI18n } from "@/i18n";
 import type { BookPatch } from "@/lib/books";
-import { getBookStatus, statusPatch, type BookStatusKey } from "@/lib/bookStatus";
+import { getBookStatus } from "@/lib/bookStatus";
+import { openFinishSheet, openStatusMenu, startReadingPatch } from "@/lib/statusActions";
+import { StatusBadge } from "@/components/StatusBadge";
 import { useBooks } from "@/providers/BooksProvider";
 import { colors } from "@/theme";
 
@@ -74,12 +75,6 @@ export default function BookDetail() {
       { text: t("common.delete"), style: "destructive", onPress: () => void removeQuote(book.id, quoteId) },
     ]);
 
-  const statusOptions: { value: BookStatusKey; label: string }[] = [
-    { value: "inProgress", label: t("status.inProgress") },
-    { value: "wantToRead", label: t("status.wantToRead") },
-    { value: "completed", label: t("status.completed") },
-  ];
-
   return (
     <>
       <Stack.Screen
@@ -120,17 +115,26 @@ export default function BookDetail() {
         </View>
 
         <Glass style={styles.card}>
-          <Txt variant="label" style={styles.muted}>
-            {t("book.status")}
-          </Txt>
-          <View style={styles.statusRow}>
-            <Chips
-              scroll={false}
-              options={statusOptions}
-              value={status}
-              onChange={(next) => next !== status && patch(statusPatch(next, book))}
-            />
+          {/* Durum: ileri adım tek düğmeyle; geri dönüşler rozetteki menüde */}
+          <View style={styles.statusHead}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("statusMenu.title")}
+              accessibilityHint={t("statusMenu.hint")}
+              onPress={() => openStatusMenu(book, t, (changes) => void patch(changes))}
+              style={styles.statusPress}
+              hitSlop={8}
+            >
+              <StatusBadge status={status} />
+              <Ionicons name="chevron-down" size={14} color={colors.textMuted} />
+            </Pressable>
           </View>
+          {status === "wantToRead" && (
+            <Button title={t("statusMenu.start")} icon="play" onPress={() => void patch(startReadingPatch())} loading={saving} />
+          )}
+          {status === "inProgress" && (
+            <Button title={t("statusMenu.finish")} icon="checkmark-done" onPress={() => openFinishSheet(book.id)} />
+          )}
 
           {/* Tarihler düzeltilebilir: istatistik, hedef ve yıllık özet bitiş tarihine bakar */}
           <View style={styles.dates}>
@@ -138,18 +142,28 @@ export default function BookDetail() {
               <DateField
                 label={t("dates.startedOn")}
                 value={book.startDate}
-                maximumDate={book.endDate ?? book.dateRead ?? null}
                 disabled={saving}
-                onChange={(startDate) => void patch({ startDate })}
+                onChange={(startDate) => {
+                  // Başlangıç bitişten sonraya çekilirse bitiş de o güne gelir (okunmuş kitapta)
+                  const end = (book.endDate ?? book.dateRead)?.slice(0, 10);
+                  void patch(
+                    status === "completed" && end && startDate > end
+                      ? { startDate, endDate: startDate, dateRead: startDate }
+                      : { startDate }
+                  );
+                }}
               />
             )}
             {status === "completed" && (
               <DateField
                 label={t("dates.finishedOn")}
                 value={book.endDate ?? book.dateRead}
-                minimumDate={book.startDate ?? null}
                 disabled={saving}
-                onChange={(endDate) => void patch({ endDate })}
+                onChange={(endDate) => {
+                  // Bitiş başlangıçtan önceye çekilirse başlangıç da o güne gelir
+                  const start = book.startDate?.slice(0, 10);
+                  void patch(start && endDate < start ? { endDate, dateRead: endDate, startDate: endDate } : { endDate, dateRead: endDate });
+                }}
               />
             )}
             <View style={styles.infoRow}>
@@ -234,7 +248,8 @@ const styles = StyleSheet.create({
   author: { color: colors.textMuted },
   card: { gap: 14 },
   muted: { color: colors.textMuted },
-  statusRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  statusHead: { flexDirection: "row" },
+  statusPress: { flexDirection: "row", alignItems: "center", gap: 6 },
   dates: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, paddingTop: 6 },
   infoRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44 },
   facts: {

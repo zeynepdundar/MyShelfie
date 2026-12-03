@@ -1,4 +1,8 @@
-import DateTimePicker, { DateTimePickerAndroid, type DateTimePickerEvent } from "@react-native-community/datetimepicker";
+import DateTimePicker, {
+  DateTimePickerAndroid,
+  type DateTimePickerEvent,
+} from "@react-native-community/datetimepicker";
+import { useState } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
 
 import { Txt } from "@/components/Txt";
@@ -8,13 +12,15 @@ import { colors, fonts, radius } from "@/theme";
 
 /* ============================================================================
    Tarih alanı: "YYYY-MM-DD" okur ve yazar (yerel takvim günü).
-   iOS: sistemin kompakt tarih seçicisi (dokununca takvim açılır).
+   iOS: dokununca alanın altında sistemin takvimi açılır (inline). Kompakt
+   seçicinin açılır balonu alt sayfa (formSheet) içinde dokunuş almıyordu.
    Android: dokununca sistemin tarih penceresi açılır.
    Gelecek tarih seçilemez; min/max ile başlangıç ≤ bitiş sağlanır.
    ========================================================================== */
 
 const pad = (n: number) => String(n).padStart(2, "0");
-const toKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const toKey = (d: Date) =>
+  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 /** Öğlen: saat dilimi kayması günü değiştirmesin. */
 const fromKey = (key: string) => new Date(`${key.slice(0, 10)}T12:00:00`);
 
@@ -30,8 +36,17 @@ interface DateFieldProps {
   disabled?: boolean;
 }
 
-export function DateField({ label, value, onChange, placeholder, minimumDate, maximumDate, disabled }: DateFieldProps) {
+export function DateField({
+  label,
+  value,
+  onChange,
+  placeholder,
+  minimumDate,
+  maximumDate,
+  disabled,
+}: DateFieldProps) {
   const { t, locale } = useI18n();
+  const [calendarOpen, setCalendarOpen] = useState(false);
   const today = new Date();
   const max = maximumDate ? fromKey(maximumDate) : today;
   const min = minimumDate ? fromKey(minimumDate) : undefined;
@@ -40,26 +55,6 @@ export function DateField({ label, value, onChange, placeholder, minimumDate, ma
   const handle = (event: DateTimePickerEvent, date?: Date) => {
     if (event.type === "set" && date) onChange(toKey(date));
   };
-
-  // iOS: değer varsa sistemin kompakt seçicisi; boşsa önce "Ekle" düğmesi
-  if (Platform.OS === "ios" && value) {
-    return (
-      <View style={styles.row}>
-        <Txt variant="label">{label}</Txt>
-        <DateTimePicker
-          value={current}
-          mode="date"
-          display="compact"
-          maximumDate={max}
-          minimumDate={min}
-          disabled={disabled}
-          locale={locale === "tr" ? "tr-TR" : "en-US"}
-          accentColor={colors.burgundy}
-          onChange={handle}
-        />
-      </View>
-    );
-  }
 
   const open = () => {
     if (Platform.OS === "android") {
@@ -71,32 +66,64 @@ export function DateField({ label, value, onChange, placeholder, minimumDate, ma
         onChange: handle,
       });
     } else {
-      // iOS'ta boş alan: bugünü (ya da izin verilen en geç günü) yaz, sonra kompakt seçici görünür
-      onChange(toKey(max));
+      setCalendarOpen((open) => !open);
     }
   };
 
   return (
-    <View style={styles.row}>
-      <Txt variant="label">{label}</Txt>
-      <Pressable
-        onPress={open}
-        disabled={disabled}
-        accessibilityRole="button"
-        accessibilityLabel={`${label}: ${value ? formatDate(value, locale) : placeholder ?? t("dates.add")}`}
-        style={({ pressed }) => [styles.value, pressed && styles.pressed]}
-        hitSlop={6}
-      >
-        <Txt style={[styles.valueText, !value && styles.placeholder]}>
-          {value ? formatDate(value, locale) : placeholder ?? t("dates.add")}
-        </Txt>
-      </Pressable>
+    <View>
+      <View style={styles.row}>
+        <Txt variant="label">{label}</Txt>
+        <Pressable
+          onPress={open}
+          disabled={disabled}
+          accessibilityRole="button"
+          accessibilityLabel={`${label}: ${value ? formatDate(value, locale) : (placeholder ?? t("dates.add"))}`}
+          style={({ pressed }) => [styles.value, pressed && styles.pressed]}
+          hitSlop={6}
+        >
+          <Txt
+            style={[
+              styles.valueText,
+              !value && styles.placeholder,
+              calendarOpen && styles.valueActive,
+            ]}
+          >
+            {value
+              ? formatDate(value, locale)
+              : (placeholder ?? t("dates.add"))}
+          </Txt>
+        </Pressable>
+      </View>
+      {Platform.OS === "ios" && calendarOpen && (
+        <DateTimePicker
+          value={current}
+          mode="date"
+          display="inline"
+          maximumDate={max}
+          minimumDate={min}
+          locale={locale === "tr" ? "tr-TR" : "en-US"}
+          accentColor={colors.burgundy}
+          themeVariant="light"
+          onChange={(event, date) => {
+            handle(event, date);
+            // Gün seçilince takvim kapanır (ay değiştirmek "set" göndermez)
+            if (event.type === "set") setCalendarOpen(false);
+          }}
+        />
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 44 },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    minHeight: 44,
+  },
   value: {
     backgroundColor: colors.control,
     borderRadius: radius.sm,
@@ -108,4 +135,5 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: colors.controlPressed },
   valueText: { fontFamily: fonts.sansMedium, fontSize: 15, color: colors.text },
   placeholder: { color: colors.accentInk },
+  valueActive: { color: colors.accentInk },
 });

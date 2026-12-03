@@ -205,15 +205,20 @@ export default function AddBook() {
                 <DateField
                   label={t("dates.finishedOn")}
                   value={endDate}
-                  minimumDate={startDate}
-                  onChange={setEndDate}
+                  onChange={(next) => {
+                    setEndDate(next);
+                    // Bitiş başlangıçtan önceye çekilirse başlangıç da o güne gelir
+                    if (startDate && next < startDate) setStartDate(next);
+                  }}
                 />
                 <DateField
                   label={t("dates.startedOn")}
                   value={startDate}
-                  maximumDate={endDate}
                   placeholder={t("dates.addOptional")}
-                  onChange={setStartDate}
+                  onChange={(next) => {
+                    setStartDate(next);
+                    if (next > endDate) setEndDate(next);
+                  }}
                 />
               </View>
             )}
