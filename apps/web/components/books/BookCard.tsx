@@ -89,7 +89,7 @@ export function BookCard({
         <h3
           className={cn(
             "line-clamp-2 text-[0.95rem] font-semibold leading-snug text-white",
-            action && "pr-7"
+            action && "pr-16"
           )}
         >
           {title}

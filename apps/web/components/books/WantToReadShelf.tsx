@@ -15,6 +15,8 @@ interface WantToReadShelfProps {
   prevLabel: string;
   nextLabel: string;
   onStart: (bookId: string) => void;
+  /** Kapağa ya da ada tıklayınca kitap panelini açar. */
+  onOpen?: (bookId: string) => void;
 }
 
 /**
@@ -35,6 +37,7 @@ export function WantToReadShelf({
   prevLabel,
   nextLabel,
   onStart,
+  onOpen,
 }: WantToReadShelfProps) {
   /* Kaydırma okları: yalnızca raf taşınca görünür; başta sol, sonda sağ pasif. */
   const listRef = useRef<HTMLUListElement>(null);
@@ -145,9 +148,17 @@ export function WantToReadShelf({
                       kalkar ve "Okumaya başla" görünür. Dokunmatikte kapağa dokunmak
                       odaklar, buton çıkar. */}
               <div
-                className="group relative"
+                className="group relative cursor-pointer"
                 tabIndex={0}
                 aria-label={book.title}
+                onClick={(event) => {
+                  // "Okumaya başla" butonu kendi işini yapar; kapağın geri kalanı paneli açar
+                  if ((event.target as HTMLElement).closest("button")) return;
+                  onOpen?.(book.id);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && event.target === event.currentTarget) onOpen?.(book.id);
+                }}
               >
                 {/* Kitabın rafa bastığı yerdeki gölge (yalnızca kapağın altında) */}
                 <span aria-hidden className="sf-book-contact" />
@@ -176,9 +187,13 @@ export function WantToReadShelf({
                 </div>
               </div>
               {/* Ad, rafın altında ortalı (rafın kapağı aştığı ~24 px + boşluk) */}
-              <p className="mt-[36px] line-clamp-2 text-center font-display text-sm font-semibold leading-snug">
+              <button
+                type="button"
+                onClick={() => onOpen?.(book.id)}
+                className="mt-[36px] line-clamp-2 w-full text-center font-display text-sm font-semibold leading-snug hover:underline"
+              >
                 {book.title}
-              </p>
+              </button>
             </li>
           ))}
         </ul>

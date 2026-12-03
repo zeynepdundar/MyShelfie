@@ -8,6 +8,7 @@ import { useSelector } from "react-redux";
 import type { RootState } from "@/lib/store";
 import { PageLoading } from "@/components/ui/glass";
 import { Sidebar, SidebarMobileBar } from "./Sidebar";
+import { BookPanelProvider } from "@/components/books/BookPanel";
 
 /** Uygulamadaki gerçek sayfalar. Yeni bir sayfa eklenince buraya da eklenmeli. */
 const KNOWN_ROUTES = ["/", "/stats", "/treasures", "/account", "/privacy", "/terms", "/support"];
@@ -70,13 +71,16 @@ export function HomeLayout({ children }: LayoutProps) {
     );
   }
 
+  // Kitap paneli oturum açıkken her sayfada açılabilir (kitaba tıklayınca)
   return (
-    <div className="relative z-10 flex min-h-full">
-      <Sidebar />
-      <div className="min-w-0 flex-1">
-        <SidebarMobileBar />
-        <main>{children}</main>
+    <BookPanelProvider>
+      <div className="relative z-10 flex min-h-full">
+        <Sidebar />
+        <div className="min-w-0 flex-1">
+          <SidebarMobileBar />
+          <main>{children}</main>
+        </div>
       </div>
-    </div>
+    </BookPanelProvider>
   );
 }

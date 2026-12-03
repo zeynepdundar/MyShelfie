@@ -17,15 +17,15 @@ import {
 
 import { formatDate } from "@/lib/format";
 import {
-  useAddQuote,
   useBooks,
   useRemoveQuote,
   useUpdateBook,
-  useUpdateQuote,
 } from '@/lib/booksQueries';
 import type { Quote } from '@shelfie/types';
 import { Button } from '@/components/ui/button';
 import { BookCard } from '@/components/books/BookCard';
+import { QuoteForm, type QuoteDraft } from '@/components/books/QuoteForm';
+import { useBookPanel } from '@/components/books/BookPanel';
 import { UndoToast } from '@/components/ui/undo-toast';
 import { BOOK_STATUS_TONE, getBookStatus } from '@/lib/bookStatus';
 import {
@@ -82,43 +82,27 @@ export function TreasuresPage() {
   const t = useTranslations('treasures');
   const locale = useLocale();
   const statusT = useTranslations('book.status');
+  const { openBook } = useBookPanel();
   const { books, isLoading } = useBooks();
   const updateBook = useUpdateBook();
-  const addQuoteToBook = useAddQuote();
 
   const shelfRef = useRef<HTMLDivElement>(null);
   const quotesRef = useRef<HTMLDivElement>(null);
-  const quoteTextRef = useRef<HTMLTextAreaElement>(null);
 
   const [showQuoteForm, setShowQuoteForm] = useState(false);
   /** Düzenlenen alıntı; null ise form yeni alıntı ekler. */
-  const [editingQuoteId, setEditingQuoteId] = useState<string | null>(null);
-  const updateQuote = useUpdateQuote();
+  const [editingQuote, setEditingQuote] = useState<QuoteDraft | null>(null);
+  /** Bir favoriden açıldıysa formda seçili gelecek kitap. */
+  const [quoteBookId, setQuoteBookId] = useState<string | undefined>(undefined);
   const removeQuote = useRemoveQuote();
   /** "Alıntı silindi · Geri al" bildirimi */
   const [undoToast, setUndoToast] = useState<{ undo: () => Promise<void> } | null>(null);
-  const [selectedBookId, setSelectedBookId] = useState('');
-  const [quoteText, setQuoteText] = useState('');
-  const [quotePage, setQuotePage] = useState('');
-  const [quoteNotes, setQuoteNotes] = useState('');
-  const [isSaving, setIsSaving] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
   const [visibleQuoteCount, setVisibleQuoteCount] = useState(QUOTES_PAGE_SIZE);
 
   const favoriteBooks = useMemo(
     () => books.filter((book) => book.isFavorite),
     [books],
-  );
-
-  const selectableBooks = useMemo(
-    () => [...books].sort((a, b) => a.title.localeCompare(b.title)),
-    [books],
-  );
-
-  const selectedBook = useMemo(
-    () => books.find((book) => book.id === selectedBookId) || null,
-    [books, selectedBookId],
   );
 
   const allQuotes = useMemo<QuoteWithBook[]>(() => {
@@ -155,17 +139,19 @@ export function TreasuresPage() {
   );
 
   const openQuoteForm = useCallback((bookId?: string) => {
-    setSelectedBookId(bookId || '');
+    setQuoteBookId(bookId);
+    setEditingQuote(null);
     setShowQuoteForm(true);
   }, []);
 
   const openEditQuote = useCallback((quote: QuoteWithBook) => {
-    setEditingQuoteId(quote.id);
-    setSelectedBookId(quote.bookId);
-    setQuoteText(quote.text);
-    setQuotePage(quote.page ? String(quote.page) : '');
-    setQuoteNotes(quote.notes ?? '');
-    setSaveError(null);
+    setEditingQuote({
+      id: quote.id,
+      bookId: quote.bookId,
+      text: quote.text,
+      page: quote.page,
+      notes: quote.notes,
+    });
     setShowQuoteForm(true);
   }, []);
 
@@ -178,13 +164,19 @@ export function TreasuresPage() {
 
   const closeQuoteForm = useCallback(() => {
     setShowQuoteForm(false);
-    setEditingQuoteId(null);
-    setSelectedBookId('');
-    setQuoteText('');
-    setQuotePage('');
-    setQuoteNotes('');
-    setSaveError(null);
+    setEditingQuote(null);
+    setQuoteBookId(undefined);
   }, []);
+
+  const onQuoteSaved = (quoteId: string, mode: 'added' | 'updated') => {
+    closeQuoteForm();
+    setJustAddedId(quoteId);
+    if (mode === 'added') {
+      window.setTimeout(() => {
+        quotesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+  };
 
   useEffect(() => {
     if (!showQuoteForm) return;
@@ -197,15 +189,11 @@ export function TreasuresPage() {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    if (selectedBookId) {
-      quoteTextRef.current?.focus();
-    }
-
     return () => {
       document.removeEventListener('keydown', onKeyDown);
       document.body.style.overflow = previousOverflow;
     };
-  }, [showQuoteForm, selectedBookId, closeQuoteForm]);
+  }, [showQuoteForm, closeQuoteForm]);
 
   useEffect(() => {
     if (!justAddedId) return;
@@ -225,65 +213,6 @@ export function TreasuresPage() {
   // İyimser güncelleme: kalp hemen değişir, istek başarısız olursa geri alınır.
   const toggleFavorite = (bookId: string, currentFavorite: boolean) =>
     updateBook.mutate({ bookId, updates: { isFavorite: !currentFavorite } });
-
-  const addQuote = async () => {
-    if (!selectedBook || !quoteText.trim()) return;
-
-    const parsedPage = Number.parseInt(quotePage, 10);
-    const trimmedNotes = quoteNotes.trim();
-
-    setIsSaving(true);
-    setSaveError(null);
-
-    // Düzenleme: boşaltılan sayfa/not alanı null gönderilir, sunucuda temizlenir.
-    if (editingQuoteId) {
-      try {
-        await updateQuote.mutateAsync({
-          bookId: selectedBook.id,
-          quoteId: editingQuoteId,
-          updates: {
-            text: quoteText.trim(),
-            page: Number.isNaN(parsedPage) ? null : parsedPage,
-            notes: trimmedNotes || null,
-          },
-        });
-        const editedId = editingQuoteId;
-        closeQuoteForm();
-        setJustAddedId(editedId);
-      } catch (error) {
-        console.error('Error updating quote:', error);
-        setSaveError(t('modal.saveError'));
-      } finally {
-        setIsSaving(false);
-      }
-      return;
-    }
-
-    try {
-      // mutateAsync: istek başarısız olursa hata fırlatır, catch'e düşer.
-      const quote = await addQuoteToBook.mutateAsync({
-        bookId: selectedBook.id,
-        quote: {
-          text: quoteText.trim(),
-          page: Number.isNaN(parsedPage) ? undefined : parsedPage,
-          notes: trimmedNotes || undefined,
-        },
-      });
-      closeQuoteForm();
-      setJustAddedId(quote.id);
-      window.setTimeout(() => {
-        quotesRef.current?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start',
-        });
-      }, 60);
-    } catch (error) {
-      console.error('Error adding quote:', error);
-      setSaveError(t('modal.saveError'));
-    } finally {
-      setIsSaving(false);
-    }
-  };
 
   // Sadece ilk yüklemede tam sayfa loader; kayıt sırasında modal açık kalsın.
   if (isLoading) {
@@ -371,8 +300,22 @@ export function TreasuresPage() {
                       label: statusT(getBookStatus(book)),
                       tone: BOOK_STATUS_TONE[getBookStatus(book)],
                     }}
-                    onClick={() => openQuoteForm(book.id)}
+                    onClick={() => openBook(book.id)}
                     action={
+                      <div className="flex items-center gap-1.5">
+                      {/* Hızlı yol: kartı açmadan doğrudan alıntı ekle */}
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          openQuoteForm(book.id);
+                        }}
+                        title={t('favorites.addQuote')}
+                        aria-label={t('favorites.addQuote')}
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/50 text-white/70 backdrop-blur-md transition-colors hover:bg-black/70 hover:text-white"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                      </button>
                       <button
                         type="button"
                         onClick={(event) => {
@@ -385,6 +328,7 @@ export function TreasuresPage() {
                       >
                         <Heart className="h-3.5 w-3.5 fill-current" />
                       </button>
+                      </div>
                     }
                   />
                 ))}
@@ -547,9 +491,9 @@ export function TreasuresPage() {
             <div className="sf-modal-header">
               <div>
                 <h2 className="sf-title-section">
-                  {editingQuoteId ? t('modal.editTitle') : t('modal.title')}
+                  {editingQuote ? t('modal.editTitle') : t('modal.title')}
                 </h2>
-                {!editingQuoteId && <p className="sf-muted mt-1">{t('modal.subtitle')}</p>}
+                {!editingQuote && <p className="sf-muted mt-1">{t('modal.subtitle')}</p>}
               </div>
               <button
                 type="button"
@@ -566,112 +510,14 @@ export function TreasuresPage() {
                 {t('modal.noBooks')}
               </div>
             ) : (
-              <div className="sf-modal-body">
-                <div className="sf-field">
-                  <label htmlFor="quote-book" className="sf-label">
-                    {t('modal.bookLabel')}
-                  </label>
-                  <select
-                    id="quote-book"
-                    value={selectedBookId}
-                    onChange={(event) => setSelectedBookId(event.target.value)}
-                    className="sf-select disabled:opacity-70"
-                    /* Alıntı başka kitaba taşınamaz (API desteklemiyor) */
-                    disabled={Boolean(editingQuoteId)}
-                  >
-                    <option value="" disabled>
-                      {t('modal.bookPlaceholder')}
-                    </option>
-                    {selectableBooks.map((book) => (
-                      <option key={book.id} value={book.id}>
-                        {book.title} — {book.author}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="sf-field">
-                  <label htmlFor="quote-text" className="sf-label">
-                    {t('modal.quoteLabel')}
-                  </label>
-                  <textarea
-                    id="quote-text"
-                    ref={quoteTextRef}
-                    value={quoteText}
-                    onChange={(event) => setQuoteText(event.target.value)}
-                    rows={5}
-                    placeholder={t('modal.quotePlaceholder')}
-                    className="sf-textarea"
-                  />
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="sf-field">
-                    <label htmlFor="quote-page" className="sf-label">
-                      {t('modal.pageLabel')}{' '}
-                      <span className="normal-case tracking-normal text-ink/40">
-                        ({t('modal.optional')})
-                      </span>
-                    </label>
-                    <input
-                      id="quote-page"
-                      type="number"
-                      min={1}
-                      max={selectedBook?.pages || undefined}
-                      value={quotePage}
-                      onChange={(event) => setQuotePage(event.target.value)}
-                      placeholder={t('modal.pagePlaceholder')}
-                      className="sf-input"
-                    />
-                  </div>
-
-                  <div className="sf-field">
-                    <label htmlFor="quote-notes" className="sf-label">
-                      {t('modal.notesLabel')}{' '}
-                      <span className="normal-case tracking-normal text-ink/40">
-                        ({t('modal.optional')})
-                      </span>
-                    </label>
-                    <input
-                      id="quote-notes"
-                      value={quoteNotes}
-                      onChange={(event) => setQuoteNotes(event.target.value)}
-                      placeholder={t('modal.notesPlaceholder')}
-                      className="sf-input"
-                    />
-                  </div>
-                </div>
-              </div>
+              <QuoteForm
+                books={books}
+                initialBookId={quoteBookId}
+                editing={editingQuote}
+                onCancel={closeQuoteForm}
+                onSaved={onQuoteSaved}
+              />
             )}
-
-            {saveError && (
-              <div className="px-6 pb-2">
-                <div className="sf-alert-error" role="alert">
-                  {saveError}
-                </div>
-              </div>
-            )}
-
-            <div className="sf-modal-footer">
-              <p className="sf-meta">
-                {!editingQuoteId &&
-                  t('modal.savedOn', {
-                    date: formatDate(new Date().toISOString(), locale) || '',
-                  })}
-              </p>
-              <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
-                <Button variant="outline" onClick={closeQuoteForm}>
-                  {t('modal.cancel')}
-                </Button>
-                <Button
-                  onClick={addQuote}
-                  disabled={!selectedBook || !quoteText.trim() || isSaving}
-                >
-                  {!editingQuoteId && <Plus className="mr-2 h-4 w-4" />}
-                  {editingQuoteId ? t('modal.update') : t('modal.save')}
-                </Button>
-              </div>
-            </div>
           </div>
         </div>
       )}

@@ -21,6 +21,7 @@ import { WantToReadShelf } from "@/components/books/WantToReadShelf";
 import { BookCover } from "@/components/books/BookCover";
 import { StarRating } from "@/components/books/StarRating";
 import { UndoToast } from "@/components/ui/undo-toast";
+import { useBookPanel } from "@/components/books/BookPanel";
 import { booksToCsv, downloadCsv } from "@/lib/exportCsv";
 import {
   findCover,
@@ -52,6 +53,7 @@ export function LibraryPage() {
   const errorT = useTranslations("errors.books");
   const navT = useTranslations("nav");
   const statusT = useTranslations("book.status");
+  const { openBook } = useBookPanel();
 
   const { books, isLoading, error: fetchError } = useBooks();
   const addBook = useAddBook();
@@ -235,6 +237,7 @@ export function LibraryPage() {
           prevLabel={t("wantToRead.prev")}
           nextLabel={t("wantToRead.next")}
           onStart={startReading}
+          onOpen={openBook}
         />
         )}
 
@@ -316,7 +319,12 @@ export function LibraryPage() {
                   return (
                     <div
                       key={book.id}
-                      className="grid gap-4 border-b border-hairline px-4 py-4 transition-colors last:border-b-0 hover:bg-control md:grid-cols-[auto_minmax(0,1.5fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_10.5rem_auto] md:items-center"
+                      className="grid cursor-pointer gap-4 border-b border-hairline px-4 py-4 transition-colors last:border-b-0 hover:bg-control md:grid-cols-[auto_minmax(0,1.5fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_10.5rem_auto] md:items-center"
+                      onClick={(event) => {
+                        // Satırdaki butonlar (yıldız, okundu, kalp) kendi işini yapar
+                        if ((event.target as HTMLElement).closest("button, a, input")) return;
+                        openBook(book.id);
+                      }}
                     >
                       <div className="flex items-center gap-4">
                         <BookCover
@@ -326,9 +334,13 @@ export function LibraryPage() {
                         />
 
                         <div className="min-w-0 md:hidden">
-                          <p className="truncate text-base font-semibold text-ink">
+                          <button
+                            type="button"
+                            onClick={() => openBook(book.id)}
+                            className="block max-w-full truncate text-left text-base font-semibold text-ink"
+                          >
                             {book.title}
-                          </p>
+                          </button>
                           <p className="sf-body truncate">{book.author}</p>
                           <p className="sf-meta truncate">
                             {book.pages} {t("columns.pages")} ·{" "}
@@ -345,9 +357,13 @@ export function LibraryPage() {
                       </div>
 
                       <div className="hidden min-w-0 md:block">
-                        <p className="truncate text-base font-semibold text-ink">
+                        <button
+                          type="button"
+                          onClick={() => openBook(book.id)}
+                          className="block max-w-full truncate text-left text-base font-semibold text-ink hover:underline"
+                        >
                           {book.title}
-                        </p>
+                        </button>
                         <p className="sf-body truncate">{book.author}</p>
                         {/* Puan yalnızca okunmuş kitaplarda; kalp (favori) ayrı sütunda */}
                         {isBookFinished(book) && (
