@@ -3,7 +3,9 @@
 import { useMemo, useState } from "react";
 import type { Book } from "@shelfie/types";
 import { useBooks } from "@/lib/booksQueries";
+import Link from "next/link";
 import { CalendarDays } from "lucide-react";
+import { BookTree } from "@/components/recap/BookTree";
 import { useTranslations, useLocale } from "next-intl";
 import { MyChart } from "../books/chartx";
 import {
@@ -35,6 +37,7 @@ function getBookDate(book: Book) {
 
 export function StatsPage() {
   const t = useTranslations("stats");
+  const recapT = useTranslations("recap");
   const locale = useLocale();
   const errorT = useTranslations("errors.books");
   const navT = useTranslations("nav");
@@ -144,7 +147,15 @@ export function StatsPage() {
             title={t("yearlyStats")}
             description={t("yearlyStatsHint")}
             action={
-              availableYears.length === 1 ? (
+              <div className="flex flex-wrap items-center gap-3">
+              {/* Kalıcı giriş: seçili yılın özeti (yıl boyu, arşiv gibi) */}
+              {selectedYearCompletedBooks.length > 0 && (
+                <Link href={`/${locale}/recap?year=${selectedYear}`} className="sf-pill font-semibold hover:bg-control">
+                  <BookTree className="h-4 w-4" />
+                  {recapT("share")}
+                </Link>
+              )}
+              {availableYears.length === 1 ? (
                 /* Tek yıl varsa seçilecek bir şey yok: menü yerine sade etiket */
                 <span className="sf-pill">
                   <CalendarDays className="h-3.5 w-3.5 text-accent-ink" />
@@ -167,7 +178,8 @@ export function StatsPage() {
                   ))}
                 </select>
               </label>
-              )
+              )}
+              </div>
             }
           />
           {/* Kart grafiğin içinde: veri varsa grafik kartla gelir, boşsa kart yok */}

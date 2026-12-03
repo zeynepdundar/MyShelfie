@@ -10,6 +10,7 @@ import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { darkGlassStyle } from "@/components/ui/glass";
 import { UserMenu } from "@/components/layout/UserMenu";
+import { RecapEntry } from "@/components/recap/RecapEntry";
 import {
   LibraryIcon,
   StatsIcon,
@@ -38,7 +39,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <>
-      <div className="mb-10 flex flex-col items-center text-center">
+      <div className="mb-8 flex flex-col items-center text-center">
         <div className="mb-0.5 flex items-center gap-2">
           <Image
             src="/logo-books.svg"
@@ -59,6 +60,9 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
           {t("tagline")}
         </p>
       </div>
+
+      {/* Yıl sonu özeti girişi (1 Aralık – 15 Ocak) */}
+      <RecapEntry onNavigate={onNavigate} />
 
       <nav className="mb-6 flex flex-col gap-1">
         {views.map((view) => {

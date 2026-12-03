@@ -510,5 +510,43 @@
       "order": "The start date can't be after the finish date.",
       "saveFailed": "Couldn't save. Please try again."
     }
+  },
+  "recap": {
+    "loading": "Gathering your year...",
+    "back": "Statistics",
+    "title": "Your {year} in books",
+    "subtitle": "Download a card and share it as a story.",
+    "shelfLabel": "Your shelf",
+    "quoteLabel": "Quote of the year",
+    "download": "Download",
+    "downloading": "Preparing...",
+    "emptyTitle": "No finished books in {year} yet",
+    "emptyBody": "Finish a book and your recap will appear here.",
+    "share": "Year recap",
+    "entry": {
+      "title": "Your {year} recap is ready",
+      "emptyTitle": "Your {year} in books",
+      "summary": "{books, plural, one {# book} other {# books}} · {pages} pages",
+      "cta": "See and share",
+      "emptyCta": "Finish your first book",
+      "dismiss": "Hide"
+    },
+    "card": {
+      "eyebrow": "My {year} in reading",
+      "books": "{count, plural, one {# book} other {# books}}",
+      "pages": "{pages} pages, one whole shelf.",
+      "favorite": "My favorite",
+      "quotes": "Quotes",
+      "quoteCount": "{count, plural, one {# line} other {# lines}}",
+      "quoteEyebrow": "Quote of the year",
+      "quoteTitle": "The line that stayed with me",
+      "page": "p. {page}",
+      "noQuote": "No quotes saved this year.",
+      "statBooks": "books finished",
+      "statQuotes": "quotes kept",
+      "statPages": "pages read",
+      "goalEyebrow": "My {year} goal",
+      "goalAsk": "How many will you read?"
+    }
   }
 }

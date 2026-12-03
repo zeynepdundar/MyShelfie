@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
       // Giriş gerektiren uygulama sayfaları aramada çıkmasın
-      disallow: ["/*/stats", "/*/treasures", "/*/account"],
+      disallow: ["/*/stats", "/*/treasures", "/*/recap", "/*/account"],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };

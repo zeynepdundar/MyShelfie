@@ -11,7 +11,7 @@ import { Sidebar, SidebarMobileBar } from "./Sidebar";
 import { BookPanelProvider } from "@/components/books/BookPanel";
 
 /** Uygulamadaki gerçek sayfalar. Yeni bir sayfa eklenince buraya da eklenmeli. */
-const KNOWN_ROUTES = ["/", "/stats", "/treasures", "/account", "/privacy", "/terms", "/support"];
+const KNOWN_ROUTES = ["/", "/stats", "/treasures", "/recap", "/account", "/privacy", "/terms", "/support"];
 
 /** Oturum açmadan da görülebilen sayfalar. */
 const PUBLIC_ROUTES = ["/", "/privacy", "/terms", "/support"];

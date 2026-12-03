@@ -510,5 +510,43 @@
       "order": "Başlangıç tarihi bitişten sonra olamaz.",
       "saveFailed": "Kaydedilemedi. Lütfen tekrar dene."
     }
+  },
+  "recap": {
+    "loading": "Yılın toplanıyor...",
+    "back": "İstatistikler",
+    "title": "{year} okuma yılın",
+    "subtitle": "Bir kart indir, hikâye olarak paylaş.",
+    "shelfLabel": "Rafın",
+    "quoteLabel": "Yılın alıntısı",
+    "download": "İndir",
+    "downloading": "Hazırlanıyor...",
+    "emptyTitle": "{year} yılında henüz bitirilmiş kitap yok",
+    "emptyBody": "Bir kitap bitirdiğinde özetin burada görünecek.",
+    "share": "Yıl özeti",
+    "entry": {
+      "title": "{year} özetin hazır",
+      "emptyTitle": "{year} okuma yılın",
+      "summary": "{books} kitap · {pages} sayfa",
+      "cta": "Gör ve paylaş",
+      "emptyCta": "İlk kitabını bitir",
+      "dismiss": "Gizle"
+    },
+    "card": {
+      "eyebrow": "{year} okuma yılım",
+      "books": "{count} kitap",
+      "pages": "{pages} sayfa, bir rafın tamamı.",
+      "favorite": "En sevdiğim",
+      "quotes": "Alıntı",
+      "quoteCount": "{count} satır",
+      "quoteEyebrow": "Yılın alıntısı",
+      "quoteTitle": "Bu yıl aklımda kalan satır",
+      "page": "s. {page}",
+      "noQuote": "Bu yıl alıntı kaydedilmedi.",
+      "statBooks": "kitap bitirdim",
+      "statQuotes": "alıntı sakladım",
+      "statPages": "sayfa okudum",
+      "goalEyebrow": "{year} hedefim",
+      "goalAsk": "Sen kaç okuyacaksın?"
+    }
   }
 }
