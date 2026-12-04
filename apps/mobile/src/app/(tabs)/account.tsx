@@ -12,6 +12,7 @@ import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { Txt } from "@/components/Txt";
 import { useI18n } from "@/i18n";
 import { isBookFinished } from "@/lib/bookStatus";
+import { shareExport } from "@/lib/exportData";
 import { authErrorKey, useAuth } from "@/providers/AuthProvider";
 import { useBooks } from "@/providers/BooksProvider";
 import { colors, fonts, TAB_BAR_SPACE } from "@/theme";
@@ -36,6 +37,22 @@ export default function Account() {
     }),
     [books]
   );
+
+  /** Kitaplar ya da alıntılar → CSV → paylaşım menüsü. */
+  const exportData = () => {
+    const run = (kind: "books" | "quotes") =>
+      shareExport(kind, books, t("exportData.title")).catch((error: unknown) => {
+        console.warn("[export]", error);
+        Alert.alert(t("exportData.error"));
+      });
+    Alert.alert(t("exportData.title"), t("exportData.body"), [
+      { text: t("exportData.books", { count: counts.books }), onPress: () => void run("books") },
+      ...(counts.quotes > 0
+        ? [{ text: t("exportData.quotes", { count: counts.quotes }), onPress: () => void run("quotes") }]
+        : []),
+      { text: t("common.cancel"), style: "cancel" as const },
+    ]);
+  };
 
   const confirmSignOut = () => {
     if (!isGuest) {
@@ -118,6 +135,7 @@ export default function Account() {
 
       <Glass padded={false}>
         <Row icon="download-outline" label={t("importBooks.row")} onPress={() => router.push("/import-books")} />
+        {books.length > 0 && <Row icon="share-outline" label={t("exportData.row")} onPress={exportData} />}
         <Row icon="language-outline" label={t("account.language")} trailing={<LanguageSwitch />} />
         <Row icon="lock-closed-outline" label={t("account.privacy")} onPress={() => openSite("/privacy")} />
         <Row icon="document-text-outline" label={t("account.terms")} onPress={() => openSite("/terms")} last />

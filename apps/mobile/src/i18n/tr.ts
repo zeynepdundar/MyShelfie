@@ -217,6 +217,14 @@ const tr: Messages = {
       failed: "İçe aktarma tamamlanamadı, hiçbir kitap eklenmedi. Tekrar dener misin?",
     },
   },
+  exportData: {
+    row: "Verilerini dışa aktar",
+    title: "Verilerini dışa aktar",
+    body: "Kitapların (durum, puan ve tarihlerle) ya da alıntıların CSV dosyası olarak.",
+    books: "Kitaplar ({count})",
+    quotes: "Alıntılar ({count})",
+    error: "Dosya oluşturulamadı. Lütfen tekrar dene.",
+  },
   tabs: {
     library: "Kütüphane",
     goal: "İlerleme",

@@ -216,6 +216,14 @@ const en = {
       failed: "The import couldn't finish and no books were added. Please try again.",
     },
   },
+  exportData: {
+    row: "Export your data",
+    title: "Export your data",
+    body: "Your books (with status, rating and dates) or your quotes as a CSV file.",
+    books: "Books ({count})",
+    quotes: "Quotes ({count})",
+    error: "The file couldn't be created. Please try again.",
+  },
   tabs: {
     library: "Library",
     goal: "Progress",
