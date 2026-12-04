@@ -337,6 +337,8 @@ const tr: Messages = {
     deletePasswordLabel: "Şifre",
     deletePasswordRequired: "Hesabını silmek için şifreni gir.",
     deleteConfirm: "Hesabımı sil",
+    exportFirst: "Önce verilerini indir",
+    exportFirstHint: "Silinen veriler geri getirilemez. Kitaplarını ve alıntılarını CSV olarak saklayabilir, sonra MyShelfie'ye ya da başka bir uygulamaya geri yükleyebilirsin.",
     instagram: "Instagram'da takip et",
     privacy: "Gizlilik politikası",
     terms: "Kullanım koşulları",

@@ -78,6 +78,8 @@ export default function Account() {
   const confirmGuestDelete = () =>
     Alert.alert(t("account.deleteTitle"), t("account.deleteBody"), [
       { text: t("common.cancel"), style: "cancel" },
+      // Silmeden önce kitapları / alıntıları dışa aktarma seçeneği
+      ...(books.length > 0 ? [{ text: t("account.exportFirst"), onPress: exportData }] : []),
       {
         text: t("account.deleteAccount"),
         style: "destructive",

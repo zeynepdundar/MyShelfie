@@ -2,6 +2,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { Button } from "@/components/Button";
+import { ExportBeforeDelete } from "@/components/ExportBeforeDelete";
 import { Field } from "@/components/Field";
 import { ModalHeader } from "@/components/ModalHeader";
 import { Txt } from "@/components/Txt";
@@ -37,6 +38,7 @@ export default function DeleteAccount() {
     <View style={styles.content}>
         <ModalHeader title={t("account.deleteTitle")} subtitle={user?.email ?? undefined} />
         <Txt>{t("account.deletePasswordIntro")}</Txt>
+        <ExportBeforeDelete />
         <Field
           label={t("account.deletePasswordLabel")}
           value={password}

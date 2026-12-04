@@ -336,6 +336,8 @@ const en = {
     deletePasswordLabel: "Password",
     deletePasswordRequired: "Enter your password to delete your account.",
     deleteConfirm: "Delete my account",
+    exportFirst: "Download your data first",
+    exportFirstHint: "Deleted data can't be recovered. Keep your books and quotes as CSV files; you can import them back into MyShelfie or another app.",
     instagram: "Follow on Instagram",
     privacy: "Privacy policy",
     terms: "Terms of use",
