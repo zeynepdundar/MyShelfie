@@ -147,27 +147,11 @@ pnpm --filter @shelfie/web <script>            # one workspace
 
 Each app has its own README with environment variables and deployment notes: [web](apps/web/README.md) · [api](apps/api/README.md) · [mobile](apps/mobile/README.md).
 
-## Project structure
-
-```
-apps/
-  api/        Express API, Prisma schema, catalog scripts
-  web/        Next.js app, landing page, legal pages
-  mobile/     Expo app, store assets and screenshot generator
-packages/
-  types/      Shared TypeScript types and CSV import/export
-docs/         README assets
-```
-
 ## Roadmap
 
-- [x] iOS app on the App Store
-- [x] Reading goals, statistics and year-in-books cards
-- [x] Import from other reading apps, CSV export
-- [ ] Android release
-- [ ] Sign in with Apple and Google on mobile
-- [ ] Add quotes from a photo of the page (on-device OCR)
-- [ ] Error tracking across web, mobile and API
+**Shipped:** iOS app, reading goals and statistics, year-in-books cards, import from other reading apps and CSV export.
+
+**Next:** Android, Apple and Google sign-in on mobile, adding quotes from a photo of the page, and reading goals on the web.
 
 ## Credits
 
