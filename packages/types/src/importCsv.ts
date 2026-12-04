@@ -5,8 +5,10 @@ import type { Book } from "./book";
    sunucuya yalnızca son liste gider (POST /api/books/import).
 
    Okunan biçimler (başlık satırına bakılarak, büyük/küçük harf duyarsız):
-     - MyShelfie'nin kendi dışa aktarımı (lib/exportCsv.ts):
-         Title, Author, Pages, Start Date, End Date, Notes
+     - MyShelfie'nin kendi dışa aktarımı (exportCsv.ts):
+         Title, Author, ISBN, Pages, Status, Start Date, End Date, Rating,
+         Favorite, Notes, Date Added (eski sürüm: Title, Author, Pages,
+         Start Date, End Date, Notes)
      - Goodreads "Export Library":
          Title, Author, ISBN13, My Rating, Number of Pages, Year Published,
          Date Read, Date Added, Exclusive Shelf, My Review
@@ -175,6 +177,7 @@ const ALIASES = {
   dateAdded: ["date added"],
   shelf: ["exclusive shelf", "read status", "status"],
   liked: ["liked"],
+  favorite: ["favorite"],
   readings: ["readings"],
   collection: ["collection"],
   sourceId: ["1000kitap v1 book id"],
@@ -199,6 +202,7 @@ function detectFormat(normalized: string[]): ImportPreview["format"] {
   if (normalized.includes("exclusive shelf")) return "goodreads";
   if (normalized.includes("read status") && normalized.includes("isbn/uid")) return "storygraph";
   if (normalized.join("|") === "title|author|pages|start date|end date|notes") return "myshelfie";
+  if (normalized.includes("favorite") && normalized.includes("status") && normalized.includes("title")) return "myshelfie";
   return "generic";
 }
 
@@ -367,7 +371,7 @@ export function buildImport(text: string, existing: Pick<Book, "title" | "author
       ...(dateAdded && { dateAdded }),
       isCompleted: Boolean(endDate),
       wantToRead,
-      isFavorite: false,
+      isFavorite: ["yes", "true", "1"].includes(clean(get(row, "favorite")).toLowerCase()),
     });
   });
 
