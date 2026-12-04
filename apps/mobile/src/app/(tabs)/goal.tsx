@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
 import { Glass } from "@/components/Glass";
+import { StatsView } from "@/components/progress/StatsView";
 import { RecapEntry } from "@/components/recap/RecapEntry";
 import { ErrorState, Loading } from "@/components/States";
 import { Txt } from "@/components/Txt";
@@ -39,7 +40,10 @@ export default function Goal() {
   const { books } = useBooks();
 
   const thisYear = new Date().getFullYear();
+  const [view, setView] = useState<"goal" | "stats">("goal");
   const [year, setYear] = useState(thisYear);
+  // İstatistikte varsayılan: Ocak'ta geçen yıl (yıl yeni başladı), diğer aylarda bu yıl
+  const [statsYear, setStatsYear] = useState(() => (new Date().getMonth() === 0 ? thisYear - 1 : thisYear));
   const { goal, days, loading, error, reload, updateGoal, toggleDay } = useReadingGoal(year);
 
   const [editing, setEditing] = useState(false);
@@ -52,6 +56,18 @@ export default function Goal() {
     () => books.filter((b) => (b.endDate ?? b.dateRead ?? "").startsWith(String(year))).length,
     [books, year]
   );
+
+  // İstatistik yıl seçicisi: kitap bitirilen son yıllar ve bu yıl (en fazla 3)
+  const statsYears = useMemo(() => {
+    const years = new Set<number>([thisYear, statsYear]);
+    for (const b of books) {
+      const y = Number((b.endDate ?? b.dateRead ?? "").slice(0, 4));
+      if (y) years.add(y);
+    }
+    const recent = [...years].sort((a, b) => b - a).slice(0, 3);
+    if (!recent.includes(statsYear)) recent[recent.length - 1] = statsYear;
+    return recent.sort((a, b) => a - b);
+  }, [books, thisYear, statsYear]);
 
   const target = goal?.targetBooks ?? null;
   const weekly = goal?.weeklyDays ?? null;
@@ -103,22 +119,47 @@ export default function Goal() {
       ]}
       refreshControl={<RefreshControl refreshing={false} onRefresh={() => void reload()} tintColor={colors.accentInk} />}
     >
-      {/* Sezonda (1 Aralık – 15 Ocak) yıl özeti girişi */}
-      <RecapEntry books={books} />
-
       <View style={styles.head}>
         <Txt variant="eyebrow">{t("goal.eyebrow")}</Txt>
         <View style={styles.yearRow}>
-          <Txt variant="title">{t("goal.title", { year })}</Txt>
-          {/* Bu yıl / gelecek yıl: Aralık'ta yeni yıl hedefi önceden kurulabilsin */}
-          <View style={styles.yearSwitch}>
-            <YearChip label={String(thisYear)} active={year === thisYear} onPress={() => setYear(thisYear)} />
-            <YearChip label={String(thisYear + 1)} active={year === thisYear + 1} onPress={() => setYear(thisYear + 1)} />
-          </View>
+          <Txt variant="title">{t("goal.title", { year: view === "goal" ? year : statsYear })}</Txt>
+          {view === "goal" ? (
+            // Bu yıl / gelecek yıl: Aralık'ta yeni yıl hedefi önceden kurulabilsin
+            <View style={styles.yearSwitch}>
+              <YearChip label={String(thisYear)} active={year === thisYear} onPress={() => setYear(thisYear)} />
+              <YearChip label={String(thisYear + 1)} active={year === thisYear + 1} onPress={() => setYear(thisYear + 1)} />
+            </View>
+          ) : (
+            <View style={styles.yearSwitch}>
+              {statsYears.map((y) => (
+                <YearChip key={y} label={String(y)} active={statsYear === y} onPress={() => setStatsYear(y)} />
+              ))}
+            </View>
+          )}
         </View>
       </View>
 
-      {loading && !goal ? (
+      {/* Hedef | İstatistik */}
+      <View style={styles.segment} accessibilityRole="tablist">
+        {(["goal", "stats"] as const).map((key) => {
+          const on = view === key;
+          return (
+            <Pressable
+              key={key}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              onPress={() => setView(key)}
+              style={[styles.segmentItem, on && styles.segmentItemOn]}
+            >
+              <Txt style={[styles.segmentText, on && styles.segmentTextOn]}>{t(key === "goal" ? "progress.goal" : "progress.stats")}</Txt>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      {view === "stats" ? (
+        <StatsView books={books} year={statsYear} />
+      ) : loading && !goal ? (
         <Loading />
       ) : error && !goal ? (
         <ErrorState error={error} onRetry={() => void reload()} />
@@ -244,6 +285,9 @@ export default function Goal() {
           )}
         </>
       )}
+
+      {/* Sezonda (1 Aralık – 15 Ocak) yıl özeti girişi */}
+      <RecapEntry books={books} />
     </ScrollView>
   );
 }
@@ -285,6 +329,18 @@ const styles = StyleSheet.create({
   yearSwitch: { flexDirection: "row", gap: 4, backgroundColor: colors.control, borderRadius: radius.pill, padding: 3 },
   yearChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill, minHeight: 32, justifyContent: "center" },
   yearChipOn: { backgroundColor: colors.sand },
+  segment: { flexDirection: "row", gap: 4, padding: 3, backgroundColor: colors.sand, borderRadius: radius.pill },
+  segmentItem: { flex: 1, minHeight: 38, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
+  segmentItemOn: {
+    backgroundColor: colors.glass,
+    shadowColor: "#5a2134",
+    shadowOpacity: 0.12,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 1,
+  },
+  segmentText: { fontFamily: fonts.sansMedium, fontSize: 14, color: colors.textMuted },
+  segmentTextOn: { fontFamily: fonts.sansSemiBold, color: colors.burgundy },
   yearChipText: { fontFamily: fonts.sansMedium, fontSize: 13, color: colors.textMuted },
   yearChipTextOn: { color: colors.text },
   center: { textAlign: "center" },
