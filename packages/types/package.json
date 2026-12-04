@@ -2,11 +2,12 @@
   "name": "@shelfie/types",
   "version": "0.0.0",
   "private": true,
-  "description": "Web, API ve mobil uygulamaların paylaştığı tip tanımları.",
+  "description": "Web, API ve mobil uygulamaların paylaştığı tip tanımları ve ortak saf kod (CSV içe aktarma).",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./importCsv": "./src/importCsv.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
