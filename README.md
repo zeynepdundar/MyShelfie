@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/zeynepdundar/Shelfie/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/zeynepdundar/Shelfie/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/zeynepdundar/MyShelfie/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/zeynepdundar/MyShelfie/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="App Store" src="https://img.shields.io/badge/App_Store-live-0D96F6?logo=appstore&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white">
   <img alt="Next.js" src="https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white">
