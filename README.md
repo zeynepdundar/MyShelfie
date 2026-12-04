@@ -3,12 +3,18 @@
 </p>
 
 <p align="center">
-  <strong>A calm, personal reading journal for web, iOS and Android.</strong><br>
-  Keep your shelf, track your progress and save the lines you loved, in English and Turkish.
+  <strong>A calm, personal reading journal for iOS and the web.</strong><br>
+  Keep your shelf, set a reading goal, save the lines you loved and share your year in books, in English and Turkish.
 </p>
 
 <p align="center">
-  <a href="https://myshelfie.space"><b>myshelfie.space</b></a>
+  <a href="https://apps.apple.com/app/id6819281264"><img alt="Download on the App Store" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us" height="44"></a>
+  &nbsp;
+  <a href="https://myshelfie.space"><img alt="Open the web app" src="https://img.shields.io/badge/Open_the_web_app-myshelfie.space-5a2134?style=for-the-badge" height="44"></a>
+</p>
+
+<p align="center">
+  <a href="#screens">Screens</a>
   &nbsp;·&nbsp; <a href="#features">Features</a>
   &nbsp;·&nbsp; <a href="#architecture">Architecture</a>
   &nbsp;·&nbsp; <a href="#engineering-highlights">Engineering highlights</a>
@@ -16,6 +22,8 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/zeynepdundar/Shelfie/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/zeynepdundar/Shelfie/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="App Store" src="https://img.shields.io/badge/App_Store-live-0D96F6?logo=appstore&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white">
   <img alt="Next.js" src="https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white">
   <img alt="Expo" src="https://img.shields.io/badge/Expo-SDK%2057-000020?logo=expo&logoColor=white">
@@ -26,17 +34,23 @@
 
 ---
 
+## Screens
+
+<p align="center">
+  <img src="docs/screens.png" alt="MyShelfie on iPhone: year in books, statistics, library, treasures and quotes" width="900">
+</p>
+
 ## Features
 
-- **Your shelf, organised.** Every book is *reading*, *read* or *want to read*. A finished date is the single source of truth for "read".
-- **Search a catalog you own.** Title, author or ISBN search over a self-hosted catalog built from the Open Library data dumps, with accent- and Turkish-aware matching (`İstanbul` finds `istanbul`, `Suç ve Ceza` finds `suc ve ceza`).
-- **Progress and ratings.** Start and finish dates, page counts, five-star ratings and notes.
+- **Your shelf, organised.** Every book is *reading*, *read* or *want to read*. Swipe a book to move it to the next shelf; a finished date is the single source of truth for "read".
+- **Search a catalog you own.** Title, author or ISBN search over a self-hosted catalog of 750k books built from the Open Library data dumps, with accent- and Turkish-aware matching (`İstanbul` finds `istanbul`, `Suç ve Ceza` finds `suc ve ceza`).
+- **Goals and statistics.** A yearly book goal (iOS) with pace ("2 books ahead of plan"), weekly reading days with a streak, and month-by-month charts of books and pages.
+- **Your year in books.** Three shareable story cards (your shelf, the quote of the year, your year in numbers), exported as 1080×1920 images straight to the share sheet or a download.
 - **Treasures.** Favourite books and memorable quotes, each quote kept on its own handwritten notebook page with the book and page it came from.
-- **Your year in reading.** Books and pages per month, with yearly totals (web).
+- **Bring your library.** Import CSV exports from other reading apps (Goodreads, StoryGraph, 1000Kitap) with a preview before anything is written; covers and page counts are filled in from the catalog. Export books and quotes as CSV any time.
 - **Start in seconds.** Begin as a guest with no sign-up; link an email (or Google, on the web) later and keep everything.
-- **Bring your library.** Import from a CSV file and export your reading list (web).
-- **Yours to delete.** One-step account deletion removes your data from the server and the auth provider.
-- **Bilingual.** Every screen and legal page in English and Turkish.
+- **Yours to delete.** Download your data, then delete your account in one step; data is removed from the server and the auth provider.
+- **Bilingual.** Every screen, store listing and legal page in English and Turkish.
 
 No ads, no tracking, no social feed.
 
@@ -69,7 +83,7 @@ flowchart LR
 | [`apps/web`](apps/web) | Next.js 15 (App Router), React 19, Tailwind CSS 4, TanStack Query 5, next-intl, Recharts. Redux only holds auth state. |
 | [`apps/api`](apps/api) | Express 5 + TypeScript. Prisma 7 with the `pg` driver adapter for app data, a separate raw-SQL pool for the catalog. Firebase Admin verifies every request's ID token. |
 | [`apps/mobile`](apps/mobile) | Expo SDK 57, React Native, expo-router (typed routes), react-native-svg. Shares the API and types with web. |
-| [`packages/types`](packages/types) | `Book`, `Quote` and API DTOs shared by all three apps, published as TypeScript source. |
+| [`packages/types`](packages/types) | `Book`, `Quote` and API DTOs shared by all three apps, plus the pure CSV import/export code that web and mobile both run, published as TypeScript source. |
 
 ## Engineering highlights
 
@@ -81,6 +95,15 @@ Search used to call the Google Books API, which rate-limits and occasionally fai
 - `catalog:load` writes into `catalog_books_next`, builds the indexes, then swaps it in with a rename inside one transaction, so live search never goes down during a refresh.
 - Queries use `pg_trgm` word similarity over a folded `search_text` column (lower-cased, diacritics and Turkish dotted/dotless *i* normalised on both sides), ranked by similarity and then popularity. ISBN-shaped queries go straight to an index lookup.
 
+**One importer, every source, both platforms.**
+Import lives in a shared package, so the web modal and the iOS screen run the same parser. It sniffs the header to tell a Goodreads, StoryGraph, 1000Kitap or MyShelfie file apart, decodes 1000Kitap's JSON-in-a-cell reading history and 10-point ratings, de-duplicates against the library with a Turkish-aware title key, and handles RFC 4180 quoting and Excel's `;` delimiter. The API then fills missing covers and page counts from the catalog with a single `isbn13 = ANY($1)` query, before the insert transaction. MyShelfie's own export round-trips with no loss.
+
+**Shareable cards rendered on the device.**
+The year-in-books cards are ordinary components drawn at a 540×960 design size and scaled. On the web `html-to-image` snapshots them at 2×; on iOS `react-native-view-shot` captures the same layout at 1080×1920 and hands the file to the system share sheet. Nothing is uploaded to render them.
+
+**Goals without a cron job.**
+Reading goals and reading days are two small tables (`reading_goals`, `reading_days`) with composite keys. Progress, pace and weekly streaks are derived on the client from finished dates, so the goal card, the statistics tab and the recap all agree by construction. Day toggles are optimistic.
+
 **Guest first, account later.**
 Users start with Firebase anonymous auth. Linking an email or Google account keeps the same uid, so the library on the server never has to be migrated. Deleting an email account re-authenticates *before* any data is removed, so an expired session can't leave a half-deleted account behind.
 
@@ -90,8 +113,11 @@ The web app keeps server data out of Redux: books live under one query key per u
 **One design system, three surfaces.**
 Colours, radii and shadows are CSS custom properties consumed by Tailwind 4 utilities on the web and mirrored in a typed `theme.ts` on mobile. The landing page previews are drawn with the real component styles and translations rather than screenshots, so they never go stale.
 
+**Store assets as code.**
+App Store screenshots are generated by a small Pillow script (`apps/mobile/store-assets/compose.py`) from raw simulator captures: headline, device frame and sizes for every required display, from one JSON file.
+
 **Ship-safety guards.**
-Production EAS builds fail fast if the API URL is missing or not HTTPS. Env values with stray quotes (a common copy-paste mistake on hosting dashboards) are normalised before the Firebase private key is parsed. A scheduled GitHub Action pings a database-free `/ping` endpoint so the free-tier API doesn't cold-start for the first user.
+Production EAS builds fail fast if the API URL is missing or not HTTPS. Env values with stray quotes (a common copy-paste mistake on hosting dashboards) are normalised before the Firebase private key is parsed. An uptime monitor pings a database-free `/ping` endpoint so the free-tier API doesn't cold-start for the first user, and CI type-checks every package on each push.
 
 ## Getting started
 
@@ -132,11 +158,21 @@ Each app has its own README with environment variables and deployment notes: [we
 apps/
   api/        Express API, Prisma schema, catalog scripts
   web/        Next.js app, landing page, legal pages
-  mobile/     Expo app, store assets
+  mobile/     Expo app, store assets and screenshot generator
 packages/
-  types/      Shared TypeScript types
+  types/      Shared TypeScript types and CSV import/export
 docs/         README assets
 ```
+
+## Roadmap
+
+- [x] iOS app on the App Store
+- [x] Reading goals, statistics and year-in-books cards
+- [x] Import from other reading apps, CSV export
+- [ ] Android release
+- [ ] Sign in with Apple and Google on mobile
+- [ ] Add quotes from a photo of the page (on-device OCR)
+- [ ] Error tracking across web, mobile and API
 
 ## Credits
 
