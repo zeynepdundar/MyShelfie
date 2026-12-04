@@ -245,7 +245,7 @@
     },
     "coverAlt": "{title} kapağı",
     "import": "CSV içe aktar",
-    "importHint": "Kitapları CSV dosyasından içe aktar (1000Kitap, Goodreads, StoryGraph ya da MyShelfie dışa aktarımı)",
+    "importHint": "Kitapları CSV dosyasından içe aktar",
     "startTitle": "Kütüphaneni kurmaya başla"
   },
   "stats": {
@@ -439,14 +439,14 @@
   },
   "importCsv": {
     "title": "CSV'den kitap içe aktar",
-    "subtitle": "Kütüphaneni 1000Kitap'tan, Goodreads'ten, StoryGraph'tan ya da bir tablodan taşı.",
+    "subtitle": "Kitaplığını başka bir uygulamadan taşı.",
     "close": "Kapat",
     "cancel": "Vazgeç",
     "back": "Başka dosya seç",
     "finish": "Tamam",
     "pick": "Bir CSV dosyası seç ya da buraya bırak",
     "pickHint": "En az Title ve Author sütunları olmalı",
-    "formats": "1000Kitap (Kitaplığım → dışa aktar), Goodreads (My Books → Import and export), StoryGraph ve MyShelfie CSV dışa aktarımlarıyla çalışır. Eksik kapak ve sayfa sayıları ISBN ile tamamlanır. Kütüphanende zaten olan kitaplar atlanır.",
+    "formats": "Okuma listeni CSV dosyasından içe aktar. Kitaplığında bulunan kitaplar atlanır.",
     "summary": {
       "ready": "{count, plural, =0 {Eklenecek yeni kitap yok} other {# kitap içe aktarılmaya hazır}}",
       "duplicates": "{count, plural, other {# kitap zaten kütüphanende, atlanacak}}",
