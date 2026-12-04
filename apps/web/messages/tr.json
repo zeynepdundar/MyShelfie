@@ -539,7 +539,7 @@
     "card": {
       "eyebrow": "{year} okuma yılım",
       "books": "{count} kitap",
-      "pages": "{pages} sayfa, bir rafın tamamı.",
+      "pages": "Bu yıl rafımdan {pages} sayfa geçti.",
       "favorite": "En sevdiğim",
       "quotes": "Alıntı",
       "quoteCount": "{count} satır",

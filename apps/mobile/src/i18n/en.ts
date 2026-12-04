@@ -141,7 +141,7 @@ const en = {
       eyebrow: "My {year} in reading",
       books: "{count} books",
       booksOne: "1 book",
-      pages: "{pages} pages, one whole shelf.",
+      pages: "{pages} pages crossed my shelf this year.",
       favorite: "My favorite",
       quotes: "Quotes",
       quoteCount: "{count} lines",

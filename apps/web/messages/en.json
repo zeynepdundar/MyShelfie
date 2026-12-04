@@ -539,7 +539,7 @@
     "card": {
       "eyebrow": "My {year} in reading",
       "books": "{count, plural, one {# book} other {# books}}",
-      "pages": "{pages} pages, one whole shelf.",
+      "pages": "{pages} pages crossed my shelf this year.",
       "favorite": "My favorite",
       "quotes": "Quotes",
       "quoteCount": "{count, plural, one {# line} other {# lines}}",

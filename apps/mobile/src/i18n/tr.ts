@@ -142,7 +142,7 @@ const tr: Messages = {
       eyebrow: "{year} okuma yılım",
       books: "{count} kitap",
       booksOne: "1 kitap",
-      pages: "{pages} sayfa, bir rafın tamamı.",
+      pages: "Bu yıl rafımdan {pages} sayfa geçti.",
       favorite: "En sevdiğim",
       quotes: "Alıntı",
       quoteCount: "{count} satır",
