@@ -11,6 +11,8 @@ import {
   importBooksSchema,
   updateBookSchema,
 } from "../schemas/book.js";
+import { lookupIsbns } from "../catalog/search.js";
+import { toIsbn13 } from "../catalog/normalize.js";
 import { toBookDto } from "../serializers.js";
 import {
   normalizeStatus,
@@ -69,8 +71,21 @@ booksRouter.post("/import", requireJson, async (req, res) => {
 
   await ensureUser(user);
 
+  // Kapak, sayfa sayısı ve yıl eksikse katalogdan ISBN ile doldurulur
+  // (1000Kitap dışa aktarımında ikisi de yok). Dosyadaki değer hep önceliklidir.
+  const catalog = await lookupIsbns(books.map((b) => b.isbn ?? "").filter(Boolean));
+
   const created = await prisma.$transaction(
-    books.map(({ quotes, dateAdded, ...data }) => {
+    books.map(({ quotes, dateAdded, ...input }) => {
+      const found = input.isbn ? catalog.get(toIsbn13(input.isbn) ?? "") : undefined;
+      const data = found
+        ? {
+            ...input,
+            coverUrl: input.coverUrl ?? found.coverUrl ?? null,
+            pages: input.pages || found.pages || 0,
+            publishedYear: input.publishedYear ?? found.publishedYear ?? null,
+          }
+        : input;
       const createdAt = parseTimestamp(dateAdded);
       return prisma.book.create({
         data: {

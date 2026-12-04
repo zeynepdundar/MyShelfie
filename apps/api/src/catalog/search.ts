@@ -84,6 +84,37 @@ export async function findByIsbn(raw: string): Promise<CatalogBook[]> {
  *
  * ISBN'e benzeyen sorgular (10/13 hane) doğrudan ISBN araması yapar.
  */
+/**
+ * İçe aktarmada toplu zenginleştirme: ISBN başına en popüler baskının kapağı,
+ * sayfa sayısı ve yılı. Katalog yoksa ya da sorgu düşerse boş harita döner;
+ * içe aktarma bunsuz da tamamlanır.
+ */
+export async function lookupIsbns(
+  raws: string[],
+): Promise<Map<string, { coverUrl?: string; pages?: number; publishedYear?: number }>> {
+  const result = new Map<string, { coverUrl?: string; pages?: number; publishedYear?: number }>();
+  if (!hasCatalog) return result;
+  const isbns = [...new Set(raws.map((r) => toIsbn13(r)).filter((v): v is string => Boolean(v)))];
+  if (isbns.length === 0) return result;
+  try {
+    const { rows } = await getPool().query<CatalogRow>(
+      `SELECT DISTINCT ON (isbn13) ${COLUMNS} FROM catalog_books
+        WHERE isbn13 = ANY($1) ORDER BY isbn13, popularity DESC`,
+      [isbns],
+    );
+    for (const row of rows) {
+      result.set(row.isbn13, {
+        coverUrl: openLibraryCoverUrl(row.cover_id),
+        pages: row.pages ?? undefined,
+        publishedYear: row.published_year ?? undefined,
+      });
+    }
+  } catch (error) {
+    console.warn("[catalog] isbn lookup failed", error);
+  }
+  return result;
+}
+
 export async function searchCatalog(query: string, limit: number): Promise<CatalogBook[]> {
   if (/^[\d\s-]{10,17}[xX]?$/.test(query.trim())) {
     const byIsbn = await findByIsbn(query);
