@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="docs/banner.png" alt="MyShelfie — reading journal" width="720">
-</p>
+<h1 align="center">MyShelfie</h1>
 
 <p align="center">
   <strong>A calm, personal reading journal for iOS and the web.</strong><br>
@@ -14,8 +12,11 @@
 </p>
 
 <p align="center">
-  <a href="#screens">Screens</a>
-  &nbsp;·&nbsp; <a href="#features">Features</a>
+  <img src="docs/screens.png" alt="MyShelfie on iPhone: year in books, statistics, library, treasures and quotes" width="900">
+</p>
+
+<p align="center">
+  <a href="#features">Features</a>
   &nbsp;·&nbsp; <a href="#architecture">Architecture</a>
   &nbsp;·&nbsp; <a href="#engineering-highlights">Engineering highlights</a>
   &nbsp;·&nbsp; <a href="#getting-started">Getting started</a>
@@ -33,12 +34,6 @@
 </p>
 
 ---
-
-## Screens
-
-<p align="center">
-  <img src="docs/screens.png" alt="MyShelfie on iPhone: year in books, statistics, library, treasures and quotes" width="900">
-</p>
 
 ## Features
 
