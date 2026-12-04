@@ -161,7 +161,7 @@ export const ShelfCard = forwardRef<View, CardProps>(function ShelfCard({ recap,
         )}
       </View>
       <Text style={{ marginTop: 34 * k, textAlign: "center", fontFamily: fonts.sans, fontSize: 13 * k, letterSpacing: 1 * k, color: "#e6bb61" }}>
-        myshelfie.space
+        @myshelfie.space
       </Text>
     </View>
   );
@@ -291,7 +291,7 @@ export const QuoteCard = forwardRef<View, CardProps & { quote: RecapQuote | null
         ) : null}
 
         <Text style={{ marginTop: 22 * k, textAlign: "center", fontFamily: fonts.sans, fontSize: 13 * k, letterSpacing: 1 * k, color: "#5a2134" }}>
-          myshelfie.space
+          @myshelfie.space
         </Text>
       </View>
     );
@@ -405,7 +405,7 @@ export const StatsCard = forwardRef<View, CardProps>(function StatsCard({ recap,
       </View>
 
       <Text style={{ marginTop: "auto", textAlign: "center", fontFamily: fonts.sans, fontSize: 13 * k, letterSpacing: 1 * k, color: "#5a2134" }}>
-        myshelfie.space
+        @myshelfie.space
       </Text>
     </View>
   );

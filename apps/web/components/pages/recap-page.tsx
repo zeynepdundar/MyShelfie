@@ -138,7 +138,7 @@ function ShelfCard({ recap, t, locale }: { recap: Recap; t: ReturnType<typeof us
           </div>
         )}
       </div>
-      <p style={{ margin: "34px 0 0", textAlign: "center", fontSize: 13, letterSpacing: "0.08em", color: "#e6bb61" }}>myshelfie.space</p>
+      <p style={{ margin: "34px 0 0", textAlign: "center", fontSize: 13, letterSpacing: "0.08em", color: "#e6bb61" }}>@myshelfie.space</p>
     </div>
   );
 }
@@ -249,7 +249,7 @@ function QuoteCard({
         </div>
       ) : null}
 
-      <p style={{ margin: "22px 0 0", textAlign: "center", fontSize: 13, letterSpacing: "0.08em", color: "#5a2134" }}>myshelfie.space</p>
+      <p style={{ margin: "22px 0 0", textAlign: "center", fontSize: 13, letterSpacing: "0.08em", color: "#5a2134" }}>@myshelfie.space</p>
     </div>
   );
 }
@@ -352,7 +352,7 @@ function StatsCard({ recap, t, locale }: { recap: Recap; t: ReturnType<typeof us
         </div>
       </div>
 
-      <p style={{ margin: "auto 0 0", textAlign: "center", fontSize: 13, letterSpacing: "0.08em", color: "#5a2134" }}>myshelfie.space</p>
+      <p style={{ margin: "auto 0 0", textAlign: "center", fontSize: 13, letterSpacing: "0.08em", color: "#5a2134" }}>@myshelfie.space</p>
     </div>
   );
 }
