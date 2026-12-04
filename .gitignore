@@ -35,6 +35,9 @@ yarn-error.log*
 .env*
 !.env.example
 
+# expo (yerel geliştirme logları ve cihaz listesi)
+.expo/
+
 # vercel
 .vercel
 
