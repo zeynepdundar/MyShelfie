@@ -12,7 +12,8 @@
       "bundleIdentifier": "space.myshelfie.app",
       "supportsTablet": false,
       "infoPlist": {
-        "CFBundleAllowMixedLocalizations": true
+        "CFBundleAllowMixedLocalizations": true,
+        "NSPhotoLibraryAddUsageDescription": "MyShelfie saves your reading recap cards to your photo library when you choose Save Image."
       },
       "config": {
         "usesNonExemptEncryption": false
