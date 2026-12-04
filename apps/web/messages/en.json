@@ -551,7 +551,15 @@
       "statQuotes": "quotes kept",
       "statPages": "pages read",
       "goalEyebrow": "My {year} goal",
-      "goalAsk": "How many will you read?"
-    }
+      "goalAsk": "How many will you read?",
+      "statsYear": "{year},",
+      "statsTitle": "in numbers.",
+      "longest": "Longest book",
+      "pageCount": "{pages} pages",
+      "topRated": "Top rated",
+      "months": "Month by month",
+      "busiest": "Busiest month:"
+    },
+    "statsLabel": "In numbers"
   }
 }

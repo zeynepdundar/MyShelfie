@@ -301,3 +301,112 @@ export const QuoteCard = forwardRef<View, CardProps & { quote: RecapQuote | null
 const styles = StyleSheet.create({
   card: { overflow: "hidden" },
 });
+
+/** Ay adları kullanıcının dilinde; grafik etiketi baş harf (Hermes'te "narrow" her sürümde yok). */
+function monthNames(locale: string) {
+  return Array.from({ length: 12 }, (_, i) => new Date(2026, i, 1).toLocaleDateString(locale, { month: "long" }));
+}
+
+const BAR_MAX = 96;
+
+export const StatsCard = forwardRef<View, CardProps>(function StatsCard({ recap, t, locale, width }, ref) {
+  const k = width / BASE_W;
+  const max = Math.max(...recap.months);
+  const names = monthNames(locale);
+  const busiest = max > 0 ? names[recap.months.indexOf(max)] : null;
+  const label: TextStyle = { fontFamily: fonts.sans, fontSize: 11 * k, letterSpacing: 1.8 * k, color: "#8a6a2f" };
+  const tile = {
+    backgroundColor: "#fffcf7",
+    borderWidth: 1,
+    borderColor: "#e9dfd2",
+    borderRadius: 18 * k,
+    paddingVertical: 18 * k,
+    paddingHorizontal: 20 * k,
+    gap: 6 * k,
+  } as const;
+  const half = { width: (width - 88 * k - 12 * k) / 2 };
+  const bookName: TextStyle = { fontFamily: fonts.serifRegular, fontSize: 18 * k, lineHeight: 22 * k, color: "#2b1e1a" };
+  const rating = recap.topRated?.rating ?? 0;
+
+  return (
+    <View
+      ref={ref}
+      collapsable={false}
+      style={[styles.card, { width, height: width * (BASE_H / BASE_W), backgroundColor: "#f6eee3", paddingTop: 56 * k, paddingHorizontal: 44 * k, paddingBottom: 40 * k }]}
+    >
+      <Brand k={k} />
+      <Text style={{ marginTop: 52 * k, fontFamily: fonts.serif, fontSize: 50 * k, lineHeight: 52 * k, color: "#5a2134" }}>
+        {t("recap.card.statsYear", { year: recap.year })}
+        {"\n"}
+        <Text style={{ fontFamily: fonts.serifItalic }}>{t("recap.card.statsTitle")}</Text>
+      </Text>
+
+      <View style={{ marginTop: 36 * k, flexDirection: "row", flexWrap: "wrap", gap: 12 * k }}>
+        <View style={[tile, half, { backgroundColor: "#5a2134", borderWidth: 0, paddingTop: 20 * k }]}>
+          <Text style={{ fontFamily: fonts.serif, fontSize: 52 * k, lineHeight: 56 * k, color: "#fef9f4" }}>{recap.books.length}</Text>
+          <Text style={{ fontFamily: fonts.sans, fontSize: 13 * k, color: "rgba(254,249,244,0.75)" }}>{t("recap.card.statBooks")}</Text>
+        </View>
+        <View style={[tile, half, { paddingTop: 20 * k }]}>
+          <Text adjustsFontSizeToFit numberOfLines={1} style={{ fontFamily: fonts.serif, fontSize: 52 * k, lineHeight: 56 * k, color: "#5a2134" }}>
+            {recap.pages.toLocaleString(locale)}
+          </Text>
+          <Text style={{ fontFamily: fonts.sans, fontSize: 13 * k, color: "#6b5a52" }}>{t("recap.card.statPages")}</Text>
+        </View>
+        {recap.longest && (
+          <View style={[tile, half]}>
+            <Text style={label}>{t("recap.card.longest").toLocaleUpperCase(locale)}</Text>
+            <Text numberOfLines={1} style={bookName}>{recap.longest.title}</Text>
+            <Text style={{ fontFamily: fonts.sans, fontSize: 13 * k, color: "#6b5a52" }}>
+              {t("recap.card.pageCount", { pages: recap.longest.pages.toLocaleString(locale) })}
+            </Text>
+          </View>
+        )}
+        {recap.topRated && (
+          <View style={[tile, half]}>
+            <Text style={label}>{t("recap.card.topRated").toLocaleUpperCase(locale)}</Text>
+            <Text numberOfLines={1} style={bookName}>{recap.topRated.title}</Text>
+            <Text style={{ fontFamily: fonts.sans, fontSize: 13 * k, letterSpacing: 1.3 * k, color: "#8a6a2f" }}>
+              {"★".repeat(rating)}
+              <Text style={{ color: "#e9dfd2" }}>{"★".repeat(5 - rating)}</Text>
+            </Text>
+          </View>
+        )}
+      </View>
+
+      <View style={[tile, { marginTop: 14 * k, paddingTop: 20 * k, paddingBottom: 16 * k, gap: 0 }]}>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 12 * k }}>
+          <Text style={label}>{t("recap.card.months").toLocaleUpperCase(locale)}</Text>
+          {busiest && (
+            <Text style={{ fontFamily: fonts.sans, fontSize: 13 * k, color: "#6b5a52" }}>
+              {t("recap.card.busiest")} <Text style={{ fontFamily: fonts.sansSemiBold, color: "#5a2134" }}>{busiest}</Text>
+            </Text>
+          )}
+        </View>
+        <View style={{ marginTop: 16 * k, height: 120 * k, flexDirection: "row", alignItems: "flex-end", gap: 8 * k }}>
+          {recap.months.map((n, i) => (
+            <View key={i} style={{ flex: 1, alignItems: "center", gap: 6 * k }}>
+              <View
+                style={{
+                  width: "100%",
+                  height: (n === 0 ? 4 : Math.round((n / max) * BAR_MAX)) * k,
+                  backgroundColor: n === max ? "#5a2134" : n === 0 ? "#e9dfd2" : "#e6bb61",
+                  borderTopLeftRadius: 4 * k,
+                  borderTopRightRadius: 4 * k,
+                  borderBottomLeftRadius: 2 * k,
+                  borderBottomRightRadius: 2 * k,
+                }}
+              />
+              <Text style={{ fontFamily: fonts.sans, fontSize: 10 * k, color: "#6b5a52" }}>
+                {names[i].charAt(0).toLocaleUpperCase(locale)}
+              </Text>
+            </View>
+          ))}
+        </View>
+      </View>
+
+      <Text style={{ marginTop: "auto", textAlign: "center", fontFamily: fonts.sans, fontSize: 13 * k, letterSpacing: 1 * k, color: "#5a2134" }}>
+        myshelfie.space
+      </Text>
+    </View>
+  );
+});

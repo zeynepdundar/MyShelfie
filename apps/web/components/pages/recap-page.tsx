@@ -254,6 +254,109 @@ function QuoteCard({
   );
 }
 
+/** Ay adları (dar ve uzun) kullanıcının dilinde. */
+function monthNames(locale: string, style: "narrow" | "long") {
+  return Array.from({ length: 12 }, (_, i) => new Date(2026, i, 1).toLocaleDateString(locale, { month: style }));
+}
+
+function StatsCard({ recap, t, locale }: { recap: Recap; t: ReturnType<typeof useTranslations>; locale: string }) {
+  const max = Math.max(...recap.months);
+  const narrow = monthNames(locale, "narrow");
+  const busiest = max > 0 ? monthNames(locale, "long")[recap.months.indexOf(max)] : null;
+  const label: CSSProperties = { fontSize: 11, letterSpacing: "0.16em", textTransform: "uppercase", color: "#8a6a2f" };
+  const tile: CSSProperties = {
+    background: "#fffcf7",
+    border: "1px solid #e9dfd2",
+    borderRadius: 18,
+    padding: "18px 20px",
+    display: "flex",
+    flexDirection: "column",
+    gap: 6,
+    minWidth: 0,
+  };
+  const bookName: CSSProperties = { ...display, fontSize: 18, lineHeight: 1.2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
+
+  return (
+    <div
+      style={{
+        width: CARD_W,
+        height: CARD_H,
+        boxSizing: "border-box",
+        background: "#f6eee3",
+        color: "#2b1e1a",
+        fontFamily: "var(--font-sans)",
+        display: "flex",
+        flexDirection: "column",
+        padding: "56px 44px 40px",
+        overflow: "hidden",
+      }}
+    >
+      <Brand />
+      <h2 style={{ ...display, margin: "52px 0 0", fontWeight: 600, fontSize: 50, lineHeight: 1.02, color: "#5a2134" }}>
+        {t("card.statsYear", { year: recap.year })}
+        <br />
+        <span style={{ fontWeight: 400, fontStyle: "italic" }}>{t("card.statsTitle")}</span>
+      </h2>
+
+      <div style={{ marginTop: 36, display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
+        <div style={{ ...tile, background: "#5a2134", border: "none", color: "#fef9f4", padding: "20px 20px 18px" }}>
+          <span style={{ ...display, fontSize: 52, fontWeight: 600, lineHeight: 1 }}>{recap.books.length}</span>
+          <span style={{ fontSize: 13, color: "rgba(254,249,244,0.75)" }}>{t("card.statBooks")}</span>
+        </div>
+        <div style={{ ...tile, padding: "20px 20px 18px" }}>
+          <span style={{ ...display, fontSize: 52, fontWeight: 600, lineHeight: 1, color: "#5a2134" }}>{recap.pages.toLocaleString(locale)}</span>
+          <span style={{ fontSize: 13, color: "#6b5a52" }}>{t("card.statPages")}</span>
+        </div>
+        {recap.longest && (
+          <div style={tile}>
+            <span style={label}>{t("card.longest")}</span>
+            <span style={bookName}>{recap.longest.title}</span>
+            <span style={{ fontSize: 13, color: "#6b5a52" }}>{t("card.pageCount", { pages: recap.longest.pages.toLocaleString(locale) })}</span>
+          </div>
+        )}
+        {recap.topRated && (
+          <div style={tile}>
+            <span style={label}>{t("card.topRated")}</span>
+            <span style={bookName}>{recap.topRated.title}</span>
+            <span style={{ fontSize: 13, color: "#8a6a2f", letterSpacing: "0.1em" }}>
+              {"★".repeat(recap.topRated.rating ?? 0)}
+              <span style={{ color: "#e9dfd2" }}>{"★".repeat(5 - (recap.topRated.rating ?? 0))}</span>
+            </span>
+          </div>
+        )}
+      </div>
+
+      <div style={{ ...tile, marginTop: 14, padding: "20px 20px 16px", gap: 0 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
+          <span style={label}>{t("card.months")}</span>
+          {busiest && (
+            <span style={{ fontSize: 13, color: "#6b5a52" }}>
+              {t("card.busiest")} <strong style={{ color: "#5a2134" }}>{busiest}</strong>
+            </span>
+          )}
+        </div>
+        <div style={{ marginTop: 16, height: 120, display: "flex", alignItems: "flex-end", gap: 8 }}>
+          {recap.months.map((n, i) => (
+            <div key={i} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+              <div
+                style={{
+                  width: "100%",
+                  height: n === 0 ? 4 : Math.round((n / max) * 96),
+                  background: n === max ? "#5a2134" : n === 0 ? "#e9dfd2" : "#e6bb61",
+                  borderRadius: "4px 4px 2px 2px",
+                }}
+              />
+              <span style={{ fontSize: 10, color: "#6b5a52" }}>{narrow[i]}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <p style={{ margin: "auto 0 0", textAlign: "center", fontSize: 13, letterSpacing: "0.08em", color: "#5a2134" }}>myshelfie.space</p>
+    </div>
+  );
+}
+
 export function RecapPage() {
   const t = useTranslations("recap");
   const locale = useLocale();
@@ -275,6 +378,7 @@ export function RecapPage() {
   const stepQuote = (dir: 1 | -1) => setQuoteIndex((i) => (i + dir + quotes.length) % quotes.length);
   const shelfRef = useRef<HTMLDivElement>(null);
   const quoteRef = useRef<HTMLDivElement>(null);
+  const statsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -357,6 +461,7 @@ export function RecapPage() {
                     </div>
                   ) : null,
               },
+              { ref: statsRef, name: "numbers", label: t("statsLabel"), card: <StatsCard recap={recap} t={t} locale={locale} />, picker: null },
             ].map((item) => (
               <figure key={item.name} className="m-0 flex flex-col items-center gap-4">
                 {/* Ekranda yarı boyut; indirilen görsel 1080×1920 */}

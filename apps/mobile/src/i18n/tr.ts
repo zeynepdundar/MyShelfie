@@ -117,6 +117,7 @@ const tr: Messages = {
   recap: {
     title: "{year} okuma yılın",
     subtitle: "Kartlar arasında kaydır, birini hikâye olarak paylaş.",
+    statsLabel: "Rakamlarla",
     shelfLabel: "Rafın",
     quoteLabel: "Yılın alıntısı",
     prevQuote: "Önceki alıntı",
@@ -155,6 +156,13 @@ const tr: Messages = {
       statPages: "sayfa okudum",
       goalEyebrow: "{year} hedefim",
       goalAsk: "Sen kaç okuyacaksın?",
+      statsYear: "{year},",
+      statsTitle: "rakamlarla.",
+      longest: "En uzun kitap",
+      pageCount: "{pages} sayfa",
+      topRated: "En yüksek puan",
+      months: "Ay ay",
+      busiest: "En yoğun ay:",
     },
   },
   tabs: {

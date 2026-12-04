@@ -551,7 +551,15 @@
       "statQuotes": "alıntı sakladım",
       "statPages": "sayfa okudum",
       "goalEyebrow": "{year} hedefim",
-      "goalAsk": "Sen kaç okuyacaksın?"
-    }
+      "goalAsk": "Sen kaç okuyacaksın?",
+      "statsYear": "{year},",
+      "statsTitle": "rakamlarla.",
+      "longest": "En uzun kitap",
+      "pageCount": "{pages} sayfa",
+      "topRated": "En yüksek puan",
+      "months": "Ay ay",
+      "busiest": "En yoğun ay:"
+    },
+    "statsLabel": "Rakamlarla"
   }
 }

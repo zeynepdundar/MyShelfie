@@ -116,6 +116,7 @@ const en = {
   recap: {
     title: "Your {year} in books",
     subtitle: "Swipe between the cards and share one as a story.",
+    statsLabel: "In numbers",
     shelfLabel: "Your shelf",
     quoteLabel: "Quote of the year",
     prevQuote: "Previous quote",
@@ -154,6 +155,13 @@ const en = {
       statPages: "pages read",
       goalEyebrow: "My {year} goal",
       goalAsk: "How many will you read?",
+      statsYear: "{year},",
+      statsTitle: "in numbers.",
+      longest: "Longest book",
+      pageCount: "{pages} pages",
+      topRated: "Top rated",
+      months: "Month by month",
+      busiest: "Busiest month:",
     },
   },
   tabs: {

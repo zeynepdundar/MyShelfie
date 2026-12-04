@@ -19,7 +19,7 @@ import { captureRef } from "react-native-view-shot";
 import { Button } from "@/components/Button";
 import { ModalHeader } from "@/components/ModalHeader";
 import { BookTree } from "@/components/recap/BookTree";
-import { LONG_QUOTE, QuoteCard, ShelfCard } from "@/components/recap/RecapCards";
+import { LONG_QUOTE, QuoteCard, ShelfCard, StatsCard } from "@/components/recap/RecapCards";
 import { Txt } from "@/components/Txt";
 import { useI18n } from "@/i18n";
 import { apiFetch } from "@/lib/api";
@@ -54,6 +54,7 @@ export default function RecapScreen() {
   const [sharing, setSharing] = useState(false);
   const shelfRef = useRef<View>(null);
   const quoteRef = useRef<View>(null);
+  const statsRef = useRef<View>(null);
 
   const quotes = recap.quotes;
   const quote = quotes[Math.min(quoteIndex, Math.max(quotes.length - 1, 0))] ?? null;
@@ -76,7 +77,7 @@ export default function RecapScreen() {
   };
 
   const share = async () => {
-    const node = page === 0 ? shelfRef.current : quoteRef.current;
+    const node = [shelfRef, quoteRef, statsRef][page]?.current;
     if (!node) return;
     if (!(await Sharing.isAvailableAsync())) {
       Alert.alert(t("recap.shareUnavailable"));
@@ -101,6 +102,7 @@ export default function RecapScreen() {
       label: t("recap.quoteLabel"),
       node: <QuoteCard ref={quoteRef} recap={recap} quote={quote} nextGoal={nextGoal} t={t} locale={locale} width={cardW} />,
     },
+    { key: "numbers", label: t("recap.statsLabel"), node: <StatsCard ref={statsRef} recap={recap} t={t} locale={locale} width={cardW} /> },
   ];
 
   return (

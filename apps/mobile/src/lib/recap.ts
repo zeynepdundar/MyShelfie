@@ -20,6 +20,10 @@ export interface Recap {
   /** O yıl kaydedilen tüm alıntılar; varsayılan seçilen başta. */
   quotes: RecapQuote[];
   quoteCount: number;
+  /** En yüksek puanlı kitap (eşitlikte en son biten); puan yoksa null. */
+  topRated: Book | null;
+  /** Ay ay bitirilen kitap sayısı (0 = Ocak). */
+  months: number[];
 }
 
 const finishDay = (book: Book) => (book.endDate ?? book.dateRead ?? "").slice(0, 10);
@@ -47,6 +51,9 @@ export function buildRecap(all: Book[], year: number): Recap {
   const quote = (favorite && quotes.find((q) => q.book.id === favorite.id)) || quotes[0] || null;
   const ordered = quote ? [quote, ...quotes.filter((q) => q.id !== quote.id)] : quotes;
 
+  const months = Array.from({ length: 12 }, () => 0);
+  for (const b of books) months[Number(finishDay(b).slice(5, 7)) - 1] += 1;
+
   return {
     year,
     books,
@@ -56,6 +63,8 @@ export function buildRecap(all: Book[], year: number): Recap {
     quote,
     quotes: ordered,
     quoteCount: quotes.length,
+    topRated: rated[0] ?? null,
+    months,
   };
 }
 
