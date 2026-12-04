@@ -245,7 +245,7 @@
     },
     "coverAlt": "{title} kapağı",
     "import": "CSV içe aktar",
-    "importHint": "Kitapları CSV dosyasından içe aktar (MyShelfie, Goodreads ya da StoryGraph dışa aktarımı)",
+    "importHint": "Kitapları CSV dosyasından içe aktar (1000Kitap, Goodreads, StoryGraph ya da MyShelfie dışa aktarımı)",
     "startTitle": "Kütüphaneni kurmaya başla"
   },
   "stats": {
@@ -439,18 +439,20 @@
   },
   "importCsv": {
     "title": "CSV'den kitap içe aktar",
-    "subtitle": "Kütüphaneni bir tablodan, Goodreads'ten ya da StoryGraph'tan taşı.",
+    "subtitle": "Kütüphaneni 1000Kitap'tan, Goodreads'ten, StoryGraph'tan ya da bir tablodan taşı.",
     "close": "Kapat",
     "cancel": "Vazgeç",
     "back": "Başka dosya seç",
     "finish": "Tamam",
     "pick": "Bir CSV dosyası seç ya da buraya bırak",
     "pickHint": "En az Title ve Author sütunları olmalı",
-    "formats": "MyShelfie'nin kendi CSV dışa aktarımı, Goodreads (My Books → Import and export) ve StoryGraph dışa aktarımlarıyla çalışır. Kütüphanende zaten olan kitaplar atlanır.",
+    "formats": "1000Kitap (Kitaplığım → dışa aktar), Goodreads (My Books → Import and export), StoryGraph ve MyShelfie CSV dışa aktarımlarıyla çalışır. Eksik kapak ve sayfa sayıları ISBN ile tamamlanır. Kütüphanende zaten olan kitaplar atlanır.",
     "summary": {
       "ready": "{count, plural, =0 {Eklenecek yeni kitap yok} other {# kitap içe aktarılmaya hazır}}",
       "duplicates": "{count, plural, other {# kitap zaten kütüphanende, atlanacak}}",
-      "skipped": "{count, plural, other {# satır atlandı (adı ya da yazarı eksik): satır {lines}}}"
+      "skipped": "{count, plural, other {# satır atlandı (adı ya da yazarı eksik): satır {lines}}}",
+      "unfinished": "{count, plural, other {Yarım bıraktığın # kitap \"Okumak İstediklerim\" rafına eklenecek}}",
+      "noStatus": "{count, plural, other {Okuma durumu olmayan # kitap \"Okumak İstediklerim\" rafına eklenecek}}"
     },
     "sample": "İlk kitaplar",
     "more": "ve {count} kitap daha",

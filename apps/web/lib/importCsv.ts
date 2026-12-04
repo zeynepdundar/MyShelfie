@@ -13,6 +13,9 @@ import type { Book } from "@shelfie/types";
      - StoryGraph dışa aktarımı:
          Title, Authors, ISBN/UID, Read Status, Star Rating,
          Last Date Read, Date Added, Review
+     - 1000Kitap "Kitaplığım" dışa aktarımı:
+         "1000Kitap v1 Book Id", Title, Author, ISBN, Owned, Rating (10'luk),
+         Liked, Readings (JSON), Collection (koleksiyon satırları atlanır)
    Ayraç virgül ya da noktalı virgül olabilir (Türkçe Excel ";" kullanır).
    ========================================================================== */
 
@@ -42,7 +45,10 @@ export interface ImportPreview {
   /** Kütüphanede ya da dosyada zaten olan, atlanan kitaplar. */
   duplicates: number;
   problems: RowProblem[];
-  format: "myshelfie" | "goodreads" | "storygraph" | "generic";
+  format: "myshelfie" | "goodreads" | "storygraph" | "1000kitap" | "generic";
+  /** 1000Kitap: yarım bırakılan ve durumu olmayan kitaplar "Okumak istiyorum" rafına gider. */
+  unfinished: number;
+  noStatus: number;
 }
 
 export class CsvFormatError extends Error {
@@ -168,6 +174,10 @@ const ALIASES = {
   endDate: ["end date", "date read", "last date read", "finished"],
   dateAdded: ["date added"],
   shelf: ["exclusive shelf", "read status", "status"],
+  liked: ["liked"],
+  readings: ["readings"],
+  collection: ["collection"],
+  sourceId: ["1000kitap v1 book id"],
 } as const;
 
 type Field = keyof typeof ALIASES;
@@ -185,6 +195,7 @@ function mapColumns(header: string[]) {
 }
 
 function detectFormat(normalized: string[]): ImportPreview["format"] {
+  if (normalized.includes("1000kitap v1 book id") || normalized.includes("readings")) return "1000kitap";
   if (normalized.includes("exclusive shelf")) return "goodreads";
   if (normalized.includes("read status") && normalized.includes("isbn/uid")) return "storygraph";
   if (normalized.join("|") === "title|author|pages|start date|end date|notes") return "myshelfie";
@@ -197,6 +208,66 @@ function shelfOf(raw: string) {
   if (v === "to-read" || v === "want-to-read") return "wantToRead";
   if (v === "read") return "read";
   return "other";
+}
+
+// ------------------------------------------------------------- 1000Kitap
+
+/**
+ * 1000Kitap "Readings" sütunu: her okuma [durum, başlangıç, bitiş, …].
+ * Durum: 0 okuyacağım, 1 okudum, 2 okuyorum, 3 yarım bıraktım.
+ * Bilinmeyen tarih "1970-01-01 00:00:00" yazılır. Okuma yoksa kitap yalnızca
+ * kitaplıkta ya da bir koleksiyonda duruyordur.
+ */
+type KitapReading = { status: number; start?: string; end?: string };
+
+function readings1000(raw: string): KitapReading | null {
+  const v = clean(raw);
+  if (!v) return null;
+  try {
+    const list = JSON.parse(v) as unknown;
+    if (!Array.isArray(list) || list.length === 0) return null;
+    const date = (x: unknown) => {
+      const d = typeof x === "string" ? toIsoDate(x.slice(0, 10)) : undefined;
+      return d && !d.startsWith("1970") ? d : undefined;
+    };
+    // Birden çok okuma varsa en son güncelleneni (bitiş/işaretleme zamanı) al
+    const parsed = list
+      .filter((r): r is unknown[] => Array.isArray(r) && typeof r[0] === "number")
+      .map((r) => ({ status: r[0] as number, start: date(r[1]), end: date(r[2]), at: String(r[2] ?? "") }))
+      .sort((a, b) => b.at.localeCompare(a.at));
+    return parsed[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+type RowStatus = Pick<ImportBook, "isCompleted" | "wantToRead" | "isFavorite"> & {
+  startDate?: string;
+  endDate?: string;
+  rating?: number;
+  kind: "ok" | "unfinished" | "noStatus";
+};
+
+function status1000(readingsRaw: string, ratingRaw: string, likedRaw: string): RowStatus {
+  const reading = readings1000(readingsRaw);
+  // 10'luk puan → 5 yıldız (8,5 → 4); 0 puan verilmemiş demek
+  const ten = Number.parseFloat(clean(ratingRaw).replace(",", "."));
+  const rating = Number.isFinite(ten) && ten > 0 ? Math.min(5, Math.max(1, Math.round(ten / 2))) : undefined;
+  const isFavorite = clean(likedRaw) === "1";
+  const base = { isFavorite, ...(rating && { rating }) };
+
+  switch (reading?.status) {
+    case 1: // okudum: bitiş tarihi işaretleme anı ya da kullanıcının girdiği gün
+      return { ...base, kind: "ok", isCompleted: true, wantToRead: false, startDate: reading.start, endDate: reading.end };
+    case 2: // okuyorum
+      return { ...base, kind: "ok", isCompleted: false, wantToRead: false, startDate: reading.start ?? reading.end };
+    case 0: // okuyacağım
+      return { ...base, kind: "ok", isCompleted: false, wantToRead: true };
+    case 3: // yarım bıraktım: bizde karşılığı yok, rafa geri döner
+      return { ...base, kind: "unfinished", isCompleted: false, wantToRead: true };
+    default: // durum yok (yalnızca kitaplıkta / koleksiyonda)
+      return { ...base, kind: "noStatus", isCompleted: false, wantToRead: true };
+  }
 }
 
 // ----------------------------------------------------- yineleme kontrolü
@@ -225,14 +296,19 @@ export function buildImport(text: string, existing: Pick<Book, "title" | "author
   const seen = new Set(existing.map((b) => bookKey(b.title, b.author)));
   const seenIsbn = new Set(existing.map((b) => b.isbn).filter(Boolean) as string[]);
 
+  const format = detectFormat(normalized);
   const books: ImportBook[] = [];
   const problems: RowProblem[] = [];
   let duplicates = 0;
+  let unfinished = 0;
+  let noStatus = 0;
 
   const get = (row: string[], field: Field) => (index[field] >= 0 ? row[index[field]] ?? "" : "");
 
   rows.slice(1).forEach((row, i) => {
     const line = i + 2;
+    // 1000Kitap koleksiyon satırları (kitap no'su yok, Collection dolu) kitap değil
+    if (format === "1000kitap" && !clean(get(row, "sourceId")) && clean(get(row, "collection"))) return;
     const title = clean(get(row, "title"));
     // StoryGraph birden çok yazarı virgülle yazar; olduğu gibi bırakılır.
     const author = clean(get(row, "author"));
@@ -247,6 +323,25 @@ export function buildImport(text: string, existing: Pick<Book, "title" | "author
     }
     seen.add(key);
     if (isbn) seenIsbn.add(isbn);
+
+    if (format === "1000kitap") {
+      const st = status1000(get(row, "readings"), get(row, "rating"), get(row, "liked"));
+      if (st.kind === "unfinished") unfinished += 1;
+      if (st.kind === "noStatus") noStatus += 1;
+      books.push({
+        title: title.slice(0, 500),
+        author: author.slice(0, 300),
+        pages: 0,
+        ...(isbn && { isbn }),
+        ...(st.rating && { rating: st.rating }),
+        ...(st.startDate && { startDate: st.startDate }),
+        ...(st.endDate && { endDate: st.endDate }),
+        isCompleted: st.isCompleted,
+        wantToRead: st.wantToRead,
+        isFavorite: st.isFavorite,
+      });
+      return;
+    }
 
     const shelf = shelfOf(get(row, "shelf"));
     let endDate = toIsoDate(get(row, "endDate"));
@@ -278,5 +373,5 @@ export function buildImport(text: string, existing: Pick<Book, "title" | "author
 
   if (books.length > IMPORT_LIMIT) throw new CsvFormatError("tooMany");
 
-  return { books, duplicates, problems, format: detectFormat(normalized) };
+  return { books, duplicates, problems, format, unfinished, noStatus };
 }

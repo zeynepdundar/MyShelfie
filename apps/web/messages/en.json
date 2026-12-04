@@ -245,7 +245,7 @@
     },
     "coverAlt": "{title} cover",
     "import": "Import CSV",
-    "importHint": "Import books from a CSV file (MyShelfie, Goodreads or StoryGraph export)",
+    "importHint": "Import books from a CSV file (1000Kitap, Goodreads, StoryGraph or MyShelfie export)",
     "startTitle": "Start your library"
   },
   "stats": {
@@ -439,18 +439,20 @@
   },
   "importCsv": {
     "title": "Import books from CSV",
-    "subtitle": "Bring your library over from a spreadsheet, Goodreads or StoryGraph.",
+    "subtitle": "Bring your library over from 1000Kitap, Goodreads, StoryGraph or a spreadsheet.",
     "close": "Close",
     "cancel": "Cancel",
     "back": "Choose another file",
     "finish": "Done",
     "pick": "Choose a CSV file or drop it here",
     "pickHint": "Needs at least a Title and an Author column",
-    "formats": "Works with MyShelfie's own CSV export, Goodreads (My Books → Import and export) and StoryGraph exports. Books already in your library are skipped.",
+    "formats": "Works with 1000Kitap (Kitaplığım → export), Goodreads (My Books → Import and export), StoryGraph and MyShelfie CSV exports. Missing covers and page counts are filled in by ISBN. Books already in your library are skipped.",
     "summary": {
       "ready": "{count, plural, =0 {No new books to import} one {# book ready to import} other {# books ready to import}}",
       "duplicates": "{count, plural, one {# book is already in your library and will be skipped} other {# books are already in your library and will be skipped}}",
-      "skipped": "{count, plural, one {# row skipped (missing title or author): line {lines}} other {# rows skipped (missing title or author): lines {lines}}}"
+      "skipped": "{count, plural, one {# row skipped (missing title or author): line {lines}} other {# rows skipped (missing title or author): lines {lines}}}",
+      "unfinished": "{count, plural, one {# book you didn't finish goes to Want to read} other {# books you didn't finish go to Want to read}}",
+      "noStatus": "{count, plural, one {# book without a reading status goes to Want to read} other {# books without a reading status go to Want to read}}"
     },
     "sample": "First books",
     "more": "and {count} more",

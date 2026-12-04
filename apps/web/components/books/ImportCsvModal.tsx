@@ -136,6 +136,12 @@ export function ImportCsvModal({ isOpen, onClose, existingBooks }: ImportCsvModa
                 {step.preview.duplicates > 0 && (
                   <li className="sf-meta">{t("summary.duplicates", { count: step.preview.duplicates })}</li>
                 )}
+                {step.preview.unfinished > 0 && (
+                  <li className="sf-meta">{t("summary.unfinished", { count: step.preview.unfinished })}</li>
+                )}
+                {step.preview.noStatus > 0 && (
+                  <li className="sf-meta">{t("summary.noStatus", { count: step.preview.noStatus })}</li>
+                )}
                 {step.preview.problems.length > 0 && (
                   <li className="sf-meta">
                     {t("summary.skipped", {
