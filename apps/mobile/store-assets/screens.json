@@ -1,0 +1,41 @@
+[
+  {
+    "src": "raw/recap-clean.png",
+    "out": "01-recap.png",
+    "line1": "Your year",
+    "line2": "in books.",
+    "sub": "Your shelf, your quote, your numbers.",
+    "crop": [
+      34,
+      38,
+      800,
+      1703
+    ]
+  },
+  {
+    "src": "raw/stats-clean.png",
+    "out": "02-stats.png",
+    "line1": "Every month,",
+    "line2": "counted.",
+    "sub": "Books, pages and your busiest month.",
+    "crop": [
+      34,
+      38,
+      800,
+      1703
+    ]
+  },
+  {
+    "src": "raw/goal-clean.png",
+    "out": "03-goal.png",
+    "line1": "Set a goal.",
+    "line2": "Keep reading.",
+    "sub": "A yearly book goal and weekly reading days.",
+    "crop": [
+      34,
+      38,
+      800,
+      1703
+    ]
+  }
+]
