@@ -117,6 +117,7 @@ export default function Account() {
       </Glass>
 
       <Glass padded={false}>
+        <Row icon="download-outline" label={t("importBooks.row")} onPress={() => router.push("/import-books")} />
         <Row icon="language-outline" label={t("account.language")} trailing={<LanguageSwitch />} />
         <Row icon="lock-closed-outline" label={t("account.privacy")} onPress={() => openSite("/privacy")} />
         <Row icon="document-text-outline" label={t("account.terms")} onPress={() => openSite("/terms")} last />

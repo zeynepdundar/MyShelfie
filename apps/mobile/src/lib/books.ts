@@ -1,3 +1,4 @@
+import type { ImportBook } from "@shelfie/types/importCsv";
 import type { Book, Quote } from "@shelfie/types";
 
 import { apiFetch } from "@/lib/api";
@@ -44,6 +45,10 @@ export const booksApi = {
 
   updateQuote: (bookId: string, quoteId: string, updates: QuoteUpdate) =>
     apiFetch<Quote>(`/api/books/${enc(bookId)}/quotes/${enc(quoteId)}`, { method: "PATCH", body: updates }),
+
+  /** Toplu içe aktarma (CSV); kapak ve sayfa sayısı sunucuda katalogdan tamamlanır. */
+  importBooks: (books: ImportBook[]) =>
+    apiFetch<{ imported: number }>("/api/books/import", { method: "POST", body: { books } }),
 
   removeQuote: (bookId: string, quoteId: string) =>
     apiFetch<void>(`/api/books/${enc(bookId)}/quotes/${enc(quoteId)}`, { method: "DELETE" }),
