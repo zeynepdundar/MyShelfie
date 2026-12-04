@@ -4,6 +4,9 @@ export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://myshelfie.s
 export const APP_STORE_ID = "6819281264";
 export const APP_STORE_URL = `https://apps.apple.com/app/id${APP_STORE_ID}`;
 
+export const INSTAGRAM_HANDLE = "myshelfie.space";
+export const INSTAGRAM_URL = `https://www.instagram.com/${INSTAGRAM_HANDLE}/`;
+
 const LOCALES = ["en", "tr"] as const;
 
 /**

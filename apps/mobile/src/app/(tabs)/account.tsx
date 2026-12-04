@@ -3,7 +3,7 @@ import Constants from "expo-constants";
 import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useMemo, useState, type ComponentProps } from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
@@ -18,6 +18,7 @@ import { useBooks } from "@/providers/BooksProvider";
 import { colors, fonts, TAB_BAR_SPACE } from "@/theme";
 
 const SITE_URL = "https://myshelfie.space";
+const INSTAGRAM_URL = "https://www.instagram.com/myshelfie.space/";
 
 export default function Account() {
   const { t, locale } = useI18n();
@@ -137,6 +138,8 @@ export default function Account() {
         <Row icon="download-outline" label={t("importBooks.row")} onPress={() => router.push("/import-books")} />
         {books.length > 0 && <Row icon="share-outline" label={t("exportData.row")} onPress={exportData} />}
         <Row icon="language-outline" label={t("account.language")} trailing={<LanguageSwitch />} />
+        {/* Instagram uygulaması yüklüyse orada, değilse tarayıcıda açılır */}
+        <Row icon="logo-instagram" label={t("account.instagram")} onPress={() => void Linking.openURL(INSTAGRAM_URL)} />
         <Row icon="lock-closed-outline" label={t("account.privacy")} onPress={() => openSite("/privacy")} />
         <Row icon="document-text-outline" label={t("account.terms")} onPress={() => openSite("/terms")} last />
       </Glass>

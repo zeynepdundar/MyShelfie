@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { HomePage } from "@/components/pages/home-page";
-import { APP_STORE_URL, SITE_URL, pageAlternates } from "@/lib/seo";
+import { APP_STORE_URL, INSTAGRAM_URL, SITE_URL, pageAlternates } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -32,7 +32,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     operatingSystem: "Web, iOS",
     inLanguage: ["en", "tr"],
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    sameAs: [APP_STORE_URL],
+    sameAs: [APP_STORE_URL, INSTAGRAM_URL],
   };
 
   // Arama sonuçlarında alan adı yerine "MyShelfie" görünsün (Google site adı)
@@ -42,6 +42,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     name: "MyShelfie",
     alternateName: ["My Shelfie", "myshelfie.space"],
     url: `${SITE_URL}/`,
+    sameAs: [INSTAGRAM_URL],
   };
 
   return (

@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { CONTACT_EMAIL } from "@/lib/legal";
 import { AppStoreBadge } from "@/components/landing/app-store-badge";
+import { INSTAGRAM_URL } from "@/lib/seo";
 import {
   LibraryPreview,
   Screenshot,
@@ -317,6 +318,17 @@ function FeatureRow({
 
 /* --- Footer --------------------------------------------------------------- */
 
+/** Instagram simgesi (lucide marka ikonlarını kaldırdı). */
+function InstagramIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" />
+    </svg>
+  );
+}
+
 function LandingFooter() {
   const t = useTranslations("landing.footer");
   const legal = useTranslations("legal");
@@ -330,7 +342,19 @@ function LandingFooter() {
           <span>© {new Date().getFullYear()} MyShelfie</span>
         </div>
 
-        <AppStoreBadge height={40} />
+        <div className="flex items-center gap-4">
+          <AppStoreBadge height={40} />
+          <a
+            href={INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t("instagram")}
+            title={t("instagram")}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 transition-colors hover:border-white/50 hover:text-white"
+          >
+            <InstagramIcon className="h-[18px] w-[18px]" />
+          </a>
+        </div>
 
         <nav aria-label={t("label")} className="flex flex-wrap gap-x-5 gap-y-2 md:ml-auto">
           <Link href={`/${locale}/privacy`} className="transition-colors hover:text-white">

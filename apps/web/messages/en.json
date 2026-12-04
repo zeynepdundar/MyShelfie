@@ -434,7 +434,8 @@
     "footer": {
       "label": "Footer",
       "contact": "Contact",
-      "language": "Language"
+      "language": "Language",
+      "instagram": "MyShelfie on Instagram"
     }
   },
   "importCsv": {

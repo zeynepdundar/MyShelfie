@@ -337,6 +337,7 @@ const tr: Messages = {
     deletePasswordLabel: "Şifre",
     deletePasswordRequired: "Hesabını silmek için şifreni gir.",
     deleteConfirm: "Hesabımı sil",
+    instagram: "Instagram'da takip et",
     privacy: "Gizlilik politikası",
     terms: "Kullanım koşulları",
     version: "Sürüm {version}",

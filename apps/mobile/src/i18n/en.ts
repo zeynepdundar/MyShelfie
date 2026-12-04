@@ -336,6 +336,7 @@ const en = {
     deletePasswordLabel: "Password",
     deletePasswordRequired: "Enter your password to delete your account.",
     deleteConfirm: "Delete my account",
+    instagram: "Follow on Instagram",
     privacy: "Privacy policy",
     terms: "Terms of use",
     version: "Version {version}",
