@@ -1,0 +1,27 @@
+# Her push ve PR'da bütün paketlerin tip kontrolü (web, api, mobile, types).
+# README'deki "CI" rozeti bu işin durumunu gösterir.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      # api'nin postinstall'u Prisma istemcisini üretir; veritabanı gerekmez
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
