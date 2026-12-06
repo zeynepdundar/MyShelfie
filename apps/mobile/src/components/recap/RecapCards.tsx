@@ -1,6 +1,6 @@
 import type { Book } from "@shelfie/types";
-import { forwardRef } from "react";
-import { StyleSheet, Text, View, type TextStyle } from "react-native";
+import type { ReactNode } from "react";
+import { Text, View, type TextStyle } from "react-native";
 
 import { BookTree } from "@/components/recap/BookTree";
 import type { MessageKey } from "@/i18n";
@@ -8,16 +8,34 @@ import type { Recap, RecapQuote } from "@/lib/recap";
 import { fonts } from "@/theme";
 
 /* ============================================================================
-   Yıl özeti kartları (web › components/pages/recap-page ile aynı tasarım).
-   Web 540×960 çizer; burada 9:16 kart ekran genişliğine göre çizilir ve
-   tüm ölçüler `k` ile ölçeklenir. Paylaşılan görsel 1080×1920 alınır.
+   Yıl özeti hikâye kartları (web › components/pages/recap-page ile aynı tasarım).
+   Her kart 540×960 tasarım ölçüsünde yazılır; ekranda <ScaledCard> ile
+   küçültülür, paylaşılan görsel 1080×1920 alınır.
    ========================================================================== */
 
-/** Web kartının genişliği: ölçüler bu genişliğe göre yazıldı. */
 export const BASE_W = 540;
 export const BASE_H = 960;
 
-type T = (key: MessageKey, params?: Record<string, string | number>) => string;
+export type T = (key: MessageKey, params?: Record<string, string | number>) => string;
+export interface CardProps {
+  recap: Recap;
+  t: T;
+  locale: string;
+}
+
+const C = {
+  burgundy: "#5a2134",
+  wine: "#3b1a24",
+  gold: "#e6bb61",
+  cream: "#fef9f4",
+  paper: "#f6eedd",
+  navy: "#2d3a5c",
+  forest: "#3e5a44",
+  mutedInk: "#6b4a52",
+  ochre: "#8a6a2f",
+  creamSoft: "rgba(254,249,244,0.78)",
+  creamFaint: "rgba(254,249,244,0.7)",
+};
 
 const SPINE_COLORS = [
   { bg: "#2d3a5c", fg: "#f1e6cf" },
@@ -25,15 +43,15 @@ const SPINE_COLORS = [
   { bg: "#3e5a44", fg: "#f1e6cf" },
   { bg: "#8a6a2f", fg: "#fef9f4" },
   { bg: "#be8a9b", fg: "#3b1a24" },
-  { bg: "#fef9f4", fg: "#5a2134" },
+  { bg: "#b27d78", fg: "#fef9f4" },
   { bg: "#6f8fb0", fg: "#fef9f4" },
   { bg: "#2b1e1a", fg: "#e6bb61" },
 ];
 
 /**
  * Kitap kimliğinden sabit sayı: her kitap hep aynı renk ve boyda çizilir.
- * Web ile aynı sonucu verir; dizgi yayma ([...text]) yerine düz döngü, çünkü
- * mobil derlemede yayma her kitaba aynı değeri verip rafı tek renk yapıyordu.
+ * Dizgi yayma ([...text]) yerine düz döngü: mobil derlemede yayma her kitaba
+ * aynı değeri verip rafı tek renk yapıyordu.
  */
 function hash(text: string) {
   let h = 7;
@@ -42,31 +60,54 @@ function hash(text: string) {
 }
 
 /** Tekil/çoğul: count 1 ise "<key>One". */
-const tp = (t: T, key: string, count: number, params: Record<string, string | number> = {}) =>
+export const tp = (t: T, key: string, count: number, params: Record<string, string | number> = {}) =>
   t((count === 1 ? `${key}One` : key) as MessageKey, { count, ...params });
 
-interface CardProps {
-  recap: Recap;
-  t: T;
-  locale: string;
-  /** Kart genişliği (dp); yükseklik 16:9 oranından. */
-  width: number;
-}
-
-function Brand({ k, dark }: { k: number; dark?: boolean }) {
+/** 540×960 kartı verilen genişliğe ölçekler. ref paylaşım için yakalanan kutudur. */
+export function ScaledCard({ width, children, cardRef }: { width: number; children: ReactNode; cardRef?: React.Ref<View> }) {
+  const k = width / BASE_W;
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 10 * k }}>
-      <BookTree size={30 * k} simple />
-      <Text style={{ fontFamily: fonts.serifItalic, fontSize: 18 * k, color: dark ? "#fef9f4" : "#5a2134" }}>MyShelfie</Text>
+    <View ref={cardRef} collapsable={false} style={{ width, height: width * (BASE_H / BASE_W), overflow: "hidden" }}>
+      <View style={{ width: BASE_W, height: BASE_H, transform: [{ scale: k }], transformOrigin: "top left" }}>{children}</View>
     </View>
   );
 }
 
-function Spine({ book, k }: { book: Book; k: number }) {
+/* ---------------------------------------------------------------------------
+   Kart parçaları
+   ------------------------------------------------------------------------- */
+
+function Card({ background, children }: { background: string; children: ReactNode }) {
+  return (
+    <View style={{ width: BASE_W, height: BASE_H, backgroundColor: background, paddingTop: 64, paddingHorizontal: 52, paddingBottom: 44, overflow: "hidden" }}>
+      {children}
+    </View>
+  );
+}
+
+function Eyebrow({ children, color, locale }: { children: string; color: string; locale: string }) {
+  return <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 17, letterSpacing: 3, color }}>{children.toLocaleUpperCase(locale)}</Text>;
+}
+
+function Footer({ recap, t, locale, dark, right }: CardProps & { dark?: boolean; right?: string }) {
+  return (
+    <View style={{ marginTop: "auto", paddingTop: 28, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+        <BookTree size={30} simple />
+        <Text style={{ fontFamily: fonts.serifItalic, fontSize: 22, color: dark ? C.cream : C.burgundy }}>MyShelfie</Text>
+      </View>
+      <Text style={{ fontFamily: fonts.sans, fontSize: 15, letterSpacing: 2, color: dark ? C.creamFaint : C.mutedInk }}>
+        {(right ?? t("recap.story.footer", { year: recap.year })).toLocaleUpperCase(locale)}
+      </Text>
+    </View>
+  );
+}
+
+function Spine({ book }: { book: Book }) {
   const h = hash(book.id);
   const color = SPINE_COLORS[h % SPINE_COLORS.length];
-  const height = Math.min(150 + ((h >>> 4) % 50) + Math.min(book.pages, 800) / 40, 210) * k;
-  const width = (30 + ((h >>> 9) % 14) + Math.min(book.pages, 900) / 60) * k;
+  const height = Math.min(190 + ((h >>> 4) % 60) + Math.min(book.pages, 800) / 30, 290);
+  const width = 34 + ((h >>> 9) % 14) + Math.min(book.pages, 900) / 60;
   const label = height * 0.88;
   return (
     <View
@@ -74,26 +115,26 @@ function Spine({ book, k }: { book: Book; k: number }) {
         width,
         height,
         backgroundColor: color.bg,
-        borderTopLeftRadius: 3 * k,
-        borderTopRightRadius: 3 * k,
+        borderTopLeftRadius: 3,
+        borderTopRightRadius: 3,
         overflow: "hidden",
-        borderRightWidth: 3 * k,
+        borderRightWidth: 3,
         borderRightColor: "rgba(0,0,0,0.18)",
       }}
     >
-      {/* Sırt yazısı: aşağıdan yukarı okunur (web › writing-mode + rotate 180) */}
+      {/* Sırt yazısı aşağıdan yukarı okunur (web › writing-mode + rotate 180) */}
       <View
         style={{
           position: "absolute",
           width: label,
           height: width,
-          left: (width - label) / 2 - 1.5 * k,
+          left: (width - label) / 2 - 1.5,
           top: (height - width) / 2,
           justifyContent: "center",
           transform: [{ rotate: "-90deg" }],
         }}
       >
-        <Text numberOfLines={1} style={{ fontFamily: fonts.serifRegular, fontSize: 11 * k, color: color.fg, textAlign: "center" }}>
+        <Text numberOfLines={1} style={{ fontFamily: fonts.serifRegular, fontSize: 13, color: color.fg, textAlign: "center" }}>
           {book.title}
         </Text>
       </View>
@@ -101,312 +142,273 @@ function Spine({ book, k }: { book: Book; k: number }) {
   );
 }
 
-export const ShelfCard = forwardRef<View, CardProps>(function ShelfCard({ recap, t, locale, width }, ref) {
-  const k = width / BASE_W;
+function Shelf({ books }: { books: Book[] }) {
   // Rafa en fazla 9 kitap sığar; fazlası "+N"
-  const shown = recap.books.slice(-9);
-  const extra = recap.books.length - shown.length;
-  const label: TextStyle = { fontFamily: fonts.sans, fontSize: 11 * k, letterSpacing: 1.8 * k, color: "rgba(254,249,244,0.6)" };
-
+  const shown = books.slice(-9);
+  const extra = books.length - shown.length;
   return (
-    <View
-      ref={ref}
-      collapsable={false}
-      style={[styles.card, { width, height: width * (BASE_H / BASE_W), backgroundColor: "#5a2134", paddingTop: 56 * k, paddingHorizontal: 44 * k, paddingBottom: 40 * k }]}
-    >
-      <Brand k={k} dark />
-      <Text style={{ marginTop: 64 * k, fontFamily: fonts.sansSemiBold, fontSize: 13 * k, letterSpacing: 2.9 * k, color: "#e6bb61" }}>
-        {t("recap.card.eyebrow", { year: recap.year }).toLocaleUpperCase(locale)}
-      </Text>
-      <Text style={{ marginTop: 14 * k, fontFamily: fonts.serif, fontSize: 96 * k, lineHeight: 100 * k, letterSpacing: -2 * k, color: "#fef9f4" }}>
-        {tp(t, "recap.card.books", recap.books.length)}
-      </Text>
-      <Text style={{ marginTop: 14 * k, fontFamily: fonts.serifItalic, fontSize: 26 * k, color: "rgba(254,249,244,0.82)" }}>
-        {t("recap.card.pages", { pages: recap.pages.toLocaleString(locale) })}
-      </Text>
-
-      <View style={{ marginTop: "auto" }}>
-        <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 6 * k, paddingHorizontal: 14 * k }}>
-          {shown.map((book) => (
-            <Spine key={book.id} book={book} k={k} />
-          ))}
-          {extra > 0 && (
-            <Text style={{ fontFamily: fonts.serifRegular, fontSize: 22 * k, color: "#e6bb61", paddingBottom: 10 * k, paddingLeft: 4 * k }}>
-              +{extra}
-            </Text>
-          )}
-        </View>
-        {/* Raf tahtası */}
-        <View style={{ height: 14 * k, borderRadius: 2 * k, backgroundColor: "#a0704a", borderBottomWidth: 5 * k, borderBottomColor: "#6b4528" }} />
+    <View>
+      <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 7, paddingHorizontal: 16 }}>
+        {shown.map((book) => (
+          <Spine key={book.id} book={book} />
+        ))}
+        {extra > 0 && <Text style={{ fontFamily: fonts.serifRegular, fontSize: 26, color: C.burgundy, paddingBottom: 10, paddingLeft: 4 }}>+{extra}</Text>}
       </View>
-
-      <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 16 * k, marginTop: 40 * k }}>
-        {recap.favorite ? (
-          <View style={{ gap: 4 * k, flexShrink: 1 }}>
-            <Text style={label}>{t("recap.card.favorite").toLocaleUpperCase(locale)}</Text>
-            <Text numberOfLines={1} style={{ fontFamily: fonts.serifRegular, fontSize: 18 * k, color: "#fef9f4" }}>
-              {recap.favorite.title}
-            </Text>
-          </View>
-        ) : (
-          <View />
-        )}
-        {recap.quoteCount > 0 && (
-          <View style={{ gap: 4 * k, alignItems: "flex-end" }}>
-            <Text style={label}>{t("recap.card.quotes").toLocaleUpperCase(locale)}</Text>
-            <Text style={{ fontFamily: fonts.serifRegular, fontSize: 18 * k, color: "#fef9f4" }}>
-              {tp(t, "recap.card.quoteCount", recap.quoteCount)}
-            </Text>
-          </View>
-        )}
-      </View>
-      <Text style={{ marginTop: 34 * k, textAlign: "center", fontFamily: fonts.sans, fontSize: 13 * k, letterSpacing: 1 * k, color: "#e6bb61" }}>
-        @myshelfie.space
-      </Text>
+      <View style={{ height: 16, borderRadius: 2, backgroundColor: "#a0704a", borderBottomWidth: 6, borderBottomColor: "#6b4528" }} />
     </View>
   );
-});
+}
 
-/** Kartta 6 satırdan uzun alıntı "…" ile kesilir. */
-export const LONG_QUOTE = 200;
-const LINE = 40;
+/* ---------------------------------------------------------------------------
+   Kartlar
+   ------------------------------------------------------------------------- */
 
-export const QuoteCard = forwardRef<View, CardProps & { quote: RecapQuote | null; nextGoal: number | null }>(
-  function QuoteCard({ recap, quote, nextGoal, t, locale, width }, ref) {
-    const k = width / BASE_W;
-    const small = (quote?.text.length ?? 0) > 180;
+export function IntroCard(props: CardProps) {
+  const { recap, t, locale } = props;
+  return (
+    <Card background={C.burgundy}>
+      <Eyebrow color={C.gold} locale={locale}>
+        {t("recap.story.intro.eyebrow")}
+      </Eyebrow>
+      <Text style={{ marginTop: 100, fontFamily: fonts.serif, fontSize: 170, lineHeight: 170, letterSpacing: -5, color: C.cream }}>{recap.year}</Text>
+      <Text style={{ marginTop: 36, fontFamily: fonts.serifItalic, fontSize: 48, lineHeight: 54, color: C.cream }}>{t("recap.story.intro.title")}</Text>
+      <Text style={{ marginTop: 26, fontFamily: fonts.sans, fontSize: 22, lineHeight: 33, color: C.creamSoft }}>{t("recap.story.intro.body")}</Text>
+      <Footer {...props} dark />
+    </Card>
+  );
+}
 
-    return (
-      <View
-        ref={ref}
-        collapsable={false}
-        style={[styles.card, { width, height: width * (BASE_H / BASE_W), backgroundColor: "#fef9f4", paddingTop: 56 * k, paddingHorizontal: 44 * k, paddingBottom: 40 * k }]}
-      >
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Brand k={k} />
-          <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 13 * k, letterSpacing: 2.3 * k, color: "#8a6a2f" }}>{recap.year}</Text>
-        </View>
-
-        <Text style={{ marginTop: 44 * k, fontFamily: fonts.sansSemiBold, fontSize: 13 * k, letterSpacing: 2.9 * k, color: "#8a6a2f" }}>
-          {t("recap.card.quoteEyebrow").toLocaleUpperCase(locale)}
-        </Text>
-        <Text style={{ marginTop: 12 * k, fontFamily: fonts.serif, fontSize: 40 * k, lineHeight: 44 * k, color: "#5a2134" }}>
-          {t("recap.card.quoteTitle")}
-        </Text>
-
-        {quote ? (
-          <View style={{ marginTop: 40 * k, marginHorizontal: 6 * k, transform: [{ rotate: "-1.6deg" }] }}>
-            <View
-              style={{
-                backgroundColor: "#fffcf7",
-                borderWidth: 1,
-                borderColor: "#e9dfd2",
-                paddingTop: 40 * k,
-                paddingRight: 30 * k,
-                paddingBottom: 30 * k,
-                paddingLeft: 62 * k,
-                overflow: "hidden",
-                shadowColor: "#5a2134",
-                shadowOpacity: 0.14,
-                shadowRadius: 15 * k,
-                shadowOffset: { width: 0, height: 14 * k },
-              }}
-            >
-              {/* Çizgili defter sayfası ve kırmızı kenar çizgisi */}
-              {Array.from({ length: 10 }, (_, i) => (
-                <View key={i} style={{ position: "absolute", left: 0, right: 0, top: (40 + 30 + i * LINE) * k, height: 1, backgroundColor: "#e9dfd2" }} />
-              ))}
-              <View style={{ position: "absolute", top: 0, bottom: 0, left: 44 * k, width: 1, backgroundColor: "rgba(190,138,155,0.7)" }} />
-              <Text
-                numberOfLines={6}
-                style={{ fontFamily: fonts.hand, fontSize: (small ? 21 : 27) * k, lineHeight: LINE * k, color: "#5a2134" }}
-              >
-                “{quote.text}”
-              </Text>
-              <View style={{ marginTop: 24 * k, gap: 2 * k, backgroundColor: "#fffcf7" }}>
-                <Text numberOfLines={1} style={{ fontFamily: fonts.serif, fontSize: 18 * k, color: "#2b1e1a" }}>
-                  {quote.book.title}
-                </Text>
-                <Text numberOfLines={1} style={{ fontFamily: fonts.sans, fontSize: 14 * k, color: "#6b5a52" }}>
-                  {quote.book.author}
-                  {quote.page ? ` · ${t("recap.card.page", { page: quote.page })}` : ""}
-                </Text>
-              </View>
-            </View>
-            {/* Bant */}
-            <View
-              style={{
-                position: "absolute",
-                top: -16 * k,
-                left: "50%",
-                width: 120 * k,
-                height: 30 * k,
-                marginLeft: -60 * k,
-                backgroundColor: "rgba(230,187,97,0.55)",
-                transform: [{ rotate: "3deg" }],
-              }}
-            />
-          </View>
-        ) : (
-          <Text style={{ marginTop: 40 * k, fontFamily: fonts.serifItalic, fontSize: 24 * k, color: "#6b5a52" }}>{t("recap.card.noQuote")}</Text>
-        )}
-
-        <View style={{ marginTop: "auto", flexDirection: "row", gap: 12 * k, borderTopWidth: 1, borderTopColor: "#e9dfd2", paddingTop: 24 * k }}>
-          {[
-            { value: String(recap.books.length), label: t("recap.card.statBooks") },
-            { value: String(recap.quoteCount), label: t("recap.card.statQuotes") },
-            { value: recap.pages.toLocaleString(locale), label: t("recap.card.statPages") },
-          ].map((stat) => (
-            <View key={stat.label} style={{ flex: 1, gap: 4 * k }}>
-              <Text style={{ fontFamily: fonts.serif, fontSize: 34 * k, color: "#5a2134" }}>{stat.value}</Text>
-              <Text style={{ fontFamily: fonts.sans, fontSize: 13 * k, color: "#6b5a52" }}>{stat.label}</Text>
-            </View>
-          ))}
-        </View>
-
-        {nextGoal ? (
-          <View
-            style={{
-              marginTop: 22 * k,
-              backgroundColor: "#5a2134",
-              borderRadius: 16 * k,
-              paddingVertical: 16 * k,
-              paddingHorizontal: 20 * k,
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 16 * k,
-            }}
-          >
-            <View style={{ gap: 2 * k }}>
-              <Text style={{ fontFamily: fonts.sans, fontSize: 11 * k, letterSpacing: 1.8 * k, color: "#e6bb61" }}>
-                {t("recap.card.goalEyebrow", { year: recap.year + 1 }).toLocaleUpperCase(locale)}
-              </Text>
-              <Text style={{ fontFamily: fonts.serifRegular, fontSize: 22 * k, color: "#fef9f4" }}>{tp(t, "recap.card.books", nextGoal)}</Text>
-            </View>
-            <Text style={{ flexShrink: 1, textAlign: "right", fontFamily: fonts.serifItalic, fontSize: 15 * k, color: "rgba(254,249,244,0.8)" }}>
-              {t("recap.card.goalAsk")}
-            </Text>
-          </View>
-        ) : null}
-
-        <Text style={{ marginTop: 22 * k, textAlign: "center", fontFamily: fonts.sans, fontSize: 13 * k, letterSpacing: 1 * k, color: "#5a2134" }}>
-          @myshelfie.space
-        </Text>
+export function ShelfCard(props: CardProps) {
+  const { recap, t, locale } = props;
+  return (
+    <Card background={C.cream}>
+      <Eyebrow color={C.ochre} locale={locale}>
+        {t("recap.story.shelf.eyebrow")}
+      </Eyebrow>
+      <Text adjustsFontSizeToFit numberOfLines={1} style={{ marginTop: 24, fontFamily: fonts.serif, fontSize: 128, lineHeight: 130, letterSpacing: -2, color: C.burgundy }}>
+        {tp(t, "recap.card.books", recap.books.length)}
+      </Text>
+      <Text style={{ marginTop: 16, fontFamily: fonts.serifItalic, fontSize: 34, lineHeight: 41, color: C.wine }}>
+        {t("recap.story.shelf.pages", { pages: recap.pages.toLocaleString(locale) })}
+      </Text>
+      <View style={{ marginTop: "auto" }}>
+        <Shelf books={recap.books} />
       </View>
-    );
-  }
-);
-
-const styles = StyleSheet.create({
-  card: { overflow: "hidden" },
-});
+      <Footer {...props} />
+    </Card>
+  );
+}
 
 /** Ay adları kullanıcının dilinde; grafik etiketi baş harf (Hermes'te "narrow" her sürümde yok). */
 function monthNames(locale: string) {
   return Array.from({ length: 12 }, (_, i) => new Date(2026, i, 1).toLocaleDateString(locale, { month: "long" }));
 }
 
-const BAR_MAX = 96;
-
-export const StatsCard = forwardRef<View, CardProps>(function StatsCard({ recap, t, locale, width }, ref) {
-  const k = width / BASE_W;
+export function MonthCard(props: CardProps) {
+  const { recap, t, locale } = props;
   const max = Math.max(...recap.months);
+  const busiest = recap.months.indexOf(max);
   const names = monthNames(locale);
-  const busiest = max > 0 ? names[recap.months.indexOf(max)] : null;
-  const label: TextStyle = { fontFamily: fonts.sans, fontSize: 11 * k, letterSpacing: 1.8 * k, color: "#8a6a2f" };
-  const tile = {
-    backgroundColor: "#fffcf7",
-    borderWidth: 1,
-    borderColor: "#e9dfd2",
-    borderRadius: 18 * k,
-    paddingVertical: 18 * k,
-    paddingHorizontal: 20 * k,
-    gap: 6 * k,
-  } as const;
-  const half = { width: (width - 88 * k - 12 * k) / 2 };
-  const bookName: TextStyle = { fontFamily: fonts.serifRegular, fontSize: 18 * k, lineHeight: 22 * k, color: "#2b1e1a" };
-  const rating = recap.topRated?.rating ?? 0;
-
+  const name = names[busiest].charAt(0).toLocaleUpperCase(locale) + names[busiest].slice(1);
+  const big: TextStyle = { marginTop: 24, fontFamily: fonts.serif, fontSize: 104, lineHeight: 110, color: C.cream };
   return (
-    <View
-      ref={ref}
-      collapsable={false}
-      style={[styles.card, { width, height: width * (BASE_H / BASE_W), backgroundColor: "#f6eee3", paddingTop: 56 * k, paddingHorizontal: 44 * k, paddingBottom: 40 * k }]}
-    >
-      <Brand k={k} />
-      <Text style={{ marginTop: 52 * k, fontFamily: fonts.serif, fontSize: 50 * k, lineHeight: 52 * k, color: "#5a2134" }}>
-        {t("recap.card.statsYear", { year: recap.year })}
-        {"\n"}
-        <Text style={{ fontFamily: fonts.serifItalic }}>{t("recap.card.statsTitle")}</Text>
+    <Card background={C.navy}>
+      <Eyebrow color={C.gold} locale={locale}>
+        {t("recap.story.month.eyebrow")}
+      </Eyebrow>
+      {/* Uzun ay adları (December, September) karta sığsın diye küçülür */}
+      <Text adjustsFontSizeToFit numberOfLines={1} style={big}>
+        {name}
       </Text>
-
-      <View style={{ marginTop: 36 * k, flexDirection: "row", flexWrap: "wrap", gap: 12 * k }}>
-        <View style={[tile, half, { backgroundColor: "#5a2134", borderWidth: 0, paddingTop: 20 * k }]}>
-          <Text style={{ fontFamily: fonts.serif, fontSize: 52 * k, lineHeight: 56 * k, color: "#fef9f4" }}>{recap.books.length}</Text>
-          <Text style={{ fontFamily: fonts.sans, fontSize: 13 * k, color: "rgba(254,249,244,0.75)" }}>{t("recap.card.statBooks")}</Text>
-        </View>
-        <View style={[tile, half, { paddingTop: 20 * k }]}>
-          <Text adjustsFontSizeToFit numberOfLines={1} style={{ fontFamily: fonts.serif, fontSize: 52 * k, lineHeight: 56 * k, color: "#5a2134" }}>
-            {recap.pages.toLocaleString(locale)}
-          </Text>
-          <Text style={{ fontFamily: fonts.sans, fontSize: 13 * k, color: "#6b5a52" }}>{t("recap.card.statPages")}</Text>
-        </View>
-        {recap.longest && (
-          <View style={[tile, half]}>
-            <Text style={label}>{t("recap.card.longest").toLocaleUpperCase(locale)}</Text>
-            <Text numberOfLines={1} style={bookName}>{recap.longest.title}</Text>
-            <Text style={{ fontFamily: fonts.sans, fontSize: 13 * k, color: "#6b5a52" }}>
-              {t("recap.card.pageCount", { pages: recap.longest.pages.toLocaleString(locale) })}
-            </Text>
+      <Text style={{ marginTop: 16, fontFamily: fonts.serifItalic, fontSize: 34, lineHeight: 41, color: "rgba(254,249,244,0.85)" }}>
+        {tp(t, "recap.story.month.body", max)}
+      </Text>
+      <View style={{ marginTop: "auto", height: 290, flexDirection: "row", alignItems: "flex-end", gap: 9 }}>
+        {recap.months.map((n, i) => (
+          <View key={i} style={{ flex: 1, alignItems: "center", gap: 10 }}>
+            {/* Ayın kitap sayısı çubuğun üstünde; en yoğun ay altın ve kalın */}
+            {n > 0 && (
+              <Text
+                style={{
+                  fontFamily: i === busiest ? fonts.serif : fonts.serifRegular,
+                  fontSize: i === busiest ? 26 : 17,
+                  color: i === busiest ? C.gold : "rgba(254,249,244,0.75)",
+                }}
+              >
+                {n}
+              </Text>
+            )}
+            <View
+              style={{
+                width: "100%",
+                height: n === 0 ? 6 : Math.max(14, Math.round((n / max) * 210)),
+                borderRadius: 5,
+                backgroundColor: i === busiest ? C.gold : "rgba(254,249,244,0.28)",
+              }}
+            />
+            <Text style={{ fontFamily: fonts.sans, fontSize: 15, color: C.creamFaint }}>{names[i].charAt(0).toLocaleUpperCase(locale)}</Text>
           </View>
-        )}
-        {recap.topRated && (
-          <View style={[tile, half]}>
-            <Text style={label}>{t("recap.card.topRated").toLocaleUpperCase(locale)}</Text>
-            <Text numberOfLines={1} style={bookName}>{recap.topRated.title}</Text>
-            <Text style={{ fontFamily: fonts.sans, fontSize: 13 * k, letterSpacing: 1.3 * k, color: "#8a6a2f" }}>
-              {"★".repeat(rating)}
-              <Text style={{ color: "#e9dfd2" }}>{"★".repeat(5 - rating)}</Text>
-            </Text>
-          </View>
-        )}
+        ))}
       </View>
+      <Footer {...props} dark />
+    </Card>
+  );
+}
 
-      <View style={[tile, { marginTop: 14 * k, paddingTop: 20 * k, paddingBottom: 16 * k, gap: 0 }]}>
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 12 * k }}>
-          <Text style={label}>{t("recap.card.months").toLocaleUpperCase(locale)}</Text>
-          {busiest && (
-            <Text style={{ fontFamily: fonts.sans, fontSize: 13 * k, color: "#6b5a52" }}>
-              {t("recap.card.busiest")} <Text style={{ fontFamily: fonts.sansSemiBold, color: "#5a2134" }}>{busiest}</Text>
+export function BookCard(props: CardProps) {
+  const { recap, t, locale } = props;
+  const book = recap.favorite ?? recap.longest;
+  const longest = recap.longest && recap.longest.id !== book?.id ? recap.longest : null;
+  const rating = book?.rating ?? 0;
+  return (
+    <Card background={C.forest}>
+      <Eyebrow color={C.gold} locale={locale}>
+        {recap.favorite ? t("recap.story.book.eyebrow") : t("recap.card.longest")}
+      </Eyebrow>
+      {book && (
+        <>
+          <View
+            style={{
+              marginTop: 44,
+              alignSelf: "center",
+              width: 230,
+              height: 340,
+              borderTopLeftRadius: 5,
+              borderBottomLeftRadius: 5,
+              borderTopRightRadius: 14,
+              borderBottomRightRadius: 14,
+              backgroundColor: C.gold,
+              borderLeftWidth: 6,
+              borderLeftColor: "rgba(0,0,0,0.12)",
+              paddingVertical: 30,
+              paddingHorizontal: 24,
+              justifyContent: "space-between",
+              shadowColor: "#000",
+              shadowOpacity: 0.35,
+              shadowRadius: 25,
+              shadowOffset: { width: 0, height: 24 },
+            }}
+          >
+            <Text numberOfLines={5} style={{ fontFamily: fonts.serif, fontSize: 32, lineHeight: 35, color: C.wine }}>
+              {book.title}
+            </Text>
+            <Text numberOfLines={1} style={{ fontFamily: fonts.sans, fontSize: 17, color: C.wine }}>
+              {book.author}
+            </Text>
+          </View>
+          {rating > 0 && (
+            <Text style={{ marginTop: 30, textAlign: "center", fontSize: 36, letterSpacing: 4, color: C.gold }}>
+              {"★".repeat(rating)}
+              <Text style={{ color: "rgba(254,249,244,0.25)" }}>{"★".repeat(5 - rating)}</Text>
             </Text>
           )}
-        </View>
-        <View style={{ marginTop: 16 * k, height: 120 * k, flexDirection: "row", alignItems: "flex-end", gap: 8 * k }}>
-          {recap.months.map((n, i) => (
-            <View key={i} style={{ flex: 1, alignItems: "center", gap: 6 * k }}>
-              <View
-                style={{
-                  width: "100%",
-                  height: (n === 0 ? 4 : Math.round((n / max) * BAR_MAX)) * k,
-                  backgroundColor: n === max ? "#5a2134" : n === 0 ? "#e9dfd2" : "#e6bb61",
-                  borderTopLeftRadius: 4 * k,
-                  borderTopRightRadius: 4 * k,
-                  borderBottomLeftRadius: 2 * k,
-                  borderBottomRightRadius: 2 * k,
-                }}
-              />
-              <Text style={{ fontFamily: fonts.sans, fontSize: 10 * k, color: "#6b5a52" }}>
-                {names[i].charAt(0).toLocaleUpperCase(locale)}
-              </Text>
-            </View>
-          ))}
+        </>
+      )}
+      {longest && (
+        <Text
+          style={{
+            marginTop: "auto",
+            borderTopWidth: 1,
+            borderTopColor: "rgba(254,249,244,0.25)",
+            paddingTop: 22,
+            fontFamily: fonts.sans,
+            fontSize: 22,
+            lineHeight: 33,
+            color: "rgba(254,249,244,0.85)",
+          }}
+        >
+          {t("recap.story.book.longest", { title: longest.title, pages: longest.pages.toLocaleString(locale) })}
+        </Text>
+      )}
+      <Footer {...props} dark />
+    </Card>
+  );
+}
+
+/** Kartta 8 satırdan uzun alıntı "…" ile kesilir. */
+export const LONG_QUOTE = 200;
+const LINE = 52;
+
+export function QuoteCard(props: CardProps & { quote: RecapQuote }) {
+  const { recap, t, locale, quote } = props;
+  return (
+    <Card background={C.paper}>
+      <Eyebrow color={C.ochre} locale={locale}>
+        {t("recap.card.quoteEyebrow")}
+      </Eyebrow>
+      <View
+        style={{
+          marginTop: 36,
+          flex: 1,
+          borderRadius: 8,
+          backgroundColor: "#fffdf7",
+          borderLeftWidth: 3,
+          borderLeftColor: "rgba(178,125,120,0.6)",
+          paddingTop: 44,
+          paddingRight: 34,
+          paddingBottom: 32,
+          paddingLeft: 40,
+          overflow: "hidden",
+          shadowColor: C.wine,
+          shadowOpacity: 0.12,
+          shadowRadius: 18,
+          shadowOffset: { width: 0, height: 14 },
+        }}
+      >
+        {/* Çizgili defter sayfası */}
+        {Array.from({ length: 12 }, (_, i) => (
+          <View key={i} style={{ position: "absolute", left: 0, right: 0, top: 44 + (i + 1) * LINE - 8, height: 1, backgroundColor: "rgba(90,33,52,0.14)" }} />
+        ))}
+        <Text numberOfLines={8} style={{ fontFamily: fonts.hand, fontSize: quote.text.length > 160 ? 30 : 37, lineHeight: LINE, color: C.burgundy }}>
+          “{quote.text}”
+        </Text>
+        <View style={{ marginTop: "auto", paddingTop: 24, gap: 4, backgroundColor: "#fffdf7" }}>
+          <Text numberOfLines={1} style={{ fontFamily: fonts.serif, fontSize: 24, color: C.wine }}>
+            {quote.book.title}
+          </Text>
+          <Text numberOfLines={1} style={{ fontFamily: fonts.sans, fontSize: 18, color: C.mutedInk }}>
+            {quote.book.author}
+            {quote.page ? ` · ${t("recap.card.page", { page: quote.page })}` : ""}
+          </Text>
         </View>
       </View>
-
-      <Text style={{ marginTop: "auto", textAlign: "center", fontFamily: fonts.sans, fontSize: 13 * k, letterSpacing: 1 * k, color: "#5a2134" }}>
-        @myshelfie.space
-      </Text>
-    </View>
+      <Text style={{ marginTop: 22, fontFamily: fonts.sans, fontSize: 20, color: C.mutedInk }}>{tp(t, "recap.story.quote.count", recap.quoteCount)}</Text>
+      <Footer {...props} />
+    </Card>
   );
-});
+}
+
+export function FinalCard(props: CardProps & { nextGoal: number | null }) {
+  const { recap, t, locale, nextGoal } = props;
+  const avg = recap.books.length ? Math.round(recap.pages / recap.books.length) : 0;
+  const stats = [
+    { value: recap.books.length.toLocaleString(locale), label: t("recap.story.final.books") },
+    { value: recap.pages.toLocaleString(locale), label: t("recap.story.final.pages") },
+    { value: recap.quoteCount.toLocaleString(locale), label: t("recap.story.final.quotes") },
+    { value: avg.toLocaleString(locale), label: t("recap.story.final.avg") },
+  ];
+  return (
+    <Card background={C.wine}>
+      <Eyebrow color={C.gold} locale={locale}>
+        {t("recap.story.final.eyebrow")}
+      </Eyebrow>
+      <Text style={{ marginTop: 24, fontFamily: fonts.serif, fontSize: 76, lineHeight: 78, color: C.cream }}>
+        {nextGoal ? tp(t, "recap.story.final.goal", nextGoal, { year: recap.year + 1 }) : t("recap.story.final.noGoal", { year: recap.year + 1 })}
+      </Text>
+      <Text style={{ marginTop: 22, fontFamily: fonts.sans, fontSize: 22, lineHeight: 33, color: C.creamSoft }}>
+        {nextGoal ? t("recap.story.final.goalBody") : t("recap.story.final.noGoalBody")}
+      </Text>
+      <View style={{ marginTop: 44, flexDirection: "row", flexWrap: "wrap", gap: 14 }}>
+        {stats.map((s) => (
+          <View key={s.label} style={{ width: (BASE_W - 104 - 14) / 2, borderRadius: 20, backgroundColor: "rgba(254,249,244,0.08)", paddingVertical: 20, paddingHorizontal: 22 }}>
+            <Text adjustsFontSizeToFit numberOfLines={1} style={{ fontFamily: fonts.serif, fontSize: 44, lineHeight: 48, color: C.cream }}>
+              {s.value}
+            </Text>
+            <Text style={{ marginTop: 8, fontFamily: fonts.sans, fontSize: 17, color: "rgba(254,249,244,0.75)" }}>{s.label}</Text>
+          </View>
+        ))}
+      </View>
+      <Footer {...props} dark right="myshelfie.space" />
+    </Card>
+  );
+}

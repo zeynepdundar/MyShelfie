@@ -128,7 +128,8 @@ function RootNavigator() {
         {/* Tam modal: içeriğe göre yükselen alt sayfada (formSheet) açılan takvim
             sayfanın ölçülen yüksekliğinin dışında kalıyor ve dokunuş almıyordu */}
         <Stack.Screen name="finish-book" options={modal} />
-        <Stack.Screen name="recap" options={modal} />
+        {/* Yıl özeti: hikâye gibi tam ekran, koyu zemin */}
+        <Stack.Screen name="recap" options={{ presentation: "fullScreenModal", contentStyle: { backgroundColor: "#1c1214" } }} />
         <Stack.Screen name="import-books" options={modal} />
         <Stack.Screen name="link-account" options={sheet} />
         <Stack.Screen name="delete-account" options={sheet} />
