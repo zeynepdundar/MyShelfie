@@ -45,7 +45,7 @@ export function WelcomeScreen({
           <p className="mb-6 text-xs font-semibold uppercase tracking-[0.2em] text-accent-strong">{t("eyebrow")}</p>
 
           <h1 id="welcome-heading" className="text-4xl font-semibold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
-            {t("titleStart")}
+            {t("titleStart")}{" "}
             <span className="block text-mint-bright">{t("titleEnd")}</span>
           </h1>
 

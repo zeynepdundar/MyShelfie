@@ -32,6 +32,8 @@ export async function generateMetadata({
 
   return {
     metadataBase: new URL(SITE_URL),
+    // Arama sonuçlarında büyük görsel önizlemesine izin ver
+    robots: { googleBot: { "max-image-preview": "large" } },
     title,
     description,
     openGraph: {

@@ -32,6 +32,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     operatingSystem: "Web, iOS",
     inLanguage: ["en", "tr"],
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    image: `${SITE_URL}/og/${locale === "tr" ? "tr" : "en"}.jpg`,
     sameAs: [APP_STORE_URL, INSTAGRAM_URL],
   };
 

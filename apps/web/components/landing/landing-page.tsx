@@ -87,7 +87,7 @@ export function LandingPage({ onGetStarted, onSignIn, starting = false }: Landin
             id="landing-heading"
             className="font-display text-4xl font-semibold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl"
           >
-            {t("hero.titleStart")}
+            {t("hero.titleStart")}{" "}
             <span className="block font-normal italic text-accent-ink">{t("hero.titleEnd")}</span>
           </h1>
           <p className="mt-6 max-w-md text-base leading-relaxed text-white/75 sm:text-lg">
