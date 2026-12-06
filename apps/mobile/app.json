@@ -3,6 +3,12 @@
     "name": "MyShelfie",
     "slug": "myshelfie",
     "version": "1.2.0",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/a37f08b8-f5e3-4710-800c-f1c92cd88d6a"
+    },
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "myshelfie",
