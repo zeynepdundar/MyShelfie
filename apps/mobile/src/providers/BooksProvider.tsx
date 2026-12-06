@@ -47,7 +47,10 @@ function reducer(state: State, action: Action): State {
       return {
         ...state,
         books: exists
-          ? state.books.map((b) => (b.id === action.book.id ? { ...b, ...action.book } : b))
+          ? // Sunucunun döndürdüğü kitap tam kayıttır ve boş alanları JSON'a hiç yazmaz
+            // (ör. silinen bitiş tarihi). Eskisiyle birleştirmek silinen alanı geri
+            // getiriyordu ("okundu"dan "okunuyor"a geçiş görünmüyordu): yerine koy.
+            state.books.map((b) => (b.id === action.book.id ? action.book : b))
           : [action.book, ...state.books],
       };
     }

@@ -88,11 +88,13 @@ export function useUpdateBook() {
       console.error("[books] update", error);
       if (context?.previous) client.setQueryData(key, context.previous);
     },
-    // Sunucu durum alanlarını tutarlı hâle getirebilir (bitiş tarihi → okundu);
-    // döndürdüğü alanlar iyimser değerin üstüne yazılır.
+    // Sunucu durum alanlarını tutarlı hâle getirebilir (bitiş tarihi → okundu).
+    // Döndürdüğü kitap tam kayıttır ve boş alanları JSON'a hiç yazmaz (ör. silinen
+    // bitiş tarihi); birleştirmek silinen alanı geri getirirdi: yerine koy.
+    // (Gönderilecek alan yoksa repo boş nesne döner: o zaman dokunma.)
     onSuccess: (saved, { bookId }) =>
       setBooks(client, uid, (books) =>
-        books.map((book) => (book.id === bookId ? { ...book, ...saved } : book))
+        books.map((book) => (book.id === bookId ? (saved.id ? (saved as Book) : book) : book))
       ),
   });
 }
