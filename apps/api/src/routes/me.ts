@@ -14,7 +14,7 @@ meRouter.get("/", async (req, res) => {
   const user = currentUser(req);
   const prisma = getPrisma();
 
-  await ensureUser(user);
+  await ensureUser(user, req.client);
 
   const [profile, books, completed, quotes] = await Promise.all([
     prisma.user.findUniqueOrThrow({ where: { id: user.uid } }),

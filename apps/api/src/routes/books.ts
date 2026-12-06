@@ -50,7 +50,7 @@ booksRouter.post("/", requireJson, async (req, res) => {
   const user = currentUser(req);
   const data = parseBody(createBookSchema, req);
 
-  await ensureUser(user);
+  await ensureUser(user, req.client);
 
   const book = await getPrisma().book.create({
     data: { ...data, ...normalizeStatus(data), userId: user.uid },
@@ -69,7 +69,7 @@ booksRouter.post("/import", requireJson, async (req, res) => {
   const { books } = parseBody(importBooksSchema, req);
   const prisma = getPrisma();
 
-  await ensureUser(user);
+  await ensureUser(user, req.client);
 
   // Kapak, sayfa sayısı ve yıl eksikse katalogdan ISBN ile doldurulur
   // (1000Kitap dışa aktarımında ikisi de yok). Dosyadaki değer hep önceliklidir.

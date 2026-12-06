@@ -24,6 +24,18 @@ model User {
   photoUrl    String?
   /// Misafir (anonymous) Firebase hesabı mı? Kalıcı yöntem bağlanınca false olur.
   isAnonymous Boolean  @default(false)
+
+  /// Hesabın ilk açıldığı istemci: "web", "ios" ya da "android" (X-Client başlığı).
+  /// Bu alan eklenmeden önce açılan hesaplarda null.
+  signupPlatform String?
+  /// Kullanıcının nereden geldiği: ?ref= değeri (ör. "instagram") ya da dış
+  /// referrer'ın alan adı (ör. "google.com"). Yalnızca web gönderir; yoksa null.
+  signupSource   String?
+  /// Her platformda en son ne zaman aktif olduğu (günde en fazla bir kez güncellenir).
+  lastWebAt      DateTime?
+  lastIosAt      DateTime?
+  lastAndroidAt  DateTime?
+
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 

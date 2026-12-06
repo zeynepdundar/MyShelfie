@@ -70,7 +70,7 @@ goalsRouter.put("/:year", requireJson, async (req, res) => {
   const year = yearParam(param(req, "year"));
   const body = parseBody(upsertGoalSchema, req);
   const prisma = getPrisma();
-  await ensureUser(user);
+  await ensureUser(user, req.client);
 
   const where = { userId_year: { userId: user.uid, year } };
   const existing = await prisma.readingGoal.findUnique({ where });
@@ -111,7 +111,7 @@ readingDaysRouter.put("/:date", async (req, res) => {
   const date = dayParam(param(req, "date"));
   // Saat dilimi farkına pay: en fazla yarın işaretlenebilir, ileri tarih değil
   if (date.getTime() > Date.now() + 36 * 3_600_000) throw badRequest("İleri bir tarih işaretlenemez");
-  await ensureUser(user);
+  await ensureUser(user, req.client);
 
   await getPrisma().readingDay.upsert({
     where: { userId_date: { userId: user.uid, date } },

@@ -3,6 +3,7 @@ import cors from "cors";
 
 import { env } from "./env.js";
 import { requireAuth } from "./middleware/auth.js";
+import { clientInfo, trackActivity } from "./middleware/client.js";
 import { errorHandler, notFoundHandler } from "./middleware/error.js";
 import { healthRouter } from "./routes/health.js";
 import { booksRouter } from "./routes/books.js";
@@ -26,12 +27,18 @@ export function createApp(): Express {
   // Toplu içe aktarma (2000 kitap + alıntılar) için 1 MB dar kalıyordu.
   app.use(express.json({ limit: "5mb" }));
 
+  // Hangi istemciden (web / ios / android) geldiği; X-Client başlığı.
+  app.use(clientInfo);
+
   app.use(healthRouter);
-  app.use("/api/me", requireAuth, meRouter);
-  app.use("/api/books", requireAuth, booksRouter);
-  app.use("/api/catalog", requireAuth, catalogRouter);
-  app.use("/api/goals", requireAuth, goalsRouter);
-  app.use("/api/reading-days", requireAuth, readingDaysRouter);
+
+  // Oturum + platform bazında son aktiflik (günde bir yazma)
+  const signedIn = [requireAuth, trackActivity];
+  app.use("/api/me", signedIn, meRouter);
+  app.use("/api/books", signedIn, booksRouter);
+  app.use("/api/catalog", signedIn, catalogRouter);
+  app.use("/api/goals", signedIn, goalsRouter);
+  app.use("/api/reading-days", signedIn, readingDaysRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -1,3 +1,4 @@
+import { getSignupSource } from "@/lib/attribution";
 import { auth } from "@/lib/firebase";
 
 /* ============================================================================
@@ -29,6 +30,12 @@ async function authHeader(forceRefresh = false): Promise<Record<string, string>>
   return { Authorization: `Bearer ${token}` };
 }
 
+/** API kullanıcının hangi istemciden ve (ilk kayıtta) nereden geldiğini bilsin. */
+function clientHeaders(): Record<string, string> {
+  const source = getSignupSource();
+  return { "X-Client": "web", ...(source ? { "X-Signup-Source": source } : {}) };
+}
+
 type Method = "GET" | "POST" | "PATCH" | "DELETE";
 
 /**
@@ -47,6 +54,7 @@ export async function apiFetch<T>(
       method,
       headers: {
         ...(await authHeader(forceRefresh)),
+        ...clientHeaders(),
         ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,

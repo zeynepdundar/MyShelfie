@@ -4,6 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { useQueryClient } from "@tanstack/react-query";
 
+import { captureAttribution } from "@/lib/attribution";
 import { auth } from "@/lib/firebase";
 import { useAppDispatch } from "@/lib/hooks";
 import { mapFirebaseUser, setStatus, setUser } from "@/lib/authSlice";
@@ -19,6 +20,11 @@ import { mapFirebaseUser, setStatus, setUser } from "@/lib/authSlice";
  * önbelleği temizlenir: bir önceki kullanıcının kitapları ekranda kalmasın.
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
+  // Siteye ilk girişte kaynağı (?ref= ya da referrer) sakla
+  useEffect(() => {
+    captureAttribution();
+  }, []);
+
   const dispatch = useAppDispatch();
   const queryClient = useQueryClient();
   const lastUid = useRef<string | null | undefined>(undefined);

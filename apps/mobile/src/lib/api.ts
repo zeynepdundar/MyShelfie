@@ -1,3 +1,5 @@
+import { Platform } from "react-native";
+
 import { API_URL } from "@/lib/config";
 import { auth } from "@/lib/firebase";
 
@@ -52,6 +54,8 @@ export async function apiFetch<T>(
         signal: controller.signal,
         headers: {
           Accept: "application/json",
+          // API kullanıcının hangi platformdan geldiğini bilsin (users.signupPlatform / lastIosAt)
+          "X-Client": Platform.OS,
           ...(await authHeader(forceRefresh)),
           ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
         },

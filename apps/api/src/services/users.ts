@@ -1,3 +1,4 @@
+import { lastActiveData, type ClientInfo } from "../middleware/client.js";
 import { getPrisma } from "../prisma.js";
 
 export type AuthUser = {
@@ -15,8 +16,13 @@ export type AuthUser = {
  *
  * Bilerek önbelleğe alınmıyor: satır başka bir sunucu örneğinden ya da
  * elle silinmiş olabilir; yanlış "var" bilgisi kitap eklemeyi kırardı.
+ *
+ * Satır ilk kez açılırken istemcinin platformu ve geldiği kaynak da yazılır;
+ * sonraki isteklerde bu iki alana dokunulmaz.
  */
-export async function ensureUser(user: AuthUser) {
+export async function ensureUser(user: AuthUser, client?: ClientInfo) {
+  const platform = client?.platform ?? null;
+
   await getPrisma().user.upsert({
     where: { id: user.uid },
     create: {
@@ -25,6 +31,9 @@ export async function ensureUser(user: AuthUser) {
       displayName: user.displayName,
       photoUrl: user.photoUrl,
       isAnonymous: user.isAnonymous,
+      signupPlatform: platform,
+      signupSource: client?.source ?? null,
+      ...(platform ? lastActiveData(platform, new Date()) : {}),
     },
     update: {
       email: user.email ?? undefined,
