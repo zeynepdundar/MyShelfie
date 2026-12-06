@@ -1,5 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import type { ReadingGoal } from "@shelfie/types";
+import { setAudioModeAsync, useAudioPlayer } from "expo-audio";
 import { router, useLocalSearchParams } from "expo-router";
 import * as Sharing from "expo-sharing";
 import { StatusBar } from "expo-status-bar";
@@ -13,6 +14,7 @@ import {
   BASE_H,
   BASE_W,
   BookCard,
+  CardEntrance,
   FinalCard,
   IntroCard,
   LONG_QUOTE,
@@ -26,6 +28,28 @@ import { apiFetch } from "@/lib/api";
 import { buildRecap } from "@/lib/recap";
 import { useBooks } from "@/providers/BooksProvider";
 import { fonts } from "@/theme";
+
+type MultiShare = { open(options: { urls: string[]; type?: string; failOnCancel?: boolean }): Promise<unknown> };
+
+/**
+ * Birden çok görseli tek paylaşım menüsünde göndermek için react-native-share.
+ * Native modül olduğu için Expo Go'da yoktur: yüklenemezse "Tümünü paylaş" görünmez.
+ */
+const multiShare: MultiShare | null = (() => {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return (require("react-native-share") as { default: MultiShare }).default ?? null;
+  } catch {
+    return null;
+  }
+})();
+
+/**
+ * Arka plan müziği: "First Light Particles", Yoiyami (CC0, OpenGameArt).
+ * 60 sn'ye kısaltılmış, başı ve sonu yumuşatılmış; döngüde çalar.
+ */
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const MUSIC = require("../../assets/audio/recap.m4a");
 
 /** Bir kartın ekranda kalma süresi. */
 const SLIDE_MS = 6000;
@@ -63,7 +87,33 @@ export default function RecapScreen() {
   const [sharing, setSharing] = useState(false);
   const [area, setArea] = useState({ w: 0, h: 0 });
   const cardRef = useRef<View>(null);
+  /** "Tümünü paylaş" için kartlar görünen kartın arkasında çizilip tek tek yakalanır. */
+  const [capturingAll, setCapturingAll] = useState(false);
+  const captureRefs = useRef<Record<string, View | null>>({});
   const progress = useRef(new Animated.Value(0)).current;
+
+  // Müzik "Özetini gör" ile başlar; telefon sessizdeyse çalmaz
+  const player = useAudioPlayer(MUSIC);
+  const [muted, setMuted] = useState(false);
+  useEffect(() => {
+    player.loop = true;
+    player.volume = 0.5;
+    void setAudioModeAsync({ playsInSilentMode: false }).catch(() => undefined);
+  }, [player]);
+
+  const start = () => {
+    if (!muted) player.play();
+    go(1);
+  };
+
+  const toggleMute = () => {
+    if (muted) {
+      if (index > 0) player.play();
+    } else {
+      player.pause();
+    }
+    setMuted(!muted);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -100,7 +150,7 @@ export default function RecapScreen() {
 
   // Kendiliğinden ilerleme: giriş kartı düğmeyi bekler, son kartta durur,
   // basılı tutarken ve paylaşırken bekler; kaldığı yerden devam eder.
-  const paused = held || sharing || isFirst || isLast;
+  const paused = held || sharing || capturingAll || isFirst || isLast;
   useEffect(() => {
     if (paused) {
       progress.stopAnimation();
@@ -135,6 +185,31 @@ export default function RecapScreen() {
       console.warn("[recap] share", error);
       Alert.alert(t("recap.shareError"));
     } finally {
+      setSharing(false);
+    }
+  };
+
+  const shareAll = async () => {
+    if (!multiShare) return;
+    setSharing(true);
+    setCapturingAll(true);
+    try {
+      // Arka plandaki kartların çizilmesini bekle
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      const urls: string[] = [];
+      for (const slide of slides) {
+        const node = captureRefs.current[slide.key];
+        if (!node) continue;
+        const uri = await captureRef(node, { format: "png", quality: 1, width: 1080, height: 1920, result: "tmpfile" });
+        urls.push(uri.startsWith("file://") ? uri : `file://${uri}`);
+      }
+      setCapturingAll(false);
+      await multiShare.open({ urls, type: "image/png", failOnCancel: false });
+    } catch (error) {
+      console.warn("[recap] share all", error);
+      Alert.alert(t("recap.shareError"));
+    } finally {
+      setCapturingAll(false);
       setSharing(false);
     }
   };
@@ -178,7 +253,15 @@ export default function RecapScreen() {
         <Text numberOfLines={1} style={styles.headerTitle}>
           {t("recap.title", { year })}
         </Text>
-        <View style={styles.headerButton} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={muted ? t("recap.story.unmute") : t("recap.story.mute")}
+          hitSlop={8}
+          onPress={toggleMute}
+          style={styles.headerButton}
+        >
+          <Ionicons name={muted ? "volume-mute-outline" : "volume-high-outline"} size={22} color={CREAM} />
+        </Pressable>
       </View>
 
       {recap.books.length === 0 ? (
@@ -192,8 +275,29 @@ export default function RecapScreen() {
           <View style={styles.cardArea} onLayout={onArea}>
             {cardW > 0 && (
               <View style={[styles.cardFrame, { borderRadius: 22 * (cardW / 390) }]}>
+                {/* "Tümünü paylaş": her kart görünen kartın arkasında çizilir ve yakalanır */}
+                {capturingAll && (
+                  <View pointerEvents="none" style={styles.captureLayer}>
+                    {slides.map((slide) => (
+                      <View key={slide.key} style={StyleSheet.absoluteFill}>
+                        <ScaledCard
+                          width={cardW}
+                          cardRef={(node) => {
+                            captureRefs.current[slide.key] = node;
+                          }}
+                        >
+                          {slide.node}
+                        </ScaledCard>
+                      </View>
+                    ))}
+                  </View>
+                )}
                 <ScaledCard width={cardW} cardRef={cardRef}>
-                  {current.node}
+                  {/* Giriş kartı ekranda hareketli; paylaşılan görselde durağan */}
+                  {/* key: her kart kendi bileşeni olarak yeniden takılır, giriş hareketi her kartta çalışır */}
+                  <CardEntrance key={current.key} value>
+                    {current.key === "intro" ? <IntroCard {...props} animated /> : current.node}
+                  </CardEntrance>
                 </ScaledCard>
                 {!isFirst && (
                   <>
@@ -238,9 +342,28 @@ export default function RecapScreen() {
           )}
 
           {isFirst ? (
-            <Pressable accessibilityRole="button" onPress={() => go(1)} style={({ pressed }) => [styles.primary, pressed && styles.pressed]}>
+            <Pressable accessibilityRole="button" onPress={start} style={({ pressed }) => [styles.primary, pressed && styles.pressed]}>
               <Text style={styles.primaryText}>{t("recap.story.intro.cta")}</Text>
             </Pressable>
+          ) : isLast && multiShare ? (
+            <View style={styles.buttonRow}>
+              <Pressable
+                accessibilityRole="button"
+                disabled={sharing}
+                onPress={() => void shareAll()}
+                style={({ pressed }) => [styles.primary, styles.rowButton, (pressed || sharing) && styles.pressed]}
+              >
+                <Text style={styles.primaryText}>{sharing ? t("recap.sharing") : t("recap.story.shareAll")}</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                disabled={sharing}
+                onPress={() => void share()}
+                style={({ pressed }) => [styles.secondary, styles.rowButton, (pressed || sharing) && styles.pressed]}
+              >
+                <Text style={styles.secondaryText}>{t("recap.story.shareMoment")}</Text>
+              </Pressable>
+            </View>
           ) : (
             <Pressable
               accessibilityRole="button"
@@ -282,6 +405,9 @@ const styles = StyleSheet.create({
   headerTitle: { flex: 1, textAlign: "center", fontFamily: fonts.serif, fontSize: 18, color: CREAM },
   cardArea: { flex: 1, alignItems: "center", justifyContent: "center" },
   cardFrame: { overflow: "hidden" },
+  captureLayer: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: -1 },
+  buttonRow: { flexDirection: "row", gap: 10 },
+  rowButton: { flex: 1 },
   tapZone: { position: "absolute", top: 0, bottom: 0 },
   empty: { flex: 1, alignItems: "center", justifyContent: "center", gap: 10, paddingHorizontal: 32, paddingBottom: 80 },
   emptyTitle: { fontFamily: fonts.serif, fontSize: 20, color: CREAM, textAlign: "center" },

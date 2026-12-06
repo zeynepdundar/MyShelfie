@@ -596,11 +596,11 @@
         "count": "Bu yıl {count} alıntı biriktirdin."
       },
       "final": {
-        "eyebrow": "Sıradaki sayfa",
-        "goal": "{year} hedefin: {count} kitap.",
-        "goalBody": "Rafın hazır.",
-        "noGoal": "{year} seni neler bekliyor?",
-        "noGoalBody": "Bir okuma hedefi koy, rafın saysın.",
+        "eyebrow": "Yılın özeti",
+        "title": "Rakamlarla {year}.",
+        "nextLabel": "Sırada {year} var",
+        "goal": "Hedefin: {count} kitap.",
+        "noGoal": "Bir okuma hedefi koy, rafın saysın.",
         "books": "kitap",
         "pages": "sayfa",
         "quotes": "alıntı",

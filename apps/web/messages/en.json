@@ -596,11 +596,11 @@
         "count": "{count, plural, one {You kept # quote this year.} other {You kept # quotes this year.}}"
       },
       "final": {
-        "eyebrow": "The next page",
-        "goal": "Your {year} goal: {count, plural, one {# book} other {# books}}.",
-        "goalBody": "Your shelf is ready for it.",
-        "noGoal": "What will {year} bring?",
-        "noGoalBody": "Set a reading goal and your shelf will keep count.",
+        "eyebrow": "Your year, summed up",
+        "title": "{year} in numbers.",
+        "nextLabel": "Next up: {year}",
+        "goal": "Your goal: {count, plural, one {# book} other {# books}}.",
+        "noGoal": "Set a reading goal and your shelf will keep count.",
         "books": "books",
         "pages": "pages",
         "quotes": "quotes",

@@ -1,6 +1,18 @@
 import type { Book } from "@shelfie/types";
-import type { ReactNode } from "react";
-import { Text, View, type TextStyle } from "react-native";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedProps,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withTiming,
+} from "react-native-reanimated";
+import Svg, { G, Path } from "react-native-svg";
 
 import { BookTree } from "@/components/recap/BookTree";
 import type { MessageKey } from "@/i18n";
@@ -77,10 +89,132 @@ export function ScaledCard({ width, children, cardRef }: { width: number; childr
    Kart parçaları
    ------------------------------------------------------------------------- */
 
-function Card({ background, children }: { background: string; children: ReactNode }) {
+/**
+ * Oynatıcıdaki kartın içeriği gelirken yarım saniyede hafifçe yukarı kayarak
+ * belirir (zemin sabit). Paylaşım için çizilen kopyalarda kapalı; Reanimated
+ * "hareketi azalt" açıkken kendiliğinden atlar.
+ */
+const EnterContext = createContext(false);
+export const CardEntrance = EnterContext.Provider;
+
+/** İçerik her takıldığında (yeni kart) 0'dan 1'e: opaklık ve 12 px yukarı kayma. */
+function EnterView({ children }: { children: ReactNode }) {
+  const reduce = useReducedMotion();
+  const p = useSharedValue(reduce ? 1 : 0);
+  useEffect(() => {
+    if (!reduce) p.value = withTiming(1, { duration: 480, easing: Easing.out(Easing.cubic) });
+  }, [p, reduce]);
+  const style = useAnimatedStyle(() => ({ opacity: p.value, transform: [{ translateY: 12 * (1 - p.value) }] }));
+  return <Animated.View style={[{ flex: 1 }, style]}>{children}</Animated.View>;
+}
+
+/** Kartın kendi küçük hareketi açık mı: yalnız oynatıcıda, "hareketi azalt" kapalıyken. */
+function useMotion() {
+  const enter = useContext(EnterContext);
+  const reduce = useReducedMotion();
+  return enter && !reduce;
+}
+
+type MotionKind = "rise" | "fade" | "pop";
+
+/** Bir kez beliren öğe: aşağıdan yükselir, solarak gelir ya da küçükten büyür. */
+function Appear({ kind = "rise", delay = 0, duration = 520, style, children }: { kind?: MotionKind; delay?: number; duration?: number; style?: StyleProp<ViewStyle>; children: ReactNode }) {
+  const on = useMotion();
+  const p = useSharedValue(on ? 0 : 1);
+  useEffect(() => {
+    if (on) p.value = withDelay(delay, withTiming(1, { duration, easing: Easing.out(Easing.cubic) }));
+  }, [on, p, delay, duration]);
+  const animated = useAnimatedStyle(() => {
+    if (kind === "fade") return { opacity: p.value };
+    if (kind === "pop") return { opacity: p.value, transform: [{ scale: 0.6 + 0.4 * p.value }] };
+    return { opacity: p.value, transform: [{ translateY: 28 * (1 - p.value) }] };
+  });
+  return <Animated.View style={[style, animated]}>{children}</Animated.View>;
+}
+
+/** Alttan büyüyen grafik çubuğu. */
+function GrowBar({ delay, style }: { delay: number; style: StyleProp<ViewStyle> }) {
+  const on = useMotion();
+  const p = useSharedValue(on ? 0 : 1);
+  useEffect(() => {
+    if (on) p.value = withDelay(delay, withTiming(1, { duration: 650, easing: Easing.out(Easing.cubic) }));
+  }, [on, p, delay]);
+  const animated = useAnimatedStyle(() => ({ transform: [{ scaleY: p.value }] }));
+  return <Animated.View style={[style, { transformOrigin: "bottom" }, animated]} />;
+}
+
+/** Alıntının harf harf yazılma süresi: harf başına ~18 ms; en az 0,6, en fazla 1,6 sn. */
+const typeDuration = (length: number) => Math.min(1600, Math.max(600, length * 18));
+
+/**
+ * Metni el yazısıyla yazılıyormuş gibi harf harf açar (yalnız oynatıcıda;
+ * "hareketi azalt" açıkken ve paylaşılan görselde tamamı görünür).
+ * Kalan kısım saydam çizilir: satırlar yazarken kaymaz.
+ */
+function TypeOut({ text, delay = 300 }: { text: string; delay?: number }) {
+  const on = useMotion();
+  const [count, setCount] = useState(on ? 0 : text.length);
+  useEffect(() => {
+    if (!on) {
+      setCount(text.length);
+      return;
+    }
+    setCount(0);
+    let frame = 0;
+    const start = Date.now() + delay;
+    const duration = typeDuration(text.length);
+    const tick = () => {
+      const k = Math.min(1, Math.max(0, (Date.now() - start) / duration));
+      setCount(Math.round(text.length * k));
+      if (k < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [on, text, delay]);
+  return (
+    <>
+      {text.slice(0, count)}
+      <Text style={{ color: "transparent" }}>{text.slice(count)}</Text>
+    </>
+  );
+}
+
+/** Sayı 0'dan hedefe yükselir. */
+function CountUp({ value, locale, style }: { value: number; locale: string; style: StyleProp<TextStyle> }) {
+  const on = useMotion();
+  const [shown, setShown] = useState(on ? 0 : value);
+  useEffect(() => {
+    if (!on) {
+      setShown(value);
+      return;
+    }
+    let frame = 0;
+    const start = Date.now();
+    const tick = () => {
+      const k = Math.min(1, Math.max(0, (Date.now() - start - 250) / 900));
+      setShown(Math.round(value * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [on, value]);
+  return (
+    <Text adjustsFontSizeToFit numberOfLines={1} style={style}>
+      {shown.toLocaleString(locale)}
+    </Text>
+  );
+}
+
+function Card({ background, backdrop, children }: { background: string; backdrop?: ReactNode; children: ReactNode }) {
+  const enter = useContext(EnterContext);
   return (
     <View style={{ width: BASE_W, height: BASE_H, backgroundColor: background, paddingTop: 64, paddingHorizontal: 52, paddingBottom: 44, overflow: "hidden" }}>
-      {children}
+      {backdrop}
+      {enter ? (
+        <EnterView>{children}</EnterView>
+      ) : (
+        <View style={{ flex: 1 }}>{children}</View>
+      )}
     </View>
   );
 }
@@ -149,8 +283,11 @@ function Shelf({ books }: { books: Book[] }) {
   return (
     <View>
       <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 7, paddingHorizontal: 16 }}>
-        {shown.map((book) => (
-          <Spine key={book.id} book={book} />
+        {/* Sırtlar soldan sağa, birer birer rafa dizilir */}
+        {shown.map((book, i) => (
+          <Appear key={book.id} delay={200 + i * 70}>
+            <Spine book={book} />
+          </Appear>
         ))}
         {extra > 0 && <Text style={{ fontFamily: fonts.serifRegular, fontSize: 26, color: C.burgundy, paddingBottom: 10, paddingLeft: 4 }}>+{extra}</Text>}
       </View>
@@ -163,10 +300,65 @@ function Shelf({ books }: { books: Book[] }) {
    Kartlar
    ------------------------------------------------------------------------- */
 
-export function IntroCard(props: CardProps) {
-  const { recap, t, locale } = props;
+/**
+ * Giriş kartının alt köşesindeki açık kitap: yalnız hatlar, çok soluk, hafif eğik
+ * ve sağdan taşıyor (web › recap-page ile aynı çizim). Ekranda havadaki sayfa
+ * yavaşça kalkıp iner ve kitap hafifçe süzülür; paylaşılan görselde ve
+ * "hareketi azalt" açıkken durağandır.
+ */
+const BOOK_PAGE_A = [302, 364, 352, 302, 412, 264, 474, 258, 456, 332, 444, 420, 450, 512, 404, 522, 344, 544, 302, 600];
+const BOOK_PAGE_B = [302, 364, 320, 296, 346, 250, 380, 226, 372, 310, 366, 410, 372, 508, 350, 526, 324, 556, 302, 600];
+
+/** "M x y C … C …" yolunu iki uç arasında t kadar ilerletir (iki yolun komutları aynı). */
+function pagePath(t: number) {
+  "worklet";
+  const n = BOOK_PAGE_A.map((a, i) => a + (BOOK_PAGE_B[i] - a) * t);
+  return `M${n[0]} ${n[1]} C ${n[2]} ${n[3]} ${n[4]} ${n[5]} ${n[6]} ${n[7]} C ${n[8]} ${n[9]} ${n[10]} ${n[11]} ${n[12]} ${n[13]}`;
+}
+
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+
+function OpenBookLines({ animated }: { animated: boolean }) {
+  const reduce = useReducedMotion();
+  const moving = animated && !reduce;
+  const t = useSharedValue(0);
+  useEffect(() => {
+    if (!moving) return;
+    t.value = withRepeat(withTiming(1, { duration: 3500, easing: Easing.inOut(Easing.sin) }), -1, true);
+    return () => cancelAnimation(t);
+  }, [moving, t]);
+  const pageProps = useAnimatedProps(() => ({ d: pagePath(t.value) }));
+  const floatStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -8 * t.value }] }));
+
   return (
-    <Card background={C.burgundy}>
+    <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 0, left: 0, width: BASE_W, height: BASE_H }, floatStyle]}>
+      <Svg width={BASE_W} height={BASE_H} viewBox={`0 0 ${BASE_W} ${BASE_H}`} fill="none" stroke="rgba(254,249,244,0.14)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+        <G transform="translate(346 706) rotate(-9) scale(0.96) translate(-300 -470)">
+          <Path d="M300 360 C 250 322 170 300 88 318 C 82 400 77 482 70 566 C 150 551 232 560 300 604" />
+          <Path d="M300 360 C 352 318 432 304 508 326 C 513 410 518 490 524 572 C 446 556 370 562 300 604" />
+          <Path d="M300 360 C 297 440 303 520 300 604" />
+          <Path d="M300 618 C 240 572 150 565 66 582" />
+          <Path d="M300 618 C 360 574 450 570 528 588" />
+          <Path d="M70 566 L 66 582" />
+          <Path d="M524 572 L 528 588" />
+          <Path d="M112 360 C 160 346 220 350 270 380" />
+          <Path d="M108 398 C 168 384 214 392 268 418" />
+          <Path d="M106 438 C 150 426 196 430 246 452" />
+          <Path d="M104 476 C 170 464 222 474 266 498" />
+          <Path d="M102 516 C 140 508 176 510 206 520" />
+          <Path d="M330 470 C 362 452 398 444 430 446" />
+          <Path d="M326 506 C 360 490 392 484 426 488" />
+          <AnimatedPath animatedProps={pageProps} />
+        </G>
+      </Svg>
+    </Animated.View>
+  );
+}
+
+export function IntroCard(props: CardProps & { animated?: boolean }) {
+  const { recap, t, locale, animated = false } = props;
+  return (
+    <Card background={C.burgundy} backdrop={<OpenBookLines animated={animated} />}>
       <Eyebrow color={C.gold} locale={locale}>
         {t("recap.story.intro.eyebrow")}
       </Eyebrow>
@@ -228,17 +420,21 @@ export function MonthCard(props: CardProps) {
           <View key={i} style={{ flex: 1, alignItems: "center", gap: 10 }}>
             {/* Ayın kitap sayısı çubuğun üstünde; en yoğun ay altın ve kalın */}
             {n > 0 && (
-              <Text
-                style={{
-                  fontFamily: i === busiest ? fonts.serif : fonts.serifRegular,
-                  fontSize: i === busiest ? 26 : 17,
-                  color: i === busiest ? C.gold : "rgba(254,249,244,0.75)",
-                }}
-              >
-                {n}
-              </Text>
+              <Appear kind="fade" delay={700 + i * 30} duration={400}>
+                <Text
+                  style={{
+                    fontFamily: i === busiest ? fonts.serif : fonts.serifRegular,
+                    fontSize: i === busiest ? 26 : 17,
+                    color: i === busiest ? C.gold : "rgba(254,249,244,0.75)",
+                  }}
+                >
+                  {n}
+                </Text>
+              </Appear>
             )}
-            <View
+            {/* Çubuklar alttan büyür */}
+            <GrowBar
+              delay={200 + i * 40}
               style={{
                 width: "100%",
                 height: n === 0 ? 6 : Math.max(14, Math.round((n / max) * 210)),
@@ -267,10 +463,9 @@ export function BookCard(props: CardProps) {
       </Eyebrow>
       {book && (
         <>
+          <Appear delay={150} duration={600} style={{ marginTop: 44, alignSelf: "center" }}>
           <View
             style={{
-              marginTop: 44,
-              alignSelf: "center",
               width: 230,
               height: 340,
               borderTopLeftRadius: 5,
@@ -296,11 +491,16 @@ export function BookCard(props: CardProps) {
               {book.author}
             </Text>
           </View>
+          </Appear>
           {rating > 0 && (
-            <Text style={{ marginTop: 30, textAlign: "center", fontSize: 36, letterSpacing: 4, color: C.gold }}>
-              {"★".repeat(rating)}
-              <Text style={{ color: "rgba(254,249,244,0.25)" }}>{"★".repeat(5 - rating)}</Text>
-            </Text>
+            <View style={{ marginTop: 30, flexDirection: "row", justifyContent: "center", gap: 6 }}>
+              {/* Yıldızlar tek tek dolar */}
+              {Array.from({ length: 5 }, (_, i) => (
+                <Appear key={i} kind="pop" delay={650 + i * 110} duration={360}>
+                  <Text style={{ fontSize: 36, color: i < rating ? C.gold : "rgba(254,249,244,0.25)" }}>★</Text>
+                </Appear>
+              ))}
+            </View>
           )}
         </>
       )}
@@ -336,9 +536,9 @@ export function QuoteCard(props: CardProps & { quote: RecapQuote }) {
       <Eyebrow color={C.ochre} locale={locale}>
         {t("recap.card.quoteEyebrow")}
       </Eyebrow>
+      <Appear delay={150} duration={600} style={{ marginTop: 36, flex: 1 }}>
       <View
         style={{
-          marginTop: 36,
           flex: 1,
           borderRadius: 8,
           backgroundColor: "#fffdf7",
@@ -360,7 +560,7 @@ export function QuoteCard(props: CardProps & { quote: RecapQuote }) {
           <View key={i} style={{ position: "absolute", left: 0, right: 0, top: 44 + (i + 1) * LINE - 8, height: 1, backgroundColor: "rgba(90,33,52,0.14)" }} />
         ))}
         <Text numberOfLines={8} style={{ fontFamily: fonts.hand, fontSize: quote.text.length > 160 ? 30 : 37, lineHeight: LINE, color: C.burgundy }}>
-          “{quote.text}”
+          <TypeOut text={`“${quote.text}”`} />
         </Text>
         <View style={{ marginTop: "auto", paddingTop: 24, gap: 4, backgroundColor: "#fffdf7" }}>
           <Text numberOfLines={1} style={{ fontFamily: fonts.serif, fontSize: 24, color: C.wine }}>
@@ -372,7 +572,10 @@ export function QuoteCard(props: CardProps & { quote: RecapQuote }) {
           </Text>
         </View>
       </View>
-      <Text style={{ marginTop: 22, fontFamily: fonts.sans, fontSize: 20, color: C.mutedInk }}>{tp(t, "recap.story.quote.count", recap.quoteCount)}</Text>
+      </Appear>
+      <Appear kind="fade" delay={700} duration={400}>
+        <Text style={{ marginTop: 22, fontFamily: fonts.sans, fontSize: 20, color: C.mutedInk }}>{tp(t, "recap.story.quote.count", recap.quoteCount)}</Text>
+      </Appear>
       <Footer {...props} />
     </Card>
   );
@@ -382,32 +585,38 @@ export function FinalCard(props: CardProps & { nextGoal: number | null }) {
   const { recap, t, locale, nextGoal } = props;
   const avg = recap.books.length ? Math.round(recap.pages / recap.books.length) : 0;
   const stats = [
-    { value: recap.books.length.toLocaleString(locale), label: t("recap.story.final.books") },
-    { value: recap.pages.toLocaleString(locale), label: t("recap.story.final.pages") },
-    { value: recap.quoteCount.toLocaleString(locale), label: t("recap.story.final.quotes") },
-    { value: avg.toLocaleString(locale), label: t("recap.story.final.avg") },
+    { value: recap.books.length, label: t("recap.story.final.books") },
+    { value: recap.pages, label: t("recap.story.final.pages") },
+    { value: recap.quoteCount, label: t("recap.story.final.quotes") },
+    { value: avg, label: t("recap.story.final.avg") },
   ];
   return (
     <Card background={C.wine}>
+      {/* Önce bu yılın rakamları, altta gelecek yılın hedefi: ikisi ayrı başlıklı */}
       <Eyebrow color={C.gold} locale={locale}>
         {t("recap.story.final.eyebrow")}
       </Eyebrow>
-      <Text style={{ marginTop: 24, fontFamily: fonts.serif, fontSize: 76, lineHeight: 78, color: C.cream }}>
-        {nextGoal ? tp(t, "recap.story.final.goal", nextGoal, { year: recap.year + 1 }) : t("recap.story.final.noGoal", { year: recap.year + 1 })}
-      </Text>
-      <Text style={{ marginTop: 22, fontFamily: fonts.sans, fontSize: 22, lineHeight: 33, color: C.creamSoft }}>
-        {nextGoal ? t("recap.story.final.goalBody") : t("recap.story.final.noGoalBody")}
-      </Text>
-      <View style={{ marginTop: 44, flexDirection: "row", flexWrap: "wrap", gap: 14 }}>
+      <Text style={{ marginTop: 24, fontFamily: fonts.serif, fontSize: 76, lineHeight: 78, color: C.cream }}>{t("recap.story.final.title", { year: recap.year })}</Text>
+      <View style={{ marginTop: 40, flexDirection: "row", flexWrap: "wrap", gap: 14 }}>
         {stats.map((s) => (
           <View key={s.label} style={{ width: (BASE_W - 104 - 14) / 2, borderRadius: 20, backgroundColor: "rgba(254,249,244,0.08)", paddingVertical: 20, paddingHorizontal: 22 }}>
-            <Text adjustsFontSizeToFit numberOfLines={1} style={{ fontFamily: fonts.serif, fontSize: 44, lineHeight: 48, color: C.cream }}>
-              {s.value}
-            </Text>
+            {/* Rakamlar 0'dan sayarak yükselir */}
+            <CountUp value={s.value} locale={locale} style={{ fontFamily: fonts.serif, fontSize: 44, lineHeight: 48, color: C.cream }} />
             <Text style={{ marginTop: 8, fontFamily: fonts.sans, fontSize: 17, color: "rgba(254,249,244,0.75)" }}>{s.label}</Text>
           </View>
         ))}
       </View>
+      {/* Gelecek yılın kutusu en son belirir */}
+      <Appear delay={1100} duration={600} style={{ marginTop: "auto" }}>
+      <View style={{ borderRadius: 20, borderWidth: 1, borderColor: "rgba(230,187,97,0.45)", paddingVertical: 22, paddingHorizontal: 24 }}>
+        <Text style={{ fontFamily: fonts.sansSemiBold, fontSize: 15, letterSpacing: 2.4, color: C.gold }}>
+          {t("recap.story.final.nextLabel", { year: recap.year + 1 }).toLocaleUpperCase(locale)}
+        </Text>
+        <Text style={{ marginTop: 10, fontFamily: fonts.serifRegular, fontSize: 30, lineHeight: 36, color: C.cream }}>
+          {nextGoal ? tp(t, "recap.story.final.goal", nextGoal) : t("recap.story.final.noGoal")}
+        </Text>
+      </View>
+      </Appear>
       <Footer {...props} dark right="myshelfie.space" />
     </Card>
   );

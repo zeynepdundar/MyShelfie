@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ChevronLeft, ChevronRight, Share2, Volume2, VolumeX } from "lucide-react";
@@ -27,10 +27,11 @@ const CARD_H = 960;
 const SLIDE_MS = 6000;
 const TICK_MS = 100;
 /**
- * Arka plan müziği (public/ altında, ör. "/audio/recap.m4a"). null iken
- * sessiz çalışır ve ses düğmesi görünmez. Telifsiz bir parça seçilince doldurulur.
+ * Arka plan müziği: "First Light Particles", Yoiyami (CC0, OpenGameArt).
+ * 60 sn'ye kısaltılmış, başı ve sonu yumuşatılmış, döngüde çalar.
+ * null yapılırsa sessiz çalışır ve ses düğmesi görünmez.
  */
-const MUSIC_SRC: string | null = null;
+const MUSIC_SRC: string | null = "/audio/recap.m4a";
 
 const C = {
   burgundy: "#5a2134",
@@ -67,7 +68,91 @@ type CardProps = { recap: Recap; t: T; locale: string };
    Kart parçaları
    ------------------------------------------------------------------------- */
 
-function Card({ background, color, children }: { background: string; color: string; children: ReactNode }) {
+/**
+ * Oynatıcıdaki kartın içeriği gelirken yarım saniyede hafifçe yukarı kayarak
+ * belirir (zemin sabit). Paylaşım için çizilen kopyalarda kapalı; "hareketi
+ * azalt" açıkken CSS ile kapanır.
+ */
+const EnterContext = createContext(false);
+
+const ENTER_CSS = `
+@keyframes sf-recap-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.sf-recap-enter { animation: sf-recap-enter 480ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes sf-recap-rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes sf-recap-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes sf-recap-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sf-recap-pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sf-recap-enter, .sf-recap-enter * { animation: none !important; } }
+`;
+
+/**
+ * Kartın kendi küçük hareketi (raf dizilir, çubuklar büyür, yıldızlar dolar…):
+ * yalnız oynatıcıda ve bir kez. Paylaşılan görselde kartlar son hâliyle çizilir.
+ */
+function motion(enter: boolean, name: "rise" | "grow" | "fade" | "pop", ms: number, delay = 0): CSSProperties {
+  return enter ? { animation: `sf-recap-${name} ${ms}ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms both` } : {};
+}
+
+/** Alıntının harf harf yazılma süresi: harf başına ~18 ms; en az 0,6, en fazla 1,6 sn. */
+const typeDuration = (length: number) => Math.min(1600, Math.max(600, length * 18));
+
+/**
+ * Metni el yazısıyla yazılıyormuş gibi harf harf açar (yalnız oynatıcıda;
+ * "hareketi azalt" açıkken ve paylaşılan görselde tamamı görünür).
+ */
+function TypeOut({ text, delay = 300 }: { text: string; delay?: number }) {
+  const enter = useContext(EnterContext);
+  const [count, setCount] = useState(enter ? 0 : text.length);
+  useEffect(() => {
+    if (!enter || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setCount(text.length);
+      return;
+    }
+    setCount(0);
+    let frame = 0;
+    const start = performance.now() + delay;
+    const duration = typeDuration(text.length);
+    const tick = (now: number) => {
+      const k = Math.min(1, Math.max(0, (now - start) / duration));
+      setCount(Math.round(text.length * k));
+      if (k < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [enter, text, delay]);
+  return (
+    <>
+      {text.slice(0, count)}
+      {/* Kalan kısım görünmez ama yer tutar: satırlar yazarken kaymaz */}
+      <span style={{ visibility: "hidden" }}>{text.slice(count)}</span>
+    </>
+  );
+}
+
+/** Sayı 0'dan hedefe yükselir (yalnız oynatıcıda; "hareketi azalt" açıkken doğrudan). */
+function CountUp({ value, locale }: { value: number; locale: string }) {
+  const enter = useContext(EnterContext);
+  const [shown, setShown] = useState(enter ? 0 : value);
+  useEffect(() => {
+    if (!enter || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShown(value);
+      return;
+    }
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - start - 250) / 900);
+      setShown(Math.round(value * (1 - Math.pow(1 - Math.max(0, k), 3))));
+      if (k < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [enter, value]);
+  return <>{shown.toLocaleString(locale)}</>;
+}
+
+function Card({ background, color, backdrop, children }: { background: string; color: string; backdrop?: ReactNode; children: ReactNode }) {
+  const enter = useContext(EnterContext);
   return (
     <div
       style={{
@@ -81,9 +166,14 @@ function Card({ background, color, children }: { background: string; color: stri
         flexDirection: "column",
         padding: "64px 52px 44px",
         overflow: "hidden",
+        position: "relative",
+        isolation: "isolate",
       }}
     >
-      {children}
+      {backdrop}
+      <div className={enter ? "sf-recap-enter" : undefined} style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+        {children}
+      </div>
     </div>
   );
 }
@@ -110,10 +200,11 @@ function Spines({ books }: { books: Recap["books"] }) {
   // Rafa en fazla 9 kitap sığar; fazlası "+N"
   const shown = books.slice(-9);
   const extra = books.length - shown.length;
+  const enter = useContext(EnterContext);
   return (
     <div>
       <div style={{ display: "flex", alignItems: "flex-end", gap: 7, padding: "0 16px" }}>
-        {shown.map((book) => {
+        {shown.map((book, i) => {
           const h = hash(book.id);
           const color = SPINE_COLORS[h % SPINE_COLORS.length];
           const height = Math.min(190 + ((h >>> 4) % 60) + Math.min(book.pages, 800) / 30, 290);
@@ -131,6 +222,7 @@ function Spines({ books }: { books: Recap["books"] }) {
                 alignItems: "center",
                 justifyContent: "center",
                 overflow: "hidden",
+                ...motion(enter, "rise", 520, 200 + i * 70),
               }}
             >
               <span style={{ ...display, writingMode: "vertical-rl", transform: "rotate(180deg)", fontSize: 13, color: color.fg, whiteSpace: "nowrap", overflow: "hidden", maxHeight: "88%" }}>
@@ -150,9 +242,73 @@ function Spines({ books }: { books: Recap["books"] }) {
    Kartlar
    ------------------------------------------------------------------------- */
 
-function IntroCard({ recap, t }: CardProps) {
+/**
+ * Giriş kartının alt köşesindeki açık kitap: yalnız hatlar, çok soluk, hafif eğik
+ * ve sağdan taşıyor (mobil › RecapCards ile aynı çizim). Ekranda havadaki sayfa
+ * yavaşça kalkıp iner ve kitap hafifçe süzülür; paylaşılan görselde ve
+ * "hareketi azalt" açıkken durağandır.
+ */
+const BOOK_PAGE_A = "M302 364 C 352 302 412 264 474 258 C 456 332 444 420 450 512 C 404 522 344 544 302 600";
+const BOOK_PAGE_B = "M302 364 C 320 296 346 250 380 226 C 372 310 366 410 372 508 C 350 526 324 556 302 600";
+
+function OpenBookLines({ animated }: { animated: boolean }) {
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReduce(query.matches);
+  }, []);
+  const moving = animated && !reduce;
   return (
-    <Card background={C.burgundy} color={C.cream}>
+    <svg
+      aria-hidden="true"
+      width={CARD_W}
+      height={CARD_H}
+      viewBox={`0 0 ${CARD_W} ${CARD_H}`}
+      fill="none"
+      stroke="rgba(254,249,244,0.14)"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      style={{ position: "absolute", inset: 0, zIndex: -1 }}
+    >
+      <g>
+        {moving && <animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" />}
+        <g transform="translate(346 706) rotate(-9) scale(0.96) translate(-300 -470)">
+          <path d="M300 360 C 250 322 170 300 88 318 C 82 400 77 482 70 566 C 150 551 232 560 300 604" />
+          <path d="M300 360 C 352 318 432 304 508 326 C 513 410 518 490 524 572 C 446 556 370 562 300 604" />
+          <path d="M300 360 C 297 440 303 520 300 604" />
+          <path d="M300 618 C 240 572 150 565 66 582" />
+          <path d="M300 618 C 360 574 450 570 528 588" />
+          <path d="M70 566 L 66 582" />
+          <path d="M524 572 L 528 588" />
+          <path d="M112 360 C 160 346 220 350 270 380" />
+          <path d="M108 398 C 168 384 214 392 268 418" />
+          <path d="M106 438 C 150 426 196 430 246 452" />
+          <path d="M104 476 C 170 464 222 474 266 498" />
+          <path d="M102 516 C 140 508 176 510 206 520" />
+          <path d="M330 470 C 362 452 398 444 430 446" />
+          <path d="M326 506 C 360 490 392 484 426 488" />
+          <path d={BOOK_PAGE_A}>
+            {moving && (
+              <animate
+                attributeName="d"
+                values={`${BOOK_PAGE_A};${BOOK_PAGE_B};${BOOK_PAGE_A}`}
+                dur="7s"
+                repeatCount="indefinite"
+                calcMode="spline"
+                keySplines="0.45 0 0.55 1;0.45 0 0.55 1"
+              />
+            )}
+          </path>
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+function IntroCard({ recap, t, animated = false }: CardProps & { animated?: boolean }) {
+  return (
+    <Card background={C.burgundy} color={C.cream} backdrop={<OpenBookLines animated={animated} />}>
       <Eyebrow color={C.gold}>{t("story.intro.eyebrow")}</Eyebrow>
       <p style={{ ...display, margin: "110px 0 0", fontSize: 170, lineHeight: 0.9, fontWeight: 600, letterSpacing: "-0.03em" }}>{recap.year}</p>
       <p style={{ ...display, margin: "44px 0 0", fontStyle: "italic", fontSize: 48, lineHeight: 1.12 }}>{t("story.intro.title")}</p>
@@ -189,6 +345,7 @@ function MonthCard({ recap, t, locale }: CardProps) {
   const busiest = recap.months.indexOf(max);
   const narrow = monthNames(locale, "narrow");
   const long = monthNames(locale, "long");
+  const enter = useContext(EnterContext);
   return (
     <Card background={C.navy} color={C.cream}>
       <Eyebrow color={C.gold}>{t("story.month.eyebrow")}</Eyebrow>
@@ -221,6 +378,7 @@ function MonthCard({ recap, t, locale }: CardProps) {
                   fontWeight: i === busiest ? 600 : 400,
                   lineHeight: 1,
                   color: i === busiest ? C.gold : "rgba(254,249,244,0.75)",
+                  ...motion(enter, "fade", 400, 700 + i * 30),
                 }}
               >
                 {n}
@@ -232,6 +390,8 @@ function MonthCard({ recap, t, locale }: CardProps) {
                 height: n === 0 ? 6 : Math.max(14, Math.round((n / max) * 210)),
                 background: i === busiest ? C.gold : "rgba(254,249,244,0.28)",
                 borderRadius: 5,
+                transformOrigin: "bottom",
+                ...motion(enter, "grow", 650, 200 + i * 40),
               }}
             />
             <span style={{ fontSize: 15, color: "rgba(254,249,244,0.7)" }}>{narrow[i]}</span>
@@ -247,6 +407,7 @@ function BookCard({ recap, t, locale }: CardProps) {
   const book = recap.favorite ?? recap.longest;
   const longest = recap.longest && recap.longest.id !== book?.id ? recap.longest : null;
   const rating = book?.rating ?? 0;
+  const enter = useContext(EnterContext);
   return (
     <Card background={C.forest} color={C.cream}>
       <Eyebrow color={C.gold}>{recap.favorite ? t("story.book.eyebrow") : t("card.longest")}</Eyebrow>
@@ -255,6 +416,7 @@ function BookCard({ recap, t, locale }: CardProps) {
           <div
             style={{
               margin: "44px auto 0",
+              ...motion(enter, "rise", 600, 150),
               width: 230,
               height: 340,
               boxSizing: "border-box",
@@ -275,8 +437,11 @@ function BookCard({ recap, t, locale }: CardProps) {
           </div>
           {rating > 0 && (
             <p style={{ margin: "30px 0 0", textAlign: "center", fontSize: 36, letterSpacing: "0.12em", color: C.gold }}>
-              {"★".repeat(rating)}
-              <span style={{ color: "rgba(254,249,244,0.25)" }}>{"★".repeat(5 - rating)}</span>
+              {Array.from({ length: 5 }, (_, i) => (
+                <span key={i} style={{ display: "inline-block", color: i < rating ? C.gold : "rgba(254,249,244,0.25)", ...motion(enter, "pop", 360, 650 + i * 110) }}>
+                  ★
+                </span>
+              ))}
             </p>
           )}
         </>
@@ -295,6 +460,7 @@ function BookCard({ recap, t, locale }: CardProps) {
 const LONG_QUOTE = 200;
 
 function QuoteCard({ recap, t, quote }: CardProps & { quote: RecapQuote }) {
+  const enter = useContext(EnterContext);
   return (
     <Card background={C.paper} color={C.wine}>
       <Eyebrow color={C.ochre}>{t("card.quoteEyebrow")}</Eyebrow>
@@ -311,6 +477,7 @@ function QuoteCard({ recap, t, quote }: CardProps & { quote: RecapQuote }) {
           padding: "44px 34px 32px 40px",
           display: "flex",
           flexDirection: "column",
+          ...motion(enter, "rise", 600, 150),
         }}
       >
         <p
@@ -326,7 +493,7 @@ function QuoteCard({ recap, t, quote }: CardProps & { quote: RecapQuote }) {
             overflow: "hidden",
           }}
         >
-          “{quote.text}”
+          <TypeOut text={`“${quote.text}”`} />
         </p>
         <div style={{ marginTop: "auto", paddingTop: 24, display: "flex", flexDirection: "column", gap: 4 }}>
           <span style={{ ...display, fontSize: 24, fontWeight: 600 }}>{quote.book.title}</span>
@@ -336,7 +503,7 @@ function QuoteCard({ recap, t, quote }: CardProps & { quote: RecapQuote }) {
           </span>
         </div>
       </div>
-      <p style={{ margin: "22px 0 0", fontSize: 20, color: C.mutedInk }}>{t("story.quote.count", { count: recap.quoteCount })}</p>
+      <p style={{ margin: "22px 0 0", fontSize: 20, color: C.mutedInk, ...motion(enter, "fade", 400, 700) }}>{t("story.quote.count", { count: recap.quoteCount })}</p>
       <Footer recap={recap} t={t} />
     </Card>
   );
@@ -345,27 +512,34 @@ function QuoteCard({ recap, t, quote }: CardProps & { quote: RecapQuote }) {
 function FinalCard({ recap, t, locale, nextGoal }: CardProps & { nextGoal: number | null }) {
   const avg = recap.books.length ? Math.round(recap.pages / recap.books.length) : 0;
   const stats = [
-    { value: recap.books.length.toLocaleString(locale), label: t("story.final.books") },
-    { value: recap.pages.toLocaleString(locale), label: t("story.final.pages") },
-    { value: recap.quoteCount.toLocaleString(locale), label: t("story.final.quotes") },
-    { value: avg.toLocaleString(locale), label: t("story.final.avg") },
+    { value: recap.books.length, label: t("story.final.books") },
+    { value: recap.pages, label: t("story.final.pages") },
+    { value: recap.quoteCount, label: t("story.final.quotes") },
+    { value: avg, label: t("story.final.avg") },
   ];
+  const enter = useContext(EnterContext);
   return (
     <Card background={C.wine} color={C.cream}>
+      {/* Önce bu yılın rakamları, altta gelecek yılın hedefi: ikisi ayrı başlıklı */}
       <Eyebrow color={C.gold}>{t("story.final.eyebrow")}</Eyebrow>
-      <p style={{ ...display, margin: "24px 0 0", fontSize: 76, lineHeight: 1.02, fontWeight: 600 }}>
-        {nextGoal ? t("story.final.goal", { year: recap.year + 1, count: nextGoal }) : t("story.final.noGoal", { year: recap.year + 1 })}
-      </p>
-      <p style={{ margin: "22px 0 0", fontSize: 22, lineHeight: 1.5, color: "rgba(254,249,244,0.78)" }}>
-        {nextGoal ? t("story.final.goalBody") : t("story.final.noGoalBody")}
-      </p>
-      <div style={{ marginTop: 44, display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 14 }}>
+      <p style={{ ...display, margin: "24px 0 0", fontSize: 76, lineHeight: 1.02, fontWeight: 600 }}>{t("story.final.title", { year: recap.year })}</p>
+      <div style={{ marginTop: 40, display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 14 }}>
         {stats.map((s) => (
           <div key={s.label} style={{ borderRadius: 20, background: "rgba(254,249,244,0.08)", padding: "20px 22px" }}>
-            <div style={{ ...display, fontSize: 44, fontWeight: 600, lineHeight: 1 }}>{s.value}</div>
+            <div style={{ ...display, fontSize: 44, fontWeight: 600, lineHeight: 1 }}>
+              <CountUp value={s.value} locale={locale} />
+            </div>
             <div style={{ marginTop: 8, fontSize: 17, color: "rgba(254,249,244,0.75)" }}>{s.label}</div>
           </div>
         ))}
+      </div>
+      <div style={{ marginTop: "auto", borderRadius: 20, border: "1px solid rgba(230,187,97,0.45)", padding: "22px 24px", ...motion(enter, "rise", 600, 1100) }}>
+        <p style={{ margin: 0, fontSize: 15, fontWeight: 600, letterSpacing: "0.16em", textTransform: "uppercase", color: C.gold }}>
+          {t("story.final.nextLabel", { year: recap.year + 1 })}
+        </p>
+        <p style={{ ...display, margin: "10px 0 0", fontSize: 30, lineHeight: 1.2 }}>
+          {nextGoal ? t("story.final.goal", { count: nextGoal }) : t("story.final.noGoal")}
+        </p>
       </div>
       <Footer recap={recap} t={t} dark right="myshelfie.space" />
     </Card>
@@ -576,6 +750,7 @@ export function RecapPage() {
 
   return (
     <div className="sf-page">
+      <style>{ENTER_CSS}</style>
       <div className="sf-container">
         <header className="sf-page-header">
           <div>
@@ -629,7 +804,11 @@ export function RecapPage() {
               >
                 {stageWidth > 0 && (
                   <div style={{ width: CARD_W, height: CARD_H, transform: `scale(${scale})`, transformOrigin: "top left" }}>
-                    {current.node}
+                    {/* Giriş kartı ekranda hareketli; paylaşılan görselde durağan */}
+                    {/* key: her kart yeniden takılır, giriş hareketi her kartta çalışır */}
+                    <EnterContext.Provider key={current.key} value>
+                      {current.key === "intro" ? <IntroCard {...props} animated /> : current.node}
+                    </EnterContext.Provider>
                   </div>
                 )}
                 {!isFirst && (

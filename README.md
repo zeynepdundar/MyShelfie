@@ -155,7 +155,7 @@ Each app has its own README with environment variables and deployment notes: [we
 
 ## Credits
 
-Book data and covers come from [Open Library](https://openlibrary.org), with Google Books as a fallback for searches the catalog can't answer. Fonts: Fraunces, Inter and Kalam (Google Fonts, OFL).
+Book data and covers come from [Open Library](https://openlibrary.org), with Google Books as a fallback for searches the catalog can't answer. Fonts: Fraunces, Inter and Kalam (Google Fonts, OFL). Year-recap music: "First Light Particles" by Yoiyami ([OpenGameArt](https://opengameart.org), CC0).
 
 ---
 
