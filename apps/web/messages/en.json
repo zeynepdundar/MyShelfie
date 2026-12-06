@@ -563,6 +563,49 @@
       "months": "Month by month",
       "busiest": "Busiest month:"
     },
-    "statsLabel": "In numbers"
+    "statsLabel": "In numbers",
+    "story": {
+      "subtitle": "Tap through your year. Share a single card or all of them.",
+      "footer": "{year} recap",
+      "prev": "Previous card",
+      "next": "Next card",
+      "mute": "Mute music",
+      "unmute": "Play music",
+      "shareMoment": "Share this moment",
+      "shareAll": "Share all",
+      "position": "Card {current} of {total}: {label}",
+      "intro": {
+        "eyebrow": "Your year. Your pages.",
+        "title": "Every book became part of your story.",
+        "body": "Every page you read, every line you underlined. This year's story is yours.",
+        "cta": "See your recap"
+      },
+      "shelf": {
+        "eyebrow": "This year you finished",
+        "pages": "{pages} pages in all."
+      },
+      "month": {
+        "eyebrow": "Your busiest month",
+        "body": "{count, plural, one {# book finished.} other {# books finished.}}"
+      },
+      "book": {
+        "eyebrow": "Book of the year",
+        "longest": "Your longest journey: {title}, {pages} pages."
+      },
+      "quote": {
+        "count": "{count, plural, one {You kept # quote this year.} other {You kept # quotes this year.}}"
+      },
+      "final": {
+        "eyebrow": "The next page",
+        "goal": "Your {year} goal: {count, plural, one {# book} other {# books}}.",
+        "goalBody": "Your shelf is ready for it.",
+        "noGoal": "What will {year} bring?",
+        "noGoalBody": "Set a reading goal and your shelf will keep count.",
+        "books": "books",
+        "pages": "pages",
+        "quotes": "quotes",
+        "avg": "pages per book"
+      }
+    }
   }
 }

@@ -563,6 +563,49 @@
       "months": "Ay ay",
       "busiest": "En yoğun ay:"
     },
-    "statsLabel": "Rakamlarla"
+    "statsLabel": "Rakamlarla",
+    "story": {
+      "subtitle": "Yılını kart kart gez. İstediğin kartı ya da hepsini paylaş.",
+      "footer": "{year} özeti",
+      "prev": "Önceki kart",
+      "next": "Sonraki kart",
+      "mute": "Müziği kapat",
+      "unmute": "Müziği aç",
+      "shareMoment": "Bu anı paylaş",
+      "shareAll": "Tümünü paylaş",
+      "position": "Kart {current} / {total}: {label}",
+      "intro": {
+        "eyebrow": "Senin yılın. Senin sayfaların.",
+        "title": "Her kitap hikâyenin bir parçası oldu.",
+        "body": "Okuduğun her sayfa, altını çizdiğin her satır. Bu yılın hikâyesi senin.",
+        "cta": "Özetini gör"
+      },
+      "shelf": {
+        "eyebrow": "Bu yıl bitirdiğin",
+        "pages": "Toplam {pages} sayfa."
+      },
+      "month": {
+        "eyebrow": "En verimli ayın",
+        "body": "{count} kitap bitirdin."
+      },
+      "book": {
+        "eyebrow": "Yılın kitabı",
+        "longest": "En uzun yolculuğun: {title}, {pages} sayfa."
+      },
+      "quote": {
+        "count": "Bu yıl {count} alıntı biriktirdin."
+      },
+      "final": {
+        "eyebrow": "Sıradaki sayfa",
+        "goal": "{year} hedefin: {count} kitap.",
+        "goalBody": "Rafın hazır.",
+        "noGoal": "{year} seni neler bekliyor?",
+        "noGoalBody": "Bir okuma hedefi koy, rafın saysın.",
+        "books": "kitap",
+        "pages": "sayfa",
+        "quotes": "alıntı",
+        "avg": "kitap başına sayfa"
+      }
+    }
   }
 }
