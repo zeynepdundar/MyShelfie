@@ -61,9 +61,6 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
         </p>
       </div>
 
-      {/* Yıl sonu özeti girişi (1 Aralık – 15 Ocak) */}
-      <RecapEntry onNavigate={onNavigate} />
-
       <nav className="mb-6 flex flex-col gap-1">
         {views.map((view) => {
           const isActive = withoutLocale === view.path;
@@ -96,6 +93,10 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
           );
         })}
       </nav>
+
+      {/* Yıl sonu özeti girişi (1 Aralık – 15 Ocak): menünün altında, belirdiğinde
+          menü öğeleri yerinden kaymaz */}
+      <RecapEntry onNavigate={onNavigate} />
 
       <UserMenu onNavigate={onNavigate} />
 

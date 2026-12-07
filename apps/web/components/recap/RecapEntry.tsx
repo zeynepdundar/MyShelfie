@@ -12,7 +12,7 @@ import { buildRecap, recapSeasonYear } from "@/lib/recap";
 const dismissKey = (year: number) => `myshelfie.recapDismissed.${year}`;
 
 /**
- * Sol menüde, logonun altında yıl sonu özeti girişi (1 Aralık – 15 Ocak).
+ * Sol menüde, menü öğelerinin altında yıl sonu özeti girişi (1 Aralık – 15 Ocak).
  * Kapatılınca o yıl için bir daha çıkmaz; özet İstatistik'ten açılmaya devam eder.
  */
 export function RecapEntry({ onNavigate }: { onNavigate?: () => void }) {
@@ -48,7 +48,7 @@ export function RecapEntry({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     /* Ağaç üstte ortada, yazılar altında ortalı */
-    <div className="relative mb-8 flex flex-col items-center gap-3 rounded-[18px] border-[1.5px] border-[rgba(214,172,96,0.75)] bg-[rgba(43,14,24,0.28)] px-4 pb-4 pt-5 text-center">
+    <div className="relative mb-6 flex flex-col items-center gap-3 rounded-[18px] border-[1.5px] border-[rgba(214,172,96,0.75)] bg-[rgba(223,209,174,0.08)] px-4 pb-4 pt-5 text-center">
       <BookTree className="h-[64px] w-[64px]" />
       <div className="flex min-w-0 flex-col items-center gap-1">
         <span className="font-display text-[17px] font-semibold leading-tight text-white">
