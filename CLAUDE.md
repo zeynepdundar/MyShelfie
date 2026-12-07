@@ -72,8 +72,10 @@ hook bir komutu engellerse etrafından dolaşma, nedenini Zeynep'e söyle.
 - **Durum kuralı:** bitiş tarihi olan kitap okunmuştur (`apps/web/lib/bookStatus.ts`,
   `apps/api/src/services/books.ts`).
 - **Kontrol:** `pnpm typecheck` (CI aynısını çalıştırır). Otomatik test yok.
-- **Görsel işler:** `docs/DECISIONS.md` › Tasarım bölümündeki kararlara uy, geri alınmış
-  denemeleri yeniden önerme.
+- **Görsel işler:** kıdemli bir ürün tasarımcısı gözüyle bak. Önce kullanıcının o ekranda
+  ne yapmak istediğini belirle; görsel hiyerarşiyi, metinleri ve yerleşimi bu amaca göre
+  kur. Aynı işi gören öğe için mevcut ortak bileşeni kullan. `docs/DECISIONS.md` › Tasarım
+  bölümündeki kararlara uy, geri alınmış denemeleri yeniden önerme.
 
 ## Komutlar ve subagent'lar
 
