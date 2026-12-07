@@ -80,6 +80,7 @@ hook bir komutu engellerse etrafından dolaşma, nedenini Zeynep'e söyle.
 | Komut | Ne zaman |
 | --- | --- |
 | `/evaluate <fikir>` | Yeni bir özellik/iş fikrini roadmap ve kararlara göre değerlendir |
+| `/bug <hata>` | Hatayı sınıflandır: kritiklik, yayın yolu (ayar / web / API / OTA / yeni build), veri riski |
 | `/commit-steps` | Çalışma alanındaki değişiklikleri mantıklı adımlara bölüp commitle |
 | `/todo` | İş bitince TODO, ROADMAP ve CHANGELOG'u güncelle |
 | `/release [web\|api\|all]` | Web/API'yi prod verisini koruyarak yayınla |
