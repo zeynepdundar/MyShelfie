@@ -61,10 +61,18 @@ Claude outputs/
 
 # Yapay zekâ araçlarının yerel rehber dosyaları (ör. Prisma agent skills)
 .agents/
-.claude/
+# .claude/ repoda: proje komutları, subagent'lar ve prod koruma hook'u. Kişisel ayarlar hariç.
+.claude/settings.local.json
+# Dışarıdan kurulan Prisma agent skill'leri (skills-lock.json ile yönetilir)
+apps/api/.claude/
 .windsurf/
 .cursor/
 skills-lock.json
 
 # Python önbelleği (store-assets/compose.py)
 __pycache__/
+
+# Ürün planı ve pazarlama: yalnızca yerelde (repo herkese açık)
+docs/TODO.md
+docs/ROADMAP.md
+marketing/
