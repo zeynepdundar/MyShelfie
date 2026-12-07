@@ -11,6 +11,7 @@ import { QuoteCard } from "@/components/QuoteCard";
 import { openQuoteActions } from "@/lib/quoteActions";
 import { SectionTitle } from "@/components/SectionTitle";
 import { DateField } from "@/components/DateField";
+import { Field } from "@/components/Field";
 import { EmptyState } from "@/components/States";
 import { Txt } from "@/components/Txt";
 import { useI18n } from "@/i18n";
@@ -103,6 +104,9 @@ export default function BookDetail() {
 
       <ScrollView
         contentContainerStyle={[styles.content, { paddingTop: insets.top + 56, paddingBottom: insets.bottom + 32 }]}
+        // Not yazarken klavye alanın üstüne binmesin; dokunuşlar düğmelere geçsin
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
       >
         <View style={styles.hero}>
           <BookCover uri={book.coverUrl} title={book.title} width={120} />
@@ -200,14 +204,7 @@ export default function BookDetail() {
           )}
         </Glass>
 
-        {book.notes ? (
-          <Glass style={styles.card}>
-            <Txt variant="label" style={styles.muted}>
-              {t("book.notes")}
-            </Txt>
-            <Txt variant="body">{book.notes}</Txt>
-          </Glass>
-        ) : null}
+        <BookNotes notes={book.notes} saving={saving} onSave={(notes) => patch({ notes })} />
 
         <View style={styles.section}>
           <SectionTitle title={t("book.quotes")} meta={quotes.length ? String(quotes.length) : undefined} />
@@ -240,6 +237,61 @@ export default function BookDetail() {
   );
 }
 
+/**
+ * Kitabın notu (web › BookPanel'deki "Notlar" ile aynı alan; Goodreads yorumu
+ * da buraya gelir). Dokununca düzenlenir; boş kaydedilirse not silinir.
+ */
+function BookNotes({ notes, saving, onSave }: { notes?: string; saving: boolean; onSave: (notes: string | null) => Promise<void> }) {
+  const { t } = useI18n();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(notes ?? "");
+
+  const start = () => {
+    setDraft(notes ?? "");
+    setEditing(true);
+  };
+  const save = async () => {
+    await onSave(draft.trim() || null);
+    setEditing(false);
+  };
+
+  if (editing) {
+    return (
+      <Glass style={styles.card}>
+        <Field
+          label={t("book.notes")}
+          value={draft}
+          onChangeText={setDraft}
+          placeholder={t("book.notesPlaceholder")}
+          multiline
+          autoFocus
+          maxLength={10_000}
+        />
+        <View style={styles.noteActions}>
+          <Button title={t("common.cancel")} variant="secondary" compact onPress={() => setEditing(false)} disabled={saving} />
+          <Button title={t("common.save")} compact onPress={() => void save()} loading={saving} />
+        </View>
+      </Glass>
+    );
+  }
+
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={notes ? t("book.editNote") : t("book.addNote")} onPress={start}>
+      {({ pressed }) => (
+        <Glass style={[styles.card, pressed && styles.pressed]}>
+          <View style={styles.noteHead}>
+            <Txt variant="label" style={styles.muted}>
+              {t("book.notes")}
+            </Txt>
+            <Ionicons name={notes ? "create-outline" : "add"} size={18} color={colors.textMuted} />
+          </View>
+          {notes ? <Txt variant="body">{notes}</Txt> : <Txt variant="caption">{t("book.addNote")}</Txt>}
+        </Glass>
+      )}
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, gap: 18 },
   headerActions: { flexDirection: "row", alignItems: "center", gap: 18, paddingHorizontal: 4 },
@@ -262,4 +314,7 @@ const styles = StyleSheet.create({
   ratingRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   stars: { flexDirection: "row", gap: 6 },
   section: { gap: 12 },
+  noteHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  noteActions: { flexDirection: "row", justifyContent: "flex-end", gap: 10 },
+  pressed: { opacity: 0.7 },
 });
