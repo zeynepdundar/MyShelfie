@@ -65,3 +65,6 @@ Claude outputs/
 .windsurf/
 .cursor/
 skills-lock.json
+
+# Python önbelleği (store-assets/compose.py)
+__pycache__/
