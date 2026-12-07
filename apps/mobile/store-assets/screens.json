@@ -1,41 +1,30 @@
 [
   {
-    "src": "raw/recap-clean.png",
-    "out": "01-recap.png",
+    "src": "raw/recap-shelf.png",
+    "out": "new-recap.png",
     "line1": "Your year",
     "line2": "in books.",
-    "sub": "Your shelf, your quote, your numbers.",
-    "crop": [
-      34,
-      38,
-      800,
-      1703
-    ]
+    "sub": "Tap through your reading year, card by card."
   },
   {
-    "src": "raw/stats-clean.png",
-    "out": "02-stats.png",
-    "line1": "Every month,",
-    "line2": "counted.",
-    "sub": "Books, pages and your busiest month.",
-    "crop": [
-      34,
-      38,
-      800,
-      1703
-    ]
+    "src": "raw/recap-quote.png",
+    "out": "new-quote-card.png",
+    "line1": "Your quote",
+    "line2": "of the year.",
+    "sub": "Handwritten and ready to share."
   },
   {
-    "src": "raw/goal-clean.png",
-    "out": "03-goal.png",
-    "line1": "Set a goal.",
-    "line2": "Keep reading.",
-    "sub": "A yearly book goal and weekly reading days.",
-    "crop": [
-      34,
-      38,
-      800,
-      1703
-    ]
+    "src": "raw/add-book.png",
+    "out": "new-search.png",
+    "line1": "Find any book",
+    "line2": "in seconds.",
+    "sub": "Search by title, author or ISBN."
+  },
+  {
+    "src": "raw/import.png",
+    "out": "new-import.png",
+    "line1": "Bring your",
+    "line2": "library along.",
+    "sub": "Import your list from another reading app."
   }
 ]
