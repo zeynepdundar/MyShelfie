@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -32,7 +32,7 @@ const DEFAULT_WEEKLY = 3;
  * Aralık'ta gelecek yılın hedefi de kurulabilir (yıl seçici: bu yıl / gelecek yıl).
  */
 export default function Goal() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   /** Tekil/çoğul: count 1 ise "<key>One" anahtarı (TR'de ikisi aynı metin). */
   const tp = (key: string, count: number, params: Record<string, string | number> = {}) =>
     t((count === 1 ? `${key}One` : key) as MessageKey, { count, ...params });
@@ -78,6 +78,15 @@ export default function Goal() {
   const todayKey = dayKey(new Date());
   const doneThisWeek = week.filter((d) => days.has(dayKey(d))).length;
   const streak = weekly ? weekStreak(days, weekly) : 0;
+  const weekDone = weekly !== null && doneThisWeek >= weekly;
+
+  /** Gelecek bir güne dokununca kısa açıklama (ileri tarih işaretlenemez). */
+  const [futureNote, setFutureNote] = useState<string | null>(null);
+  useEffect(() => {
+    if (!futureNote) return;
+    const timer = setTimeout(() => setFutureNote(null), 2800);
+    return () => clearTimeout(timer);
+  }, [futureNote]);
 
   const openEditor = () => {
     setDraftTarget(target ?? DEFAULT_TARGET);
@@ -239,7 +248,10 @@ export default function Goal() {
                   <Txt style={styles.weekCount}>{doneThisWeek}</Txt> / {tp("goal.daysPerWeek", weekly)}
                 </Txt>
               </View>
-              <Txt variant="caption">{t("goal.tapHint")}</Txt>
+              {/* Günler bir plan değil, yoklama: okudukça işaretlenir */}
+              <Txt variant="caption" style={weekDone ? styles.weekDone : undefined}>
+                {weekDone ? t("goal.weekDone") : tp("goal.tapHint", weekly)}
+              </Txt>
 
               <View style={styles.days}>
                 {week.map((date, i) => {
@@ -250,8 +262,11 @@ export default function Goal() {
                   return (
                     <Pressable
                       key={key}
-                      disabled={isFuture}
-                      onPress={() => onToggle(key)}
+                      onPress={() =>
+                        isFuture
+                          ? setFutureNote(t("goal.futureDay", { day: date.toLocaleDateString(locale, { weekday: "long" }) }))
+                          : onToggle(key)
+                      }
                       accessibilityRole="button"
                       accessibilityState={{ selected: on, disabled: isFuture }}
                       accessibilityLabel={`${t(DAY_LABELS[i])}${on ? `, ${t("goal.read")}` : ""}`}
@@ -267,6 +282,12 @@ export default function Goal() {
                   );
                 })}
               </View>
+
+              {futureNote ? (
+                <Txt variant="caption" accessibilityLiveRegion="polite" style={styles.futureNote}>
+                  {futureNote}
+                </Txt>
+              ) : null}
 
               {streak > 1 && (
                 <View style={styles.streak}>
@@ -382,6 +403,8 @@ const styles = StyleSheet.create({
   dayOn: { backgroundColor: colors.burgundy, borderColor: colors.burgundy },
   dayToday: { borderColor: colors.yellow400, borderWidth: 1.5 },
   dayFuture: { opacity: 0.45 },
+  futureNote: { marginTop: 10, textAlign: "center" },
+  weekDone: { color: colors.accentInk, fontFamily: fonts.sansSemiBold },
   dayLabel: { fontFamily: fonts.sansSemiBold, fontSize: 11, color: colors.textMuted },
   dayLabelOn: { color: colors.textOnDark },
   dayDot: { fontSize: 16, lineHeight: 16, color: colors.textFaint },
