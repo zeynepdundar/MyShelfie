@@ -94,19 +94,24 @@ export function MyChart({ year }: { year: number }) {
       {/* Eksen anahtarı: hangi eksenin neyi gösterdiği grafiğin hemen üstünde,
           ilgili kenara hizalı ve serinin rengiyle. */}
       <div className="mb-3 flex items-start justify-between gap-4 text-xs">
-        <div className="flex items-center gap-2">
+        <div className="flex items-start gap-2 sm:items-center">
           <span
             aria-hidden
-            className="h-3 w-3 rounded-[3px]"
+            className="mt-0.5 h-3 w-3 shrink-0 rounded-[3px] sm:mt-0"
             style={{ backgroundColor: BOOKS_COLOR }}
           />
-          <span className="font-medium text-foreground">{t("booksSeries")}</span>
-          <span className="text-muted-foreground">· {t("leftAxis")}</span>
+          {/* Telefonda seri adı üstte, eksen notu altta; sm ve üstünde tek satır */}
+          <span className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
+            <span className="font-medium text-foreground">{t("booksSeries")}</span>
+            <span className="text-muted-foreground"><span className="hidden sm:inline">· </span>{t("leftAxis")}</span>
+          </span>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-muted-foreground">{t("rightAxis")} ·</span>
-          <span className="font-medium text-foreground">{t("pagesSeries")}</span>
-          <span aria-hidden className="relative flex h-3 w-5 items-center">
+        <div className="flex items-start gap-2 sm:items-center">
+          <span className="flex flex-col items-end text-right sm:flex-row sm:items-center sm:gap-2">
+            <span className="order-2 text-muted-foreground sm:order-none">{t("rightAxis")}<span className="hidden sm:inline"> ·</span></span>
+            <span className="font-medium text-foreground">{t("pagesSeries")}</span>
+          </span>
+          <span aria-hidden className="relative mt-0.5 flex h-3 w-5 shrink-0 items-center sm:mt-0">
             <span
               className="h-0.5 w-full rounded-full"
               style={{ backgroundColor: PAGES_COLOR }}

@@ -194,7 +194,9 @@ export function LibraryPage() {
   return (
     <div className="sf-page">
       <div className="sf-container">
-        <header className="sf-page-header">
+        {/* 768–1023px: yan menü açıkken başlık ve iki düğme yan yana sığmıyor;
+            bu aralıkta alt alta, lg ve üstünde yine tek satır */}
+        <header className="sf-page-header md:flex-col md:items-start lg:flex-row lg:items-end">
           <div>
             <h1 className="sf-title-page">{t("title")}</h1>
             <p className="sf-page-header-sub">{t("subtitle")}</p>
@@ -244,6 +246,7 @@ export function LibraryPage() {
         {/* Okuduklarım — başlık dışarıda, tablo cam kartın içinde */}
         <section className="min-w-0">
           <SectionHeader
+            className="md:flex-col md:items-start lg:flex-row lg:items-end"
             title={t("reading.title")}
             description={t("reading.hint")}
             action={
@@ -301,7 +304,7 @@ export function LibraryPage() {
           ) : (
             <GlassCard>
               <div className="space-y-3">
-                <div className="hidden items-center gap-4 px-4 pb-2 md:grid md:grid-cols-[auto_minmax(0,1.5fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_10.5rem_auto]">
+                <div className="hidden items-center gap-4 px-4 pb-2 lg:grid lg:grid-cols-[auto_minmax(0,1.5fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_10.5rem_auto]">
                   <div className="sf-label">{t("columns.cover")}</div>
                   <div className="sf-label">{t("columns.title")}</div>
                   <div className="sf-label">{t("columns.pages")}</div>
@@ -319,21 +322,24 @@ export function LibraryPage() {
                   return (
                     <div
                       key={book.id}
-                      className="grid cursor-pointer gap-4 border-b border-hairline px-4 py-4 transition-colors last:border-b-0 hover:bg-control md:grid-cols-[auto_minmax(0,1.5fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_10.5rem_auto] md:items-center"
+                      className="grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 border-b border-hairline px-4 py-4 transition-colors last:border-b-0 hover:bg-control lg:gap-4 lg:grid-cols-[auto_minmax(0,1.5fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_10.5rem_auto] lg:items-center"
                       onClick={(event) => {
                         // Satırdaki butonlar (yıldız, okundu, kalp) kendi işini yapar
                         if ((event.target as HTMLElement).closest("button, a, input")) return;
                         openBook(book.id);
                       }}
                     >
-                      <div className="flex items-center gap-4">
+                      {/* Telefonda: üstte kapak + bilgiler (tüm satır), altta durum ve kalp
+                          yan yana. Sayfa/tarih sütunları yalnızca lg ve üstünde
+                          (768–1023px'te yan menüyle birlikte tabloya yer kalmıyor). */}
+                      <div className="col-span-2 flex min-w-0 items-center gap-4 lg:col-span-1">
                         <BookCover
                           src={coverUrl}
                           alt={t("coverAlt", { title: book.title })}
                           size="sm"
                         />
 
-                        <div className="min-w-0 md:hidden">
+                        <div className="min-w-0 lg:hidden">
                           <button
                             type="button"
                             onClick={() => openBook(book.id)}
@@ -344,8 +350,7 @@ export function LibraryPage() {
                           <p className="sf-body truncate">{book.author}</p>
                           <p className="sf-meta truncate">
                             {book.pages} {t("columns.pages")} ·{" "}
-                            {(formatDate(book.startDate, locale) ?? "-")}
-                          </p>
+                            {(formatDate(book.startDate, locale) ?? "-")}                          </p>
                           {isBookFinished(book) && (
                             <StarRating
                               className="-ml-0.5 mt-1"
@@ -356,7 +361,7 @@ export function LibraryPage() {
                         </div>
                       </div>
 
-                      <div className="hidden min-w-0 md:block">
+                      <div className="hidden min-w-0 lg:block">
                         <button
                           type="button"
                           onClick={() => openBook(book.id)}
@@ -375,11 +380,11 @@ export function LibraryPage() {
                         )}
                       </div>
 
-                      <div className="sf-muted">{book.pages}</div>
+                      <div className="sf-muted hidden lg:block">{book.pages}</div>
 
-                      <div className="sf-muted">{(formatDate(book.startDate, locale) ?? "-")}</div>
+                      <div className="sf-muted hidden lg:block">{(formatDate(book.startDate, locale) ?? "-")}</div>
 
-                      <div className="sf-muted">
+                      <div className="sf-muted hidden lg:block">
                         {isBookFinished(book)
                           ? (formatDate(book.endDate || book.dateRead, locale) ?? "-")
                           : "-"}
@@ -387,7 +392,7 @@ export function LibraryPage() {
 
                       {/* Durum sütunu sabit genişlikte (10.5rem): rozet ve buton aynı
                           genişlikte, satırlar arasında sütunlar kaymaz */}
-                      <div className="flex items-center">
+                      <div className="flex max-w-[16rem] items-center lg:max-w-none">
                         {isBookFinished(book) ? (
                           <span className="sf-chip-success w-full justify-center py-1.5">
                             <span className="h-2 w-2 rounded-full bg-current" />

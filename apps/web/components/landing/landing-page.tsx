@@ -77,7 +77,7 @@ export function LandingPage({ onGetStarted, onSignIn, starting = false }: Landin
       {/* --- İlk ekran ------------------------------------------------------ */}
       <section
         aria-labelledby="landing-heading"
-        className="relative mx-auto grid w-full max-w-7xl items-center gap-12 px-6 pb-20 pt-10 sm:px-10 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:px-16 lg:pb-28 lg:pt-16"
+        className="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-6 pb-20 pt-10 sm:px-10 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:px-16 lg:pb-28 lg:pt-16"
       >
         <div className="max-w-xl">
           <p className="mb-6 text-xs font-semibold uppercase tracking-[0.2em] text-accent-ink">
@@ -135,7 +135,7 @@ export function LandingPage({ onGetStarted, onSignIn, starting = false }: Landin
         {/* --- Üç temel fayda ----------------------------------------------- */}
         <section
           aria-label={t("benefits.label")}
-          className="mx-auto grid w-full max-w-7xl gap-4 px-6 pb-8 pt-16 sm:px-10 md:grid-cols-3 lg:px-16 lg:pt-20"
+          className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-4 px-6 pb-8 pt-16 sm:px-10 md:grid-cols-3 lg:px-16 lg:pt-20"
         >
           {(
             [
@@ -303,7 +303,7 @@ function FeatureRow({
   reverse?: boolean;
 }) {
   return (
-    <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
+    <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-20">
       <div className={cn("max-w-md", reverse && "lg:order-2 lg:justify-self-start")}>
         <span className="font-display text-5xl font-light italic text-accent-ink/70">
           {String(index).padStart(2, "0")}

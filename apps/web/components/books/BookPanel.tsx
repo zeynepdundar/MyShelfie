@@ -195,7 +195,7 @@ function BookPanelBody({ book, books, onClose }: { book: Book; books: Book[]; on
   return (
     <>
       {/* Başlık */}
-      <div className="flex items-start gap-4 border-b border-hairline px-6 py-5">
+      <div className="flex items-start gap-4 border-b border-hairline px-4 py-5 sm:px-6">
         <BookCover src={book.coverUrl} alt="" size="sm" />
         <div className="min-w-0 flex-1">
           <Dialog.Title className="font-display text-xl font-semibold leading-snug text-ink">{book.title}</Dialog.Title>
@@ -207,7 +207,7 @@ function BookPanelBody({ book, books, onClose }: { book: Book; books: Book[]; on
         </Dialog.Close>
       </div>
 
-      <div className="flex-1 space-y-8 overflow-y-auto px-6 py-6">
+      <div className="flex-1 space-y-8 overflow-y-auto px-4 py-6 sm:px-6">
         {/* Alıntılar */}
         <section aria-labelledby="panel-quotes" className="space-y-3">
           <div className="flex items-center justify-between gap-3">
@@ -302,14 +302,15 @@ function BookPanelBody({ book, books, onClose }: { book: Book; books: Book[]; on
             {t("reading")}
           </h3>
 
-          <div className="sf-segmented" role="group" aria-label={t("status")}>
+          {/* Telefonda üç durum tek satıra sığsın: eşit genişlikte, kaydırmasız */}
+          <div className="sf-segmented flex w-full flex-nowrap sm:inline-flex sm:w-auto sm:flex-wrap" role="group" aria-label={t("status")}>
             {STATUSES.map((status) => (
               <button
                 key={status}
                 type="button"
                 aria-pressed={draft.status === status}
                 onClick={() => changeStatus(status)}
-                className="sf-segmented-item"
+                className="sf-segmented-item min-w-0 flex-1 justify-center whitespace-nowrap px-1.5 text-[13px] sm:flex-none sm:px-3.5 sm:text-sm"
               >
                 {statusT(status)}
               </button>
@@ -461,7 +462,7 @@ function BookPanelBody({ book, books, onClose }: { book: Book; books: Book[]; on
       {/* Kaydet: yalnızca kaydedilmemiş değişiklik (ya da hata / "Kaydedildi") varken
           görünür. Hep duran soluk bir düğme bozuk/takılı gibi algılanıyordu. */}
       {(dirty || error || savedNote) && (
-      <div className="flex items-center justify-between gap-3 border-t border-hairline bg-[var(--sf-ivory)] px-6 py-4 animate-in fade-in-0 slide-in-from-bottom-2">
+      <div className="flex items-center justify-between gap-3 border-t border-hairline bg-[var(--sf-ivory)] px-4 py-4 sm:px-6 animate-in fade-in-0 slide-in-from-bottom-2">
         <p className="min-w-0 text-sm" role="status" aria-live="polite">
           {error ? (
             <span className="font-medium text-destructive">{error}</span>
