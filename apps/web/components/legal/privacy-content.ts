@@ -60,6 +60,10 @@ const tr: PrivacyContent = {
           text: "Kitap eklerken yazdığın arama metni, MyShelfie'nin Open Library verisinden oluşturulan kendi kitap kataloğunda aranır. Katalogda sonuç bulunamazsa arama metni Google Books'a da gönderilebilir. MyShelfie bu aramaları saklamaz.",
         },
         {
+          term: "Kullanım bilgisi",
+          text: "Hangi uygulamadan (web ya da iOS) kaydolduğun, kaydolurken hangi bağlantıdan geldiğin (örneğin Instagram'daki MyShelfie linki ya da seni yönlendiren site) ve her uygulamayı en son hangi gün kullandığın. Hangi sayfaları açtığın ya da neye dokunduğun kaydedilmez.",
+        },
+        {
           term: "Teknik kayıtlar",
           text: "Uygulamayı sunan barındırma (hosting) sağlayıcısı ve Google, güvenlik ve hizmetin işletilmesi için IP adresi, tarayıcı bilgisi ve istek zamanı gibi standart sunucu kayıtları tutabilir.",
         },
@@ -76,6 +80,10 @@ const tr: PrivacyContent = {
         {
           term: "Güvenlik",
           text: "Kötüye kullanımı önlemek ve hizmeti güvenli tutmak için. Hukuki sebep: meşru menfaat (KVKK m.5/2-f, GDPR m.6/1-f).",
+        },
+        {
+          term: "Uygulamayı geliştirmek",
+          text: "Kullanım bilgisi, insanların MyShelfie'yi hangi platformda kullandığını ve nereden duyduğunu toplu olarak görmek için kullanılır (ör. hangi platforma öncelik vereceğimize karar vermek). Hukuki sebep: meşru menfaat (KVKK m.5/2-f, GDPR m.6/1-f).",
         },
       ],
       after: [
@@ -123,15 +131,19 @@ const tr: PrivacyContent = {
       id: "cookies",
       title: "Çerezler ve tarayıcı depolaması",
       paragraphs: [
-        "MyShelfie yalnızca uygulamanın çalışması için zorunlu olanları kullanır:",
+        "MyShelfie tarayıcında yalnızca şunları tutar:",
       ],
       items: [
         { term: "Dil tercihi", text: "Seçtiğin dili hatırlayan bir çerez (NEXT_LOCALE)." },
         { term: "Oturum", text: "Firebase'in giriş durumunu hatırlamak için tarayıcında tuttuğu bilgi." },
         { term: "Geçici bilgi", text: "Hesap silindikten sonra onay mesajını göstermek için bir kez kullanılan oturum depolaması." },
+        {
+          term: "Geldiğin bağlantı",
+          text: "Siteye ilk girdiğinde hangi bağlantıdan geldiğin (ör. \"instagram\" ya da yönlendiren sitenin adı), kaydolana kadar tarayıcının yerel depolamasında (localStorage) tutulur ve hesap açılırken bir kez gönderilir.",
+        },
       ],
       after: [
-        "Analiz, reklam ya da takip çerezi kullanmıyoruz; bu yüzden çerez onayı istemiyoruz.",
+        "Reklam, üçüncü taraf analiz ya da takip çerezi kullanmıyoruz.",
       ],
     },
     {
@@ -200,6 +212,10 @@ const en: PrivacyContent = {
           text: "When you add a book, the search text you type is looked up in MyShelfie's own book catalog, built from Open Library data. If the catalog has no match, the search text may also be sent to Google Books. MyShelfie doesn't store these searches.",
         },
         {
+          term: "Usage information",
+          text: "Which app you signed up from (web or iOS), which link brought you there when you signed up (for example MyShelfie's Instagram link or the site that referred you), and the last day you used each app. The pages you open and what you tap are not recorded.",
+        },
+        {
           term: "Technical logs",
           text: "The hosting provider that serves the app and Google may keep standard server logs, such as IP address, browser information and request time, for security and operating the service.",
         },
@@ -216,6 +232,10 @@ const en: PrivacyContent = {
         {
           term: "Security",
           text: "To prevent abuse and keep the service secure. Legal basis: legitimate interests (KVKK Art. 5/2-f, GDPR Art. 6(1)(f)).",
+        },
+        {
+          term: "Improving the app",
+          text: "Usage information is used to see, in aggregate, which platforms people use MyShelfie on and how they heard about it (for example, to decide which platform to focus on). Legal basis: legitimate interests (KVKK Art. 5/2-f, GDPR Art. 6(1)(f)).",
         },
       ],
       after: ["We don't use your data for marketing, advertising or profiling."],
@@ -257,15 +277,17 @@ const en: PrivacyContent = {
     {
       id: "cookies",
       title: "Cookies and browser storage",
-      paragraphs: ["MyShelfie only uses what the app needs to work:"],
+      paragraphs: ["MyShelfie keeps only these in your browser:"],
       items: [
         { term: "Language", text: "A cookie that remembers your language (NEXT_LOCALE)." },
         { term: "Session", text: "Information Firebase keeps in your browser to remember that you're signed in." },
         { term: "Temporary", text: "Session storage used once to show a confirmation after you delete your account." },
+        {
+          term: "Where you came from",
+          text: "The link that first brought you to the site (for example \"instagram\" or the referring site's name) is kept in your browser's local storage (localStorage) until you sign up, and sent once when your account is created.",
+        },
       ],
-      after: [
-        "We don't use analytics, advertising or tracking cookies, so we don't ask for cookie consent.",
-      ],
+      after: ["We don't use advertising, third-party analytics or tracking cookies."],
     },
     {
       id: "rights",
