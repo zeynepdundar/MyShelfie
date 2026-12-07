@@ -289,6 +289,27 @@ const bookKey = (title: string, author: string) => `${keyText(title)}|${keyText(
 
 // ------------------------------------------------------------------- ana iş
 
+/**
+ * Goodreads yorumları ("My Review") HTML olarak gelir: <br/> satır sonuna
+ * çevrilir, diğer etiketler (<i>, <b>, <a>…) atılır, temel karakter
+ * kodları (&amp; vb.) çözülür. Diğer biçimlerdeki notlara dokunulmaz.
+ */
+export function reviewToText(html: string): string {
+  return html
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/p>\s*<p[^>]*>/gi, "\n\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 export function buildImport(text: string, existing: Pick<Book, "title" | "author" | "isbn">[]): ImportPreview {
   const rows = parseCsv(text);
   if (rows.length < 2) throw new CsvFormatError("empty");
@@ -301,6 +322,10 @@ export function buildImport(text: string, existing: Pick<Book, "title" | "author
   const seenIsbn = new Set(existing.map((b) => b.isbn).filter(Boolean) as string[]);
 
   const format = detectFormat(normalized);
+  const notesOf = (row: string[]) => {
+    const notes = clean(get(row, "notes"));
+    return format === "goodreads" ? reviewToText(notes) : notes;
+  };
   const books: ImportBook[] = [];
   const problems: RowProblem[] = [];
   let duplicates = 0;
@@ -365,7 +390,7 @@ export function buildImport(text: string, existing: Pick<Book, "title" | "author
       ...(isbn && { isbn }),
       ...(toInt(get(row, "year"), 0, 3000) !== undefined && { publishedYear: toInt(get(row, "year"), 0, 3000) }),
       ...(rating && { rating }),
-      ...(clean(get(row, "notes")) && { notes: clean(get(row, "notes")).slice(0, 10_000) }),
+      ...(notesOf(row) && { notes: notesOf(row).slice(0, 10_000) }),
       ...(!wantToRead && startDate && { startDate }),
       ...(endDate && { endDate }),
       ...(dateAdded && { dateAdded }),
