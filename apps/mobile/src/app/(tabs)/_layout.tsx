@@ -1,4 +1,5 @@
 import { Tabs } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AccountTabIcon, GoalTabIcon, LibraryTabIcon, TreasuresTabIcon } from "@/components/TabIcons";
 import { useI18n } from "@/i18n";
@@ -6,12 +7,15 @@ import { colors, fonts } from "@/theme";
 
 export default function TabsLayout() {
   const { t } = useI18n();
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        sceneStyle: { backgroundColor: "transparent" },
+        /* Sahne status bar'ın altından başlar: kaydırılan içerik saat ve pilin
+           altına girmesin. Üstteki şeritte krem zemin (Backdrop) sabit kalır. */
+        sceneStyle: { backgroundColor: "transparent", paddingTop: insets.top },
         tabBarActiveTintColor: colors.yellow400,
         tabBarInactiveTintColor: colors.textOnDarkMuted,
         tabBarLabelStyle: { fontFamily: fonts.sansMedium, fontSize: 11 },

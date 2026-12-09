@@ -103,7 +103,7 @@ export default function Account() {
     <ScrollView
       contentContainerStyle={[
         styles.content,
-        { paddingTop: insets.top + 12, paddingBottom: insets.bottom + TAB_BAR_SPACE },
+        { paddingTop: 12, paddingBottom: insets.bottom + TAB_BAR_SPACE },
       ]}
     >
       <View style={styles.head}>

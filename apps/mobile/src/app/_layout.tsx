@@ -122,7 +122,17 @@ function RootNavigator() {
 
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="book/[id]" options={{ headerShown: true, title: "" }} />
+        {/* Opak krem başlık: kaydırılan içerik saat ve geri düğmesinin altına girmesin */}
+        <Stack.Screen
+          name="book/[id]"
+          options={{
+            headerShown: true,
+            title: "",
+            headerTransparent: false,
+            headerStyle: { backgroundColor: colors.background },
+            headerShadowVisible: false,
+          }}
+        />
         <Stack.Screen name="add-book" options={modal} />
         <Stack.Screen name="add-quote" options={modal} />
         {/* Tam modal: içeriğe göre yükselen alt sayfada (formSheet) açılan takvim

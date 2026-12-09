@@ -44,7 +44,7 @@ export default function Library() {
   ];
 
   const header = (
-    <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+    <View style={[styles.header, { paddingTop: 12 }]}>
       <View style={styles.titleRow}>
         <View style={styles.titleBlock}>
           <Txt variant="eyebrow">MYSHELFIE</Txt>

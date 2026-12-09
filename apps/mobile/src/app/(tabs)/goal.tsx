@@ -124,7 +124,7 @@ export default function Goal() {
     <ScrollView
       contentContainerStyle={[
         styles.content,
-        { paddingTop: insets.top + 12, paddingBottom: insets.bottom + TAB_BAR_SPACE },
+        { paddingTop: 12, paddingBottom: insets.bottom + TAB_BAR_SPACE },
       ]}
       refreshControl={<RefreshControl refreshing={false} onRefresh={() => void reload()} tintColor={colors.accentInk} />}
     >

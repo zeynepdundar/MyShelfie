@@ -33,7 +33,7 @@ export default function BookDetail() {
 
   if (!book) {
     return (
-      <View style={[styles.content, { paddingTop: insets.top + 64 }]}>
+      <View style={[styles.content, { paddingTop: 24 }]}>
         <EmptyState icon="help-circle-outline" title={t("book.notFound")} />
       </View>
     );
@@ -103,7 +103,7 @@ export default function BookDetail() {
       />
 
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + 56, paddingBottom: insets.bottom + 32 }]}
+        contentContainerStyle={[styles.content, { paddingTop: 8, paddingBottom: insets.bottom + 32 }]}
         // Not yazarken klavye alanın üstüne binmesin; dokunuşlar düğmelere geçsin
         automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
