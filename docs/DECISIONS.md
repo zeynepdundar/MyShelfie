@@ -39,6 +39,9 @@ Biçim: `- **YYYY-AA** Karar — gerekçe`
 - **2026-08** Hazinem: favoriler yatay kapak rafı, alıntılar masonry; alıntılar çizgili defter
   yaprağı görünümünde (yalnızca alıntılar, kitap kartları değil)
 - **2026-09** Aynı işi gören öğe her sayfada aynı görünür (ortak bileşenler)
+- **2026-12** Web sol menüde mevsimlik kart (yıl sonu özeti) menü öğelerinin altında durur;
+  zemini hafif krem ton, bej/fildişi değil — kart belirince menü kaymaz, menü içerik
+  kartlarına benzemez
 
 Geri alınanlar (yeniden önerme): orman yeşili menü ve yeşil fotoğraf örtüsü; tek büyük koyu
 cam panel; fotoğrafı tamamen gri yapmak; içerik kartlarının sol menüye benzemesi.
