@@ -11,6 +11,7 @@ Kullanıcıya görünen değişiklikler. Web sürekli yayında; başlıklar iOS 
 - Clearer explanation of the weekly reading days check-in (iOS)
 - Goodreads reviews are imported as plain-text notes
 - Fixed: a book could show stale details right after an update
+- Fixed: scrolled content no longer slides under the clock and battery (iOS)
 
 ## 1.1.0 — 2026-12-07
 
