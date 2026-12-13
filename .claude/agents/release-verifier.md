@@ -25,15 +25,16 @@ pnpm --filter @shelfie/api build            # api değiştiyse
 pnpm --filter @shelfie/mobile lint          # mobil değiştiyse
 ```
 
-**i18n eşitliği** (web değiştiyse): `apps/web/messages/en.json` ile `tr.json`'daki anahtar
-yollarını karşılaştır:
+**i18n eşitliği:** CI ile aynı script — web `messages/{en,tr}.json` ve mobil
+`locales/app.{en,tr}.json` anahtarlarını karşılaştırır:
 
 ```bash
-node -e 'const f=o=>Object.entries(o).flatMap(([k,v])=>v&&typeof v==="object"?f(v).map(x=>k+"."+x):[k]);const r=p=>new Set(f(require(p)));const e=r("./apps/web/messages/en.json"),t=r("./apps/web/messages/tr.json");console.log("TR eksik:",[...e].filter(k=>!t.has(k)));console.log("EN eksik:",[...t].filter(k=>!e.has(k)))'
+node scripts/ci/check-i18n.mjs
 ```
 
-Mobilde `apps/mobile/src/i18n/en.ts` ve `tr.ts`'i oku, yeni eklenen anahtarların ikisinde de
-olduğunu kontrol et.
+Mobilin `src/i18n/{en,tr}.ts` eşitliğini typecheck zaten yakalar (`tr: Messages`).
+
+**Yıkıcı migration:** `node scripts/ci/check-migrations.mjs origin/main`
 
 **Migration:** `apps/api/prisma/migrations/` altında commitlenmemiş ya da şemayla uyumsuz bir
 şey var mı (`git status`, `pnpm --filter @shelfie/api exec prisma validate`)?
