@@ -1,5 +1,10 @@
-# Her push ve PR'da bütün paketlerin tip kontrolü (web, api, mobile, types).
-# README'deki "CI" rozeti bu işin durumunu gösterir.
+# Her push ve PR'da çalışır. README'deki "CI" rozeti bu workflow'u gösterir.
+#
+# Deploy bu işlere bağlı:
+# - Render (API) "After CI Checks Pass": commit'teki bütün check'ler yeşil olmadan deploy etmez.
+# - Vercel (web) Deployment Checks: production'a terfi için `ci` işini bekler.
+#   `ci` işinin adını değiştirirsen Vercel › Settings › Build and Deployment ›
+#   Deployment Checks'teki seçimi de güncelle.
 name: CI
 
 on:
@@ -25,3 +30,77 @@ jobs:
       # api'nin postinstall'u Prisma istemcisini üretir; veritabanı gerekmez
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
+      - name: i18n anahtar eşitliği (EN ↔ TR)
+        run: node scripts/ci/check-i18n.mjs
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # NEXT_PUBLIC_* değişkenleri yoksa kod varsayılanlara düşer; build yine doğrulanır.
+      - name: Web build
+        run: pnpm --filter @shelfie/web build
+      - name: API build
+        run: pnpm --filter @shelfie/api build
+      # iOS bundle'ı derlenebiliyor mu (EAS build almadan). Native kısım derlenmez.
+      - name: Mobil bundle
+        working-directory: apps/mobile
+        run: npx expo export --platform ios --output-dir ${{ runner.temp }}/expo-export
+
+  migrations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Boş, geçici bir Postgres; prod ya da Neon ile ilgisi yok.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # yıkıcı migration kontrolü taban commit'le karşılaştırır
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Yıkıcı migration kontrolü
+        run: node scripts/ci/check-migrations.mjs "${{ github.event.pull_request.base.sha || github.event.before }}"
+      - name: Migration'lar boş veritabanına uygulanıyor mu
+        working-directory: apps/api
+        run: pnpm exec prisma migrate deploy
+      - name: Şema ile migration'lar uyumlu mu
+        working-directory: apps/api
+        run: pnpm exec prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+
+  # Vercel ve branch protection tek bir check'e bakabilsin diye toplayıcı iş.
+  ci:
+    if: always()
+    needs: [typecheck, build, migrations]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Bütün işler başarılı mı
+        run: |
+          echo '${{ toJSON(needs) }}'
+          [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = "false" ]
